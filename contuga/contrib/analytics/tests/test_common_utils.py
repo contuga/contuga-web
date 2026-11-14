@@ -1,6 +1,6 @@
 from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
-import pytz
 from django.test import SimpleTestCase, override_settings
 
 from contuga.contrib.analytics import constants
@@ -17,12 +17,12 @@ class CommonUtilsDateLimitsTestCase(SimpleTestCase):
             conf={"default_period": {"days": 7}},
         )
 
-        tzinfo = pytz.timezone("Europe/Sofia")
+        tzinfo = ZoneInfo("Europe/Sofia")
 
-        self.assertEqual(start_date, tzinfo.localize(datetime(2026, 10, 17, 0, 0, 0)))
+        self.assertEqual(start_date, datetime(2026, 10, 17, 0, 0, 0, tzinfo=tzinfo))
         self.assertEqual(
             end_date,
-            tzinfo.localize(datetime(2026, 10, 17, 23, 59, 59, 999999)),
+            datetime(2026, 10, 17, 23, 59, 59, 999999, tzinfo=tzinfo),
         )
 
     @override_settings(TIME_ZONE="Europe/Sofia")
@@ -34,12 +34,12 @@ class CommonUtilsDateLimitsTestCase(SimpleTestCase):
             conf={"default_period": {"days": 7}},
         )
 
-        tzinfo = pytz.timezone("Europe/Sofia")
+        tzinfo = ZoneInfo("Europe/Sofia")
 
-        self.assertEqual(start_date, tzinfo.localize(datetime(2026, 3, 29, 0, 0, 0)))
+        self.assertEqual(start_date, datetime(2026, 3, 29, 0, 0, 0, tzinfo=tzinfo))
         self.assertEqual(
             end_date,
-            tzinfo.localize(datetime(2026, 3, 29, 23, 59, 59, 999999)),
+            datetime(2026, 3, 29, 23, 59, 59, 999999, tzinfo=tzinfo),
         )
 
     @override_settings(TIME_ZONE="UTC")
@@ -51,10 +51,10 @@ class CommonUtilsDateLimitsTestCase(SimpleTestCase):
             conf={"default_period": {"days": 7}},
         )
 
-        tzinfo = pytz.timezone("UTC")
+        tzinfo = ZoneInfo("UTC")
 
-        self.assertEqual(start_date, tzinfo.localize(datetime(2026, 9, 15, 0, 0, 0)))
+        self.assertEqual(start_date, datetime(2026, 9, 15, 0, 0, 0, tzinfo=tzinfo))
         self.assertEqual(
             end_date,
-            tzinfo.localize(datetime(2026, 10, 3, 23, 59, 59, 999999)),
+            datetime(2026, 10, 3, 23, 59, 59, 999999, tzinfo=tzinfo),
         )

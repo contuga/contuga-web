@@ -1,6 +1,6 @@
+from datetime import UTC
 from decimal import Decimal
 
-import pytz
 from django.db.models import DecimalField, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 
@@ -14,7 +14,7 @@ def get_accounts_data(transactions, start_date, end_date, truncClass):
         account__balance = (
             transactions.filter(
                 account__pk=OuterRef("account__pk"),
-                created_at__lte=end_date.astimezone(pytz.UTC),
+                created_at__lte=end_date.astimezone(UTC),
             )
             .annotate(created_on=truncClass("created_at", tzinfo=start_date.tzinfo))
             .values("account__pk")
@@ -35,8 +35,8 @@ def get_accounts_data(transactions, start_date, end_date, truncClass):
         )
 
     queryset = transactions.filter(
-        created_at__gte=start_date.astimezone(pytz.UTC),
-        created_at__lte=end_date.astimezone(pytz.UTC),
+        created_at__gte=start_date.astimezone(UTC),
+        created_at__lte=end_date.astimezone(UTC),
     ).annotate(created_on=truncClass("created_at", tzinfo=start_date.tzinfo))
 
     values = [

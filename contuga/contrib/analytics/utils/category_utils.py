@@ -1,6 +1,6 @@
+from datetime import UTC
 from decimal import Decimal
 
-import pytz
 from django.db.models import DecimalField, Q, Sum, Value
 from django.db.models.functions import Coalesce
 
@@ -24,8 +24,8 @@ def get_categories_data(transactions, start_date, end_date, category, truncClass
     return (
         transactions.values(*values)
         .filter(
-            created_at__gte=start_date.astimezone(pytz.UTC),
-            created_at__lte=end_date.astimezone(pytz.UTC),
+            created_at__gte=start_date.astimezone(UTC),
+            created_at__lte=end_date.astimezone(UTC),
         )
         .annotate(
             income=Coalesce(

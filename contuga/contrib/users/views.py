@@ -47,8 +47,12 @@ class RegistrationView(registration_views.RegistrationView):
 
 
 class ActivationView(registration_views.ActivationView):
-    template_name = "users/activation_failed.html"
+    template_name = "users/activation_form.html"
     success_url = reverse_lazy("users:activation_complete")
+
+    def get_activation_data(self, request):
+        # Our activation URLs carry the key in the path, not in the query string
+        return {"activation_key": self.kwargs["activation_key"]}
 
 
 class LoginView(auth_views.LoginView):

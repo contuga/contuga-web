@@ -1,6 +1,6 @@
 from datetime import datetime, time
+from zoneinfo import ZoneInfo
 
-import pytz
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.utils import timezone
@@ -27,10 +27,10 @@ def get_date_limits(start_date, end_date, report_unit, conf):
         end_date = today
 
     # TODO: Let users specify their timezone and use it below
-    tzinfo = pytz.timezone(settings.TIME_ZONE)
+    tzinfo = ZoneInfo(settings.TIME_ZONE)
 
-    start_date = tzinfo.localize(datetime.combine(date=start_date, time=time.min))
-    end_date = tzinfo.localize(datetime.combine(date=end_date, time=time.max))
+    start_date = datetime.combine(date=start_date, time=time.min, tzinfo=tzinfo)
+    end_date = datetime.combine(date=end_date, time=time.max, tzinfo=tzinfo)
 
     return start_date, end_date
 

@@ -64,7 +64,15 @@ class UsersTestCase(TestCase, TestMixin):
 
         self.assertFalse(user.is_active)
 
-        response = self.client.get(url, follow=True)
+        # Opening the link only shows the confirmation form
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(UserModel.objects.get(pk=user.pk).is_active)
+
+        response = self.client.post(
+            url, data={"activation_key": activation_key}, follow=True
+        )
 
         self.assertEqual(response.status_code, 200)
 

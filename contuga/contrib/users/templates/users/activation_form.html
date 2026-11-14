@@ -1,0 +1,23 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Account activation" %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-8">
+      {% if activation_error %}
+        <p>{{ activation_error.message }}</p>
+      {% else %}
+        <form method="post">
+          {% csrf_token %}
+          {{ form.activation_key.as_hidden }}
+          <p>{% trans "Please confirm the activation of your account." %}</p>
+          <button type="submit" class="btn btn-primary">{% trans "Activate account" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</main>
+{% endblock %}

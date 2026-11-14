@@ -20,10 +20,9 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 from django.views import generic
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.authtoken import views as authtoken_views
-from rest_framework.renderers import JSONOpenAPIRenderer
 from rest_framework.routers import DefaultRouter
-from rest_framework.schemas import get_schema_view
 
 from contuga.contrib.accounts.views import AccountViewSet
 from contuga.contrib.analytics.views import AnalyticsViewSet
@@ -58,14 +57,11 @@ urlpatterns = i18n_patterns(
     path("settings/", include(("contuga.contrib.settings.urls", "settings"))),
     path("admin/", admin.site.urls),
     path("api/", include(router.urls)),
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(
         "api/docs/",
-        get_schema_view(
-            title="Contuga Web API",
-            public=False,
-            renderer_classes=[JSONOpenAPIRenderer],
-        ),
-        name="api-docs",
+        SpectacularSwaggerView.as_view(url_name="schema"),
+        name="swagger-ui",
     ),
     path("api/auth/", include("rest_framework.urls")),
     path("api/token/", authtoken_views.obtain_auth_token),

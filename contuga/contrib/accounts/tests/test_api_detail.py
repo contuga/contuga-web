@@ -1,5 +1,4 @@
 from django.urls import reverse
-from django.utils.translation import gettext_lazy as _
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient, APITestCase
 
@@ -63,7 +62,7 @@ class AccountDetailTestCase(APITestCase, TestMixin):
         self.assertEqual(response.status_code, 404)
 
         # Assert correct data is returned
-        expected_response = {"detail": _("Not found.")}
+        expected_response = {"detail": "No Account matches the given query."}
 
         self.assertDictEqual(response.json(), expected_response)
 
@@ -126,7 +125,7 @@ class AccountDetailTestCase(APITestCase, TestMixin):
         self.assertEqual(retrieved_account.updated_at, account.updated_at)
 
         # Assert correct data is returned
-        expected_response = {"detail": _("Not found.")}
+        expected_response = {"detail": "No Account matches the given query."}
 
         self.assertDictEqual(response.json(), expected_response)
 
@@ -299,7 +298,7 @@ class AccountDetailTestCase(APITestCase, TestMixin):
         self.assertEqual(retrieved_account.updated_at, account.updated_at)
 
         # Assert correct data is returned
-        expected_response = {"detail": _("Not found.")}
+        expected_response = {"detail": "No Account matches the given query."}
 
         self.assertDictEqual(response.json(), expected_response)
 

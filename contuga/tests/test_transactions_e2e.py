@@ -45,6 +45,10 @@ class SeleniumTestCase(
         super().tearDownClass()
 
     def setUp(self):
+        # The browser is shared between tests, so drop any session left over
+        # from a previous test (its DB rows no longer exist).
+        self.selenium.delete_all_cookies()
+
         self.user_email = "john.doe@example.com"
         self.user_password = "password"
         self.user = self.create_user(email=self.user_email, password=self.user_password)

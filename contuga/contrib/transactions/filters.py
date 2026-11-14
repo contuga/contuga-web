@@ -1,6 +1,5 @@
-from datetime import datetime, time
+from datetime import UTC, datetime, time
 
-import pytz
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from django_filters import filters, filterset
@@ -78,10 +77,10 @@ class TransactionFilterSet(filterset.FilterSet):
             start_date, end_date = value.split(" - ")
             date_field = forms.DateField()
             start_datetime = datetime.combine(
-                date=date_field.clean(start_date), time=time.min, tzinfo=pytz.UTC
+                date=date_field.clean(start_date), time=time.min, tzinfo=UTC
             )
             end_datetime = datetime.combine(
-                date=date_field.clean(end_date), time=time.max, tzinfo=pytz.UTC
+                date=date_field.clean(end_date), time=time.max, tzinfo=UTC
             )
 
             queryset = queryset.filter(

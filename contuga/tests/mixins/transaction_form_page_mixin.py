@@ -1,5 +1,6 @@
 from django.urls import reverse
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.ui import Select
 from selenium.webdriver.support.wait import WebDriverWait
@@ -72,15 +73,21 @@ class TransactionFormPageMixin:
 
             for existing_tag_element in existing_tag_elements:
                 existing_tag_element.find_element(By.TAG_NAME, "x").click()
+                # Tagify animates the removal, so wait until the tag is gone
+                WebDriverWait(self.selenium, 5).until(
+                    expected_conditions.staleness_of(existing_tag_element)
+                )
 
         tags_input = form.find_element(By.CLASS_NAME, "tagify__input")
-        tags_label = self.selenium.find_element(
-            By.XPATH, '//label[contains(text(), "Tags")]'
-        )
 
         for tag in tags:
-            tags_input.send_keys(tag)
-            tags_label.click()
+            tags_input.send_keys(tag, Keys.ENTER)
+            # Wait until Tagify has turned the text into a tag
+            WebDriverWait(self.selenium, 5).until(
+                lambda driver, tag=tag: form.find_elements(
+                    By.CSS_SELECTOR, f'tag[title="{tag}"]'
+                )
+            )
 
         description_input = form.find_element(By.NAME, "description")
 
@@ -97,6 +104,11 @@ class TransactionFormPageMixin:
         )
         button.click()
 
+        # Wait for the old page to be replaced, which only happens once the
+        # server has responded to the POST, i.e. after the data is saved.
+        WebDriverWait(self.selenium, 10).until(
+            expected_conditions.staleness_of(button)
+        )
         WebDriverWait(self.selenium, 5).until(
             expected_conditions.url_changes(current_url)
         )
