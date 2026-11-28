@@ -79,6 +79,7 @@ class TransactionListTestCase(APITestCase, TestMixin):
                     "updated_at": self.transaction.updated_at.astimezone().isoformat(),
                     "created_at": self.transaction.created_at.astimezone().isoformat(),
                     "date": self.transaction.date.isoformat(),
+                    "receipt_url": None,
                 }
             ],
         }
@@ -138,6 +139,7 @@ class TransactionListTestCase(APITestCase, TestMixin):
             "updated_at": transaction.updated_at.astimezone().isoformat(),
             "created_at": transaction.created_at.astimezone().isoformat(),
             "date": transaction.date.isoformat(),
+            "receipt_url": None,
         }
 
         self.assertDictEqual(response.json(), expected_response)
@@ -189,6 +191,7 @@ class TransactionListTestCase(APITestCase, TestMixin):
             "updated_at": transaction.updated_at.astimezone().isoformat(),
             "created_at": transaction.created_at.astimezone().isoformat(),
             "date": transaction.date.isoformat(),
+            "receipt_url": None,
         }
 
         self.assertDictEqual(response.json(), expected_response)
@@ -244,6 +247,7 @@ class TransactionListTestCase(APITestCase, TestMixin):
             "updated_at": transaction.updated_at.astimezone().isoformat(),
             "created_at": transaction.created_at.astimezone().isoformat(),
             "date": transaction.date.isoformat(),
+            "receipt_url": None,
         }
 
         self.assertDictEqual(response.json(), expected_response)

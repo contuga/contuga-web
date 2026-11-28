@@ -9,8 +9,10 @@ services:
     volumes:
       - static-files:/usr/src/app/static
       - media-files:/usr/src/app/media
+      - private-media:/usr/src/app/private_media
     env_file: .env
     environment:
+      PRIVATE_MEDIA_ROOT: /usr/src/app/private_media
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     depends_on:
@@ -36,4 +38,5 @@ services:
 volumes:
   static-files:
   media-files:
+  private-media:
   database:

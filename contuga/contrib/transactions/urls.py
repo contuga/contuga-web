@@ -15,6 +15,7 @@ urlpatterns = [
         views.InternalTransferSuccessView.as_view(),
         name="internal_transfer_success",
     ),
+    path("<uuid:pk>/receipt/", views.TransactionReceiptView.as_view(), name="receipt"),
     path("new/", views.TransactionCreateView.as_view(), name="create"),
     path("<uuid:pk>/update/", views.TransactionUpdateView.as_view(), name="update"),
     path("<uuid:pk>/delete/", views.TransactionDeleteView.as_view(), name="delete"),
