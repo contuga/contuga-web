@@ -12,6 +12,15 @@ Cash purchases are entered by hand today. The goal is to attach a photo of a rec
 - 2026-11-28: Branches: Phase 0 is committed on `feature/transaction-date`. Phases 1–5 go on `feature/receipt-scanning`, branched from it because the receipt flow fills `Transaction.date`.
 - 2026-11-28: The groundwork is committed before any parallel work. It includes the dependencies, the empty `receipts` app and `contuga/settings/components/receipts.py`, which holds every receipt setting. Development and test use a fixed, non-secret Fernet key. Production must set the `FIELD_ENCRYPTION_KEYS` env var. When it's missing the site still boots: encryption raises an error and a system check warns.
 - 2026-11-28: The default Claude model for receipts is `claude-haiku-5-5`, the cheapest current vision-capable Claude model. The Gemini default is chosen in Phase 2 after checking Google's docs.
+- 2026-11-28: **Phase 1 merged** into `feature/receipt-scanning`, with review fixes in `411ac3a`:
+  - Credential pages are at `/settings/ai/<provider>/` and `/settings/ai/<provider>/delete/` (namespace `receipts:`), and the API is at `/api/ai-credentials/`.
+  - The API key is required for `claude` and `gemini` and optional for `openai_compatible`. `base_url` is rejected for the native providers.
+  - Replacing a credential with a blank key keeps the existing key. Deleting the active provider clears `Settings.receipt_provider`.
+  - Saving goes through `receipts/services.py`: `prepare_credential()` validates and verifies without saving, and `save_credential()` saves. Both the form and the API use it. Verification goes through the `receipts/verification.get_verifier(provider)` registry, which Phase 2 fills in.
+  - Base URL safety rejects every non-global address, not just private ones, so it also covers carrier-grade NAT and IPv6 unique-local ranges. Redirects must not be followed.
+  - Admin can't add credentials and never shows the key. A credential whose key can't be decrypted shows a "please re-enter" placeholder and doesn't crash.
+  - Deferred: a "Test" button on the settings page. The API has a `test` action already.
+- 2026-11-28: Phase 2 normalisation lives in `receipts/suggestions.py`, not `services.py`, to keep credential logic and receipt parsing separate.
 - 2026-11-28: Add a generic **OpenAI-compatible** provider with a user-set base URL, alongside the native Claude and Gemini extractors. The native ones stay because their structured output is more reliable. Private and loopback endpoints are blocked unless `RECEIPT_ALLOW_PRIVATE_ENDPOINTS=True`, which protects against server-side request forgery on shared instances.
 
 Constraints found in the code:
