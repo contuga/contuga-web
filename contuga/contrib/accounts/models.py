@@ -61,7 +61,7 @@ class Account(TimestampModel):
 
     def calculate_balance(self, date=None):
         if date:
-            queryset = self.transactions.filter(created_at__lte=date)
+            queryset = self.transactions.filter(date__lte=date)
         else:
             queryset = self.transactions
 

@@ -40,6 +40,7 @@ class InternalTransferFormTests(TestCase, TestMixin):
             "amount": Decimal("101.00"),
             "rate": None,
             "description": "",
+            "date": None,
         }
 
         self.assertDictEqual(form.cleaned_data, expected_cleaned_data)
@@ -67,6 +68,7 @@ class InternalTransferFormTests(TestCase, TestMixin):
             "amount": Decimal("101.00"),
             "rate": Decimal("1.98"),
             "description": "",
+            "date": None,
         }
 
         self.assertDictEqual(form.cleaned_data, expected_cleaned_data)

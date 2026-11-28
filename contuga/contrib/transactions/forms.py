@@ -2,8 +2,9 @@ import json
 
 from django import forms
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
-from django.utils.translation import pgettext_lazy
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from contuga.contrib.accounts.models import Account
 from contuga.contrib.categories import constants as category_constants
@@ -18,7 +19,8 @@ class TransactionForm(forms.ModelForm):
 
     class Meta:
         model = models.Transaction
-        fields = ("type", "amount", "account", "category", "description")
+        fields = ("type", "amount", "account", "category", "description", "date")
+        widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
 
     def __init__(self, user, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -26,6 +28,8 @@ class TransactionForm(forms.ModelForm):
         if self.is_bound and self.instance.is_part_of_transfer:
             type_field = self.fields["type"]
             type_field.disabled = True
+
+        self.fields["date"].required = False
 
         category_field = self.fields["category"]
         queryset = category_field.queryset.filter(author=user)
@@ -52,6 +56,9 @@ class TransactionForm(forms.ModelForm):
                     category_constants.EXPENDITURE,
                 )
             )
+
+    def clean_date(self):
+        return self.cleaned_data.get("date") or timezone.localdate()
 
     def clean_tags(self):
         tags = self.cleaned_data.get("tags")
@@ -104,6 +111,9 @@ class TransactionFilterForm(forms.Form):
 
         return tags
 
+    def clean_date(self):
+        return self.validate_date_range("date")
+
     def clean_created_at(self):
         return self.validate_date_range("created_at")
 
@@ -134,6 +144,12 @@ class InternalTransferForm(forms.Form):
     amount = forms.DecimalField(label=_("Amount"), min_value=0)
     rate = forms.DecimalField(label=_("Exchange rate"), required=False)
     description = forms.CharField(label=_("Description"), required=False)
+    date = forms.DateField(
+        label=_("Date"),
+        required=False,
+        initial=timezone.localdate,
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
 
     def __init__(self, user, *args, **kwargs):
         super().__init__(*args, **kwargs)

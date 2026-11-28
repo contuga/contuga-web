@@ -98,6 +98,7 @@ class TestMixin:
         tags=None,
         account=None,
         description=None,
+        date=None,
     ):
         try:
             category = category or self.category
@@ -118,6 +119,7 @@ class TestMixin:
             category=category,
             account=account or self.account,
             description=description or "Transaction description",
+            **({"date": date} if date else {}),
         )
 
         for tag in tags:
@@ -133,6 +135,7 @@ class TestMixin:
         tags=None,
         account=None,
         description=None,
+        date=None,
     ):
         return self.create_transaction(
             type=INCOME,
@@ -142,6 +145,7 @@ class TestMixin:
             tags=tags,
             account=account,
             description=description,
+            date=date,
         )
 
     def create_expenditure(
@@ -152,6 +156,7 @@ class TestMixin:
         tags=None,
         account=None,
         description=None,
+        date=None,
     ):
         return self.create_transaction(
             type=EXPENDITURE,
@@ -161,4 +166,5 @@ class TestMixin:
             tags=tags,
             account=account,
             description=description,
+            date=date,
         )

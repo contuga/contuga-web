@@ -118,6 +118,44 @@ class TransactionFilterTests(TestCase, TestMixin):
         filter = TransactionFilterSet(data=data, request=self.request)
         self.assertListEqual(list(filter.qs), [])
 
+    def test_date_filter(self):
+        transaction = self.data_john["transaction"]
+        past_date = transaction.date - timedelta(days=10)
+        past_transaction = self.create_income(
+            author=self.data_john["user"],
+            category=self.data_john["category"],
+            account=self.data_john["account"],
+            description="Past transaction description",
+            date=past_date,
+        )
+
+        date_string = past_date.strftime("%m/%d/%Y")
+        data = {"date": f"{date_string} - {date_string}"}
+        filter = TransactionFilterSet(data=data, request=self.request)
+        self.assertListEqual(list(filter.qs), [past_transaction])
+
+        start = (past_date - timedelta(days=1)).strftime("%m/%d/%Y")
+        end = transaction.date.strftime("%m/%d/%Y")
+        data = {"date": f"{start} - {end}"}
+        filter = TransactionFilterSet(data=data, request=self.request)
+        self.assertListEqual(list(filter.qs), [transaction, past_transaction])
+
+    def test_ordering_by_date(self):
+        transaction = self.data_john["transaction"]
+        older = self.create_income(
+            author=self.data_john["user"],
+            category=self.data_john["category"],
+            account=self.data_john["account"],
+            date=transaction.date - timedelta(days=5),
+        )
+
+        filter = TransactionFilterSet(data={"ordering": "date"}, request=self.request)
+        self.assertEqual(filter.qs.first(), older)
+        self.assertEqual(filter.qs.last().date, transaction.date)
+
+        filter = TransactionFilterSet(data={"ordering": "-date"}, request=self.request)
+        self.assertEqual(filter.qs.last(), older)
+
     def test_updated_at_filter(self):
         transaction = self.data_john["transaction"]
         second_transaction = self.create_income(

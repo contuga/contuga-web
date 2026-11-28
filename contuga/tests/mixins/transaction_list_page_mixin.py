@@ -17,7 +17,7 @@ class TransactionListPageMixin:
                 self.verify_account(columns, transaction)
                 self.verify_category(columns, transaction)
                 self.verify_tags(columns, transaction)
-                self.verify_created_at(columns, transaction)
+                self.verify_date(columns, transaction)
                 self.verify_description(columns, transaction)
 
     def verify_amount(self, columns, transaction):
@@ -77,13 +77,11 @@ class TransactionListPageMixin:
             with self.subTest(tag_name=element.text):
                 self.assertEqual(element.text, transaction_tags[index].name)
 
-    def verify_created_at(self, columns, transaction):
-        created_at = columns[4].text
-        expected_created_at = formats.date_format(
-            transaction.created_at.astimezone(), "SHORT_DATETIME_FORMAT"
-        )
+    def verify_date(self, columns, transaction):
+        date = columns[4].text
+        expected_date = formats.date_format(transaction.date, "SHORT_DATE_FORMAT")
 
-        self.assertEqual(created_at, expected_created_at)
+        self.assertEqual(date, expected_date)
 
     def verify_description(self, columns, transaction):
         description = columns[5].text

@@ -17,6 +17,7 @@ class TransactionDeletePageMixin:
         self.verify_delete_page_currency(transaction)
         self.verify_delete_page_category(transaction)
         self.verify_delete_page_tags(transaction)
+        self.verify_delete_page_date(transaction)
         self.verify_delete_page_created_at(transaction)
         self.verify_delete_page_updated_at(transaction)
 
@@ -51,6 +52,9 @@ class TransactionDeletePageMixin:
 
     def verify_delete_page_tags(self, transaction):
         self.verify_detail_page_tags(transaction)
+
+    def verify_delete_page_date(self, transaction):
+        self.verify_detail_page_date(transaction)
 
     def verify_delete_page_created_at(self, transaction):
         self.verify_detail_page_created_at(transaction)

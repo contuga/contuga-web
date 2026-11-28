@@ -30,11 +30,13 @@ LOOKUP_CHOICES = (
 )
 ORDERING_FIELDS = (
     ("amount", "amount"),
+    ("date", "date"),
     ("created_at", "created_at"),
     ("updated_at", "updated_at"),
 )
 ORDERING_LABELS = {
     "amount": _("Amount"),
+    "date": _("Date"),
     "created_at": _("Creation date"),
     "updated_at": _("Last updated"),
 }
@@ -44,6 +46,7 @@ class TransactionFilterSet(filterset.FilterSet):
     account = filters.ModelChoiceFilter(queryset=account_queryset)
     category = filters.ModelChoiceFilter(queryset=category_queryset)
     tags = filters.CharFilter(method="filter_by_tags")
+    date = filters.CharFilter(method="filter_by_calendar_date_range")
     created_at = filters.CharFilter(method="filter_by_date_range")
     updated_at = filters.CharFilter(method="filter_by_date_range")
     ordering = filters.OrderingFilter(
@@ -68,6 +71,21 @@ class TransactionFilterSet(filterset.FilterSet):
 
             queryset = queryset.filter(
                 **{"author": self.request.user, f"{field_name}__name__in": tag_values}
+            )
+
+        return queryset
+
+    def filter_by_calendar_date_range(self, queryset, name, value):
+        if self.form.is_valid():
+            start_date, end_date = value.split(" - ")
+            date_field = forms.DateField()
+
+            queryset = queryset.filter(
+                **{
+                    "author": self.request.user,
+                    f"{name}__gte": date_field.clean(start_date),
+                    f"{name}__lte": date_field.clean(end_date),
+                }
             )
 
         return queryset
