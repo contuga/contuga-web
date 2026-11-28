@@ -22,6 +22,7 @@ include(
     "components/static.py",
     "components/internationalization.py",
     "components/databases.py",
+    "components/receipts.py",
     "environments/{0}.py".format(ENV),
     optional("environments/local.py"),
 )

@@ -23,3 +23,7 @@ DATABASES = {
         "NAME": os.path.join(BASE_DIR, "db.sqlite3"),
     }
 }
+
+# Receipt scanning: a fixed development-only key, never use in production.
+FIELD_ENCRYPTION_KEYS = ["zmrVwG0w3yAf8V7Yk3zq2rC0-ox_GSo8Z3qkmGJqkN8="]
+RECEIPT_ALLOW_PRIVATE_ENDPOINTS = True
