@@ -3,7 +3,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from . import constants, models
-from .exceptions import InvalidCredentials
+from .exceptions import ReceiptError
 from .url_safety import validate_base_url
 from .verification import verify_credential
 
@@ -16,7 +16,9 @@ def _verify(credential):
             raise ValidationError({"base_url": e.messages})
     try:
         verify_credential(credential)
-    except InvalidCredentials as e:
+    except ReceiptError as e:
+        # Any failure, including a rate limit or timeout, means the key
+        # couldn't be confirmed, so it isn't saved.
         raise ValidationError(str(e) or _("The credential could not be verified."))
     credential.last_verified_at = timezone.now()
 

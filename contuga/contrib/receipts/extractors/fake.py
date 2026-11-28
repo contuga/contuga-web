@@ -1,0 +1,35 @@
+from decimal import Decimal
+
+from django.utils import timezone
+
+from . import base
+
+FAKE_MERCHANT = "Fake Market"
+FAKE_TOTAL = Decimal("12.34")
+FAKE_CURRENCY = "BGN"
+FAKE_DESCRIPTION = "Bread, milk and apples"
+INVALID_KEY = "invalid"
+
+
+class FakeExtractor(base.ReceiptExtractor):
+    """Deterministic extractor for tests, e2e runs and local development.
+
+    Selected with ``RECEIPT_EXTRACTOR_OVERRIDE = "fake"``. Makes no requests.
+    """
+
+    provider = "fake"
+
+    def extract(self, image_bytes, mime_type, categories):
+        return base.ParsedReceipt(
+            merchant=FAKE_MERCHANT,
+            date=timezone.localdate(),
+            total=FAKE_TOTAL,
+            currency_code=FAKE_CURRENCY,
+            category_id=str(categories[0][0]) if categories else None,
+            description=FAKE_DESCRIPTION,
+            confidence=0.9,
+        )
+
+    def verify_key(self):
+        if self.api_key == INVALID_KEY:
+            raise base.invalid_key_error()

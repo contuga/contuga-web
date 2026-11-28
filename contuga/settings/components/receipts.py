@@ -26,11 +26,18 @@ RECEIPT_MAX_UPLOAD_MB = 10
 # (max requests, window in seconds) per user for the parse endpoint.
 RECEIPT_RATE_LIMIT = (30, 3600)
 
-# Default model per native provider. The OpenAI-compatible provider has no
-# default; the user must enter a model. Verify IDs against current docs.
+# Default model per native provider, used when the user leaves the model
+# blank. The OpenAI-compatible provider has no default; the user must enter a
+# model. Checked 2026-11-28:
+# - claude-haiku-5-5: the cheapest current vision model (Claude API docs and
+#   the `anthropic` SDK's model list).
+# - gemini-3.5-flash-lite: stable, accepts images, supports structured output,
+#   and is the target Google routes the deprecated gemini-2.5-flash to
+#   (aistudio.google.com/docs/models). gemini-3.1-flash-lite is slightly
+#   cheaper but a generation older.
 RECEIPT_DEFAULT_MODELS = {
     "claude": "claude-haiku-5-5",
-    "gemini": "",  # Filled in during Phase 2 after checking the Gemini docs.
+    "gemini": "gemini-3.5-flash-lite",
 }
 
 # Allow OpenAI-compatible base URLs that resolve to private, loopback or
@@ -39,8 +46,7 @@ RECEIPT_DEFAULT_MODELS = {
 RECEIPT_ALLOW_PRIVATE_ENDPOINTS = False
 
 # Presets offered in the settings form for the OpenAI-compatible provider.
-# Label -> base URL. These come from memory and could not be checked against
-# each provider's docs from this environment; verify them before release.
+# Label -> base URL. Checked against each provider's docs on 2026-11-28.
 RECEIPT_OPENAI_COMPATIBLE_PRESETS = {
     "OpenAI": "https://api.openai.com/v1",
     "OpenRouter": "https://openrouter.ai/api/v1",
