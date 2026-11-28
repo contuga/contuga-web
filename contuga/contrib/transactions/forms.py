@@ -2,12 +2,14 @@ import json
 
 from django import forms
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
+from django.core.files.uploadedfile import UploadedFile
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from contuga.contrib.accounts.models import Account
 from contuga.contrib.categories import constants as category_constants
+from contuga.contrib.receipts.images import prepare_receipt_image
 from contuga.contrib.tags.models import Tag
 
 from . import models
@@ -19,8 +21,19 @@ class TransactionForm(forms.ModelForm):
 
     class Meta:
         model = models.Transaction
-        fields = ("type", "amount", "account", "category", "description", "date")
-        widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+        fields = (
+            "type",
+            "amount",
+            "account",
+            "category",
+            "description",
+            "date",
+            "receipt",
+        )
+        widgets = {
+            "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "receipt": forms.ClearableFileInput(attrs={"accept": "image/*"}),
+        }
 
     def __init__(self, user, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -59,6 +72,14 @@ class TransactionForm(forms.ModelForm):
 
     def clean_date(self):
         return self.cleaned_data.get("date") or timezone.localdate()
+
+    def clean_receipt(self):
+        receipt = self.cleaned_data.get("receipt")
+
+        if isinstance(receipt, UploadedFile):
+            return prepare_receipt_image(receipt)
+
+        return receipt
 
     def clean_tags(self):
         tags = self.cleaned_data.get("tags")
