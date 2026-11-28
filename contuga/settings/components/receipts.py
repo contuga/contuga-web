@@ -39,8 +39,15 @@ RECEIPT_DEFAULT_MODELS = {
 RECEIPT_ALLOW_PRIVATE_ENDPOINTS = False
 
 # Presets offered in the settings form for the OpenAI-compatible provider.
-# Verify URLs against each provider's docs.
-RECEIPT_OPENAI_COMPATIBLE_PRESETS = {}
+# Label -> base URL. These come from memory and could not be checked against
+# each provider's docs from this environment; verify them before release.
+RECEIPT_OPENAI_COMPATIBLE_PRESETS = {
+    "OpenAI": "https://api.openai.com/v1",
+    "OpenRouter": "https://openrouter.ai/api/v1",
+    "Mistral": "https://api.mistral.ai/v1",
+    "Groq": "https://api.groq.com/openai/v1",
+    "Ollama (local)": "http://localhost:11434/v1",
+}
 
 # Set to "fake" to force the deterministic FakeExtractor (tests, local dev).
 RECEIPT_EXTRACTOR_OVERRIDE = None
