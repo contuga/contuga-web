@@ -5,7 +5,7 @@ from django.contrib.auth import mixins
 from django.db import transaction
 from django.db.models import Count, DecimalField, F, Q, Sum, Value
 from django.db.models.functions import Coalesce
-from django.http import HttpResponseRedirect
+from django.http import FileResponse, Http404, HttpResponseRedirect
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -153,6 +153,31 @@ class TransactionDetailView(
                 "income_counterpart", "account", "category", "account__currency"
             )
         )
+
+
+class TransactionReceiptView(
+    OnlyAuthoredByCurrentUserMixin,
+    mixins.LoginRequiredMixin,
+    generic.detail.BaseDetailView,
+):
+    model = models.Transaction
+
+    def get(self, request, *args, **kwargs):
+        transaction = self.get_object()
+
+        if not transaction.receipt:
+            raise Http404
+
+        try:
+            file = transaction.receipt.open("rb")
+        except FileNotFoundError:
+            raise Http404
+
+        response = FileResponse(file, content_type="image/jpeg")
+        response["Content-Disposition"] = "inline"
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Cache-Control"] = "private, max-age=3600"
+        return response
 
 
 class TransactionUpdateView(

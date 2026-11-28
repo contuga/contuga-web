@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from contuga.contrib.categories.models import Category
+from contuga.contrib.receipts.storage import private_storage, receipt_upload_to
 from contuga.contrib.tags.models import Tag
 from contuga.models import TimestampModel
 
@@ -43,6 +44,12 @@ class Transaction(TimestampModel):
     )
     tags = models.ManyToManyField(
         Tag, related_name="transactions", verbose_name=_("Tags")
+    )
+    receipt = models.ImageField(
+        _("Receipt"),
+        storage=private_storage,
+        upload_to=receipt_upload_to,
+        blank=True,
     )
     account = models.ForeignKey(
         "accounts.Account",

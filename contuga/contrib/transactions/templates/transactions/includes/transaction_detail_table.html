@@ -91,5 +91,15 @@
         <td>{{ transaction.description }}</td>
       </tr>
     {% endif %}
+    {% if transaction.receipt %}
+      <tr>
+        <th scope="row">{% trans "Receipt" %}</th>
+        <td>
+          <a href="{% url 'transactions:receipt' transaction.pk %}" target="_blank" rel="noopener">
+            <img src="{% url 'transactions:receipt' transaction.pk %}" alt="{% trans 'Receipt' %}" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+          </a>
+        </td>
+      </tr>
+    {% endif %}
   </tbody>
 </table>
