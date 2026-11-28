@@ -32,7 +32,8 @@ class AIProviderCredentialSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
-        # Validated here so key verification and encryption live in one place.
+        # Verification and encryption live in the service layer so the form
+        # and the API can't drift. Nothing is saved until create()/update().
         user = self.context["request"].user
         provider = attrs.get("provider") or (
             self.instance.provider if self.instance else None
@@ -52,7 +53,7 @@ class AIProviderCredentialSerializer(serializers.ModelSerializer):
 
         instance = self.instance
         try:
-            self._saved = services.save_credential(
+            self._prepared = services.prepare_credential(
                 user=user,
                 provider=provider,
                 api_key=attrs.get("api_key", ""),
@@ -67,7 +68,9 @@ class AIProviderCredentialSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        return self._saved
+        self._prepared.save()
+        return self._prepared
 
     def update(self, instance, validated_data):
-        return self._saved
+        self._prepared.save()
+        return self._prepared

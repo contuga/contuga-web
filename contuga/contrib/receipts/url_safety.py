@@ -12,8 +12,11 @@ def _is_unsafe_address(raw_address):
     address = ipaddress.ip_address(raw_address.split("%", 1)[0])
     if address.version == 6 and address.ipv4_mapped is not None:
         address = address.ipv4_mapped
+    # `not is_global` also covers ranges that aren't "private" but aren't
+    # publicly routable either, such as carrier-grade NAT (100.64.0.0/10).
     return (
-        address.is_private
+        not address.is_global
+        or address.is_private
         or address.is_loopback
         or address.is_link_local
         or address.is_reserved

@@ -155,3 +155,24 @@ class AIProviderCredentialAPITests(APITestCase, TestMixin):
             format="json",
         )
         self.assertEqual(response.status_code, 400)
+
+
+class AIProviderCredentialSerializerTests(APITestCase, TestMixin):
+    def test_is_valid_does_not_save(self):
+        from rest_framework.test import APIRequestFactory
+
+        from ..serializers import AIProviderCredentialSerializer
+
+        user = self.create_user()
+        request = APIRequestFactory().post("/")
+        request.user = user
+        serializer = AIProviderCredentialSerializer(
+            data={"provider": "claude", "api_key": "sk-abcdef1234"},
+            context={"request": request},
+        )
+
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertFalse(AIProviderCredential.objects.exists())
+
+        serializer.save()
+        self.assertEqual(AIProviderCredential.objects.get().api_key, "sk-abcdef1234")

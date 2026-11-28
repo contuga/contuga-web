@@ -21,11 +21,11 @@ def _verify(credential):
     credential.last_verified_at = timezone.now()
 
 
-def save_credential(user, provider, api_key, model, base_url, instance=None):
-    """Create or replace a user's credential for a provider.
+def prepare_credential(user, provider, api_key, model, base_url, instance=None):
+    """Build and verify a user's credential for a provider without saving it.
 
-    A blank `api_key` keeps the existing key. Raises ValidationError, and
-    saves nothing, if validation or key verification fails.
+    A blank `api_key` keeps the existing key. Raises ValidationError if
+    validation or key verification fails.
     """
     if provider not in constants.PROVIDERS:
         raise ValidationError({"provider": _("Unknown provider.")})
@@ -42,6 +42,14 @@ def save_credential(user, provider, api_key, model, base_url, instance=None):
 
     instance.full_clean(validate_constraints=False)
     _verify(instance)
+    return instance
+
+
+def save_credential(user, provider, api_key, model, base_url, instance=None):
+    """Create or replace a user's credential. Saves nothing if it's invalid."""
+    instance = prepare_credential(
+        user, provider, api_key, model, base_url, instance=instance
+    )
     instance.save()
     return instance
 

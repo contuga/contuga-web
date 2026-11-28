@@ -1,6 +1,7 @@
+from cryptography.fernet import Fernet
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from contuga.mixins import TestMixin
 
@@ -70,3 +71,18 @@ class AIProviderCredentialTests(TestCase, TestMixin):
         self.make().save()
         self.user.delete()
         self.assertEqual(AIProviderCredential.objects.count(), 0)
+
+
+class MaskedKeyRotationTests(TestCase, TestMixin):
+    def test_masked_key_when_key_cannot_be_decrypted(self):
+        user = self.create_user()
+        credential = AIProviderCredential(user=user, provider=constants.CLAUDE)
+        credential.set_api_key("sk-abcdef1234")
+        credential.save()
+
+        other_key = Fernet.generate_key().decode()
+        with override_settings(FIELD_ENCRYPTION_KEYS=[other_key]):
+            masked = AIProviderCredential.objects.get(pk=credential.pk).masked_key
+
+        self.assertNotIn("1234", str(masked))
+        self.assertTrue(str(masked))

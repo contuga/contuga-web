@@ -77,6 +77,8 @@ class UrlSafetyTests(SimpleTestCase):
             "0.0.0.0",
             "224.0.0.1",
             "fe80::1",
+            "100.64.0.1",  # carrier-grade NAT: not "private", not global
+            "fc00::1",  # IPv6 unique local
         ):
             with self.subTest(address=address):
                 self.assert_rejected("https://example.com/v1", address)

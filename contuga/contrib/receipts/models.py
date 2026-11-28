@@ -1,3 +1,4 @@
+from cryptography.fernet import InvalidToken
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -50,7 +51,12 @@ class AIProviderCredential(TimestampModel):
 
     @property
     def masked_key(self):
-        key = self.api_key
+        try:
+            key = self.api_key
+        except InvalidToken:
+            # Encrypted with a key that is no longer configured; the user has
+            # to enter the key again.
+            return _("Unreadable, please enter the key again")
         if not key:
             return ""
         return "••••" + key[-4:]
