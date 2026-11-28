@@ -9,6 +9,9 @@ Cash purchases are entered by hand today. The goal is to attach a photo of a rec
 - 2026-11-22: Add a new `Transaction.date` field and don't repurpose `created_at`.
 - 2026-11-28: **Phase 0 done** (branch `feature/transaction-date`).
 - 2026-11-28: Name providers after the product and API, not the company. The provider values and modules are `claude`, `gemini` and `openai_compatible`, with `claude.py`, `gemini.py` and `openai_compatible.py`. No module shares a name with the SDK it imports (`anthropic`, `openai`).
+- 2026-11-28: Branches: Phase 0 is committed on `feature/transaction-date`. Phases 1–5 go on `feature/receipt-scanning`, branched from it because the receipt flow fills `Transaction.date`.
+- 2026-11-28: The groundwork is committed before any parallel work. It includes the dependencies, the empty `receipts` app and `contuga/settings/components/receipts.py`, which holds every receipt setting. Development and test use a fixed, non-secret Fernet key. Production must set the `FIELD_ENCRYPTION_KEYS` env var. When it's missing the site still boots: encryption raises an error and a system check warns.
+- 2026-11-28: The default Claude model for receipts is `claude-haiku-5-5`, the cheapest current vision-capable Claude model. The Gemini default is chosen in Phase 2 after checking Google's docs.
 - 2026-11-28: Add a generic **OpenAI-compatible** provider with a user-set base URL, alongside the native Claude and Gemini extractors. The native ones stay because their structured output is more reliable. Private and loopback endpoints are blocked unless `RECEIPT_ALLOW_PRIVATE_ENDPOINTS=True`, which protects against server-side request forgery on shared instances.
 
 Constraints found in the code:
