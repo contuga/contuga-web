@@ -28,6 +28,7 @@ from contuga.contrib.accounts.views import AccountViewSet
 from contuga.contrib.analytics.views import AnalyticsViewSet
 from contuga.contrib.categories.views import CategoryViewSet
 from contuga.contrib.currencies.views import CurrencyViewSet
+from contuga.contrib.receipts.views import AIProviderCredentialViewSet
 from contuga.contrib.settings.views import SettingsViewSet
 from contuga.contrib.tags.views import TagViewSet
 from contuga.contrib.transactions.views import TransactionViewSet
@@ -43,6 +44,9 @@ router.register(r"categories", CategoryViewSet, basename="category")
 router.register(r"tags", TagViewSet, basename="tag")
 router.register(r"users", UserViewSet, basename="user")
 router.register(r"settings", SettingsViewSet, basename="settings")
+router.register(
+    r"ai-credentials", AIProviderCredentialViewSet, basename="ai-credential"
+)
 router.register(r"analytics", AnalyticsViewSet, basename="analytics")
 
 urlpatterns = i18n_patterns(
@@ -54,6 +58,7 @@ urlpatterns = i18n_patterns(
     path("currencies/", include(("contuga.contrib.currencies.urls", "currencies"))),
     path("accounts/", include(("contuga.contrib.accounts.urls", "accounts"))),
     path("users/", include(("contuga.contrib.users.urls", "users"))),
+    path("settings/ai/", include(("contuga.contrib.receipts.urls", "receipts"))),
     path("settings/", include(("contuga.contrib.settings.urls", "settings"))),
     path("admin/", admin.site.urls),
     path("api/", include(router.urls)),

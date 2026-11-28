@@ -37,6 +37,7 @@ class SettingsDetailTestCase(APITestCase, TestMixin):
             "default_expenditures_category": None,
             "default_account": None,
             "transactions_per_page": constants.DEFAULT_TRANSACTIONS_PER_PAGE,
+            "receipt_provider": "",
         }
 
         self.assertDictEqual(response.json(), expected_response)
@@ -78,6 +79,7 @@ class SettingsDetailTestCase(APITestCase, TestMixin):
                 reverse("account-detail", args=[account.pk])
             ),
             "transactions_per_page": transactions_per_page,
+            "receipt_provider": "",
         }
 
         self.assertDictEqual(response.json(), expected_response)
@@ -143,6 +145,7 @@ class SettingsDetailTestCase(APITestCase, TestMixin):
                 reverse("account-detail", args=[account.pk])
             ),
             "transactions_per_page": transactions_per_page,
+            "receipt_provider": "",
         }
 
         self.assertDictEqual(response.json(), expected_response)
@@ -249,6 +252,7 @@ class SettingsDetailTestCase(APITestCase, TestMixin):
                 reverse("account-detail", args=[account.pk])
             ),
             "transactions_per_page": transactions_per_page,
+            "receipt_provider": "",
         }
 
         self.assertDictEqual(response.json(), expected_response)
