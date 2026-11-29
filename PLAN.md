@@ -23,6 +23,7 @@ Cash purchases are entered by hand today. The goal is to attach a photo of a rec
 - 2026-11-28: Phase 2 normalisation lives in `receipts/suggestions.py`, not `services.py`, to keep credential logic and receipt parsing separate.
 - 2026-11-29: **Phase 2b: "Load models" button** (requested by the user). Credential forms get a button that fetches the provider's model list server-side, using the entered key or the saved one. The list fills a `<datalist>` on the model field, so free text still works. Sources: Claude `models.list`; Gemini `models.list`, filtered to models that support `generateContent`; OpenAI-compatible `GET {base_url}/models`, with the URL safety check and no redirects. The result is cached per credential for 1 hour. The key never goes to the browser. Model lists don't reliably show vision support, so the key check's test image still catches text-only models. Known vision and default models are listed first.
 - 2026-11-29: **Phase 2b merged** (`612c9ce`, `df3adad` and `5e953e0`, plus a review fix). A "Load models" button on each credential form fills a `<datalist>`, so free text still works. The endpoint is `POST /settings/ai/<provider>/models/` (`receipts:models`). The default model is listed first, then the rest alphabetically. Gemini shows only models that support `generateContent`. It's limited by `RECEIPT_MODEL_LIST_RATE_LIMIT = (20, 3600)` and cached for 1 hour, keyed by hashes of the URL and key. Review fix: a blank key falls back to the saved key only when the base URL matches the saved one, so a typed URL never receives it. Phase 2 also merged; `try_receipt` now uses `prepare_receipt_image(...).read()`. The earlier e2e errors were environmental (concurrent agent load), and all 19 e2e tests pass.
+- 2026-11-29: **Phase 4 merged** (`0e5fa95`). The site endpoint is `POST /transactions/receipt/parse/` (`transactions:receipt_parse`), and the API action is `POST /api/transactions/parse-receipt/`. Both use `receipts/parsing.py: parse_receipt()` and `error_payload()`. Error codes: `missing_file` and `invalid_image` → 400; `not_configured` → 400, with `settings_url`; `invalid_credentials` → 401; `rate_limited` → 429; `extraction_failed` → 502. Unexpected errors log only the exception type. Every request counts against the rate limit, using the shared `receipts/rate_limit.py`. Gunicorn now runs with `--timeout 60`, and the SDK clients already time out after 30s (Phase 2).
 - 2026-11-28: Add a generic **OpenAI-compatible** provider with a user-set base URL, alongside the native Claude and Gemini extractors. The native ones stay because their structured output is more reliable. Private and loopback endpoints are blocked unless `RECEIPT_ALLOW_PRIVATE_ENDPOINTS=True`, which protects against server-side request forgery on shared instances.
 
 Constraints found in the code:
@@ -170,7 +171,7 @@ receipts/extractors/
 
 ---
 
-## Phase 4: Parse endpoint
+## Phase 4: Parse endpoint — DONE
 
 - `ReceiptParseView` (LoginRequired, POST, multipart, CSRF) at `/transactions/receipt/parse/`:
   1. Check the rate limit, a per-user counter in Django's cache. It returns 429 when exceeded.
