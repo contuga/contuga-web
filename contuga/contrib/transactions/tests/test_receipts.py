@@ -1,4 +1,5 @@
 import os
+from unittest import mock
 
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -81,6 +82,20 @@ class ReceiptStorageTests(ReceiptTestBase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("receipt", response.context["form"].errors)
         self.assertEqual(Transaction.objects.count(), 0)
+
+    def test_oversize_upload_rejected_before_decoding(self):
+        with (
+            self.settings(RECEIPT_MAX_UPLOAD_MB=0),
+            mock.patch("contuga.contrib.receipts.images.Image.open") as image_open,
+        ):
+            response = self.client.post(
+                reverse("transactions:create"), self.form_data(receipt=make_upload())
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("receipt", response.context["form"].errors)
+        image_open.assert_not_called()
+        self.assertFalse(Transaction.objects.exists())
 
     def test_replacing_deletes_old_file(self):
         transaction = self.create_with_receipt()

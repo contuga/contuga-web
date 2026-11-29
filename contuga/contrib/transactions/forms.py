@@ -34,6 +34,10 @@ class TransactionForm(forms.ModelForm):
             "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "receipt": forms.ClearableFileInput(attrs={"accept": "image/*"}),
         }
+        # A plain FileField, not forms.ImageField: the latter opens the upload
+        # with Pillow before clean_receipt runs, i.e. before the size limit is
+        # checked. prepare_receipt_image does all validation, size first.
+        field_classes = {"receipt": forms.FileField}
 
     def __init__(self, user, *args, **kwargs):
         super().__init__(*args, **kwargs)

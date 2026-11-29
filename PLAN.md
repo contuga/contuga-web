@@ -220,3 +220,52 @@ receipts/extractors/
   - **Review pass before each merge:** I'll review the changes myself, and use `/code-review` at medium effort if needed.
 - Phases 1 and 3 are independent and can run in parallel. Phase 2 depends on Phase 1's credential model. Phase 4 depends on Phases 2 and 3, and Phase 5 depends on Phase 4.
 - The e2e suite was intermittently flaky during Phase 0 (count assertions right after submit). I'll keep watching it and fix it if it recurs.
+
+---
+
+## HANDOFF (2026-11-29): where to resume
+
+**Branch:** `feature/receipt-scanning`, which branches from `feature/transaction-date` (Phase 0, committed).
+
+**Done and merged into `feature/receipt-scanning`:**
+- Scaffold: dependencies, the `receipts` app and `contuga/settings/components/receipts.py`.
+- Phase 1: provider settings, encrypted keys, URL safety and the API. Review fixes are in `411ac3a`.
+- Phase 3: receipt images, private storage and the protected view. Merge commit `a5ee706`, followed by a commit with these fixes:
+  - The form's receipt field is a plain `FileField`, so the size limit is checked before Pillow decodes anything.
+  - nginx `client_max_body_size 12m`.
+  - An oversize test.
+
+**Done but NOT merged yet: Phase 2 (extractors)**
+- Branch `worktree-agent-a17518cc59415447e`, commits `97b000b`, `6f8e81b` and `dec5101`. The worktree is at `.claude/worktrees/agent-a17518cc59415447e`.
+- To resume: `git merge --no-ff worktree-agent-a17518cc59415447e`. Expect possible conflicts in `receipts/verification.py`, `services.py` and `settings/components/receipts.py`.
+- Phase 2 notes to record in the decision log:
+  - The Gemini default is `gemini-3.5-flash-lite`, verified on 2026-11-28 in Google's AI Studio docs.
+  - The SDKs use `httpx2`, not `httpx`.
+  - Claude uses `max_tokens` 2048 with `effort: "low"`.
+  - OpenAI-compatible requests send no token limit and don't follow redirects. The server's `OPENAI_ORG_ID` and `OPENAI_PROJECT_ID` are cleared.
+  - Any `ReceiptError` during verification becomes a form error.
+  - The preset URLs were verified.
+  - Residual risks: a DNS-rebinding window remains (the SDK retry skips the re-check), and `OPENAI_CUSTOM_HEADERS` would still be sent to user-chosen endpoints.
+- `try_receipt` guesses that `prepare_receipt_image(file)` takes a file object. That's correct; it returns a `ContentFile`.
+
+**Open issue to fix first**
+- The last full run, after the Phase 3 merge, had about 10 Selenium e2e tests ERRORing: accounts, login, and all transaction tests. The non-e2e suite passes (352 tests).
+- Not investigated yet. The likely cause is a template or static change from Phase 3 (receipt input, `enctype`, a detail-table row) or a missing private-media dir. It could also be environmental.
+- Run `DJANGO_ENV=test poetry run ./manage.py test contuga.tests.test_login_e2e` and read the traceback.
+
+**Next steps after that:**
+1. Merge Phase 2 and run the full suite.
+2. Update this file's decision log with the Phase 2 and Phase 3 notes above.
+3. Phase 4: parse endpoint (Sonnet, medium effort).
+4. Phase 5: UI (Sonnet, medium effort).
+5. Manual checks with real keys: `./manage.py try_receipt`.
+
+**Phase 3 notes:**
+- Storage is a `@deconstructible` `PrivateMediaStorage` class.
+- The old file name is tracked through `post_init`, not a query.
+- `prepare_receipt_image` returns a `ContentFile`.
+- The API exposes `receipt_url` and hides the raw path.
+- Docker mounts the `private-media` volume into the web service only, and sets `PRIVATE_MEDIA_ROOT` to `/usr/src/app/private_media`.
+- Pre-existing mismatch: the `media-files` volume is mounted at `/usr/src/app/media`, but `MEDIA_ROOT` is `.../contuga/media`.
+
+**Housekeeping:** remove the stale agent worktrees under `.claude/worktrees/` once they're merged. They're locked by the harness while it runs.
