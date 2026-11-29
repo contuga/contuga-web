@@ -23,6 +23,15 @@ PRIVATE_MEDIA_ROOT = environ.get(
 
 RECEIPT_MAX_UPLOAD_MB = 10
 
+# Receipt kinds accepted for scanning and storage, detected from the content:
+# "image" (photos and screenshots), "pdf" and "text" (plain-text files).
+RECEIPT_ALLOWED_TYPES = {"image", "pdf", "text"}
+
+# PDFs with more pages are rejected. Text files are limited separately and
+# much more strictly than RECEIPT_MAX_UPLOAD_MB.
+RECEIPT_MAX_PDF_PAGES = 5
+RECEIPT_MAX_TEXT_KB = 100
+
 # (max requests, window in seconds) per user for the parse endpoint.
 RECEIPT_RATE_LIMIT = (30, 3600)
 
