@@ -1,29 +1,29 @@
-from django.conf import settings
+from . import constants
+from .exceptions import NotConfigured
 
-from .exceptions import InvalidCredentials
 
-_VERIFIERS = {}
+def _verify_with_extractor(credential):
+    # Imported here: the extractors import the models module.
+    from .extractors import get_extractor_for_credential
+
+    get_extractor_for_credential(credential).verify_key()
 
 
 def get_verifier(provider):
     """Return a callable ``verifier(credential)`` for the provider, or None.
 
-    Phase 2 registers the real extractor-backed verifiers here.
+    The verifier makes a minimal real request through the provider's
+    extractor (or the FakeExtractor when RECEIPT_EXTRACTOR_OVERRIDE="fake")
+    and raises a ReceiptError if the credential doesn't work.
     """
-    return _VERIFIERS.get(provider)
+    if provider not in constants.PROVIDERS:
+        return None
+    return _verify_with_extractor
 
 
 def verify_credential(credential):
-    """Raise InvalidCredentials if the credential does not work."""
+    """Raise a ReceiptError if the credential does not work."""
     verifier = get_verifier(credential.provider)
-    if verifier is not None:
-        verifier(credential)
-        return
-
-    if getattr(settings, "RECEIPT_EXTRACTOR_OVERRIDE", None) == "fake":
-        if credential.api_key == "invalid":
-            raise InvalidCredentials("The API key was rejected.")
-        return
-
-    # TODO(Phase 2): no verifier is registered yet, so accept the credential.
-    return
+    if verifier is None:
+        raise NotConfigured("Unknown provider.")
+    verifier(credential)
