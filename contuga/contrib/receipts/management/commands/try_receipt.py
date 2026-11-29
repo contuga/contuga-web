@@ -1,6 +1,5 @@
 import dataclasses
 import json
-import mimetypes
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
@@ -14,28 +13,7 @@ from contuga.contrib.receipts.suggestions import (
     get_category_choices,
 )
 
-try:  # Added in Phase 3; send the raw file until it exists.
-    from contuga.contrib.receipts.images import prepare_receipt_image
-except ImportError:  # pragma: no cover
-    prepare_receipt_image = None
-
-RAW_MIME_TYPES = {
-    "JPEG": "image/jpeg",
-    "PNG": "image/png",
-    "GIF": "image/gif",
-    "WEBP": "image/webp",
-}
-
-
-def _detect_mime_type(path):
-    try:
-        from PIL import Image
-
-        with Image.open(path) as image:
-            mime_type = RAW_MIME_TYPES.get(image.format)
-    except Exception:
-        mime_type = None
-    return mime_type or mimetypes.guess_type(str(path))[0] or "image/jpeg"
+from contuga.contrib.receipts.images import prepare_receipt_image
 
 
 def _json_default(value):
@@ -64,13 +42,11 @@ class Command(BaseCommand):
             raise CommandError(f"No user with the email {user}.")
 
         with path.open("rb") as image_file:
-            if prepare_receipt_image is not None:
-                try:
-                    image_bytes, mime_type = prepare_receipt_image(image_file)
-                except (ValidationError, ValueError, OSError) as e:
-                    raise CommandError(f"The image could not be prepared: {e}")
-            else:
-                image_bytes, mime_type = image_file.read(), _detect_mime_type(path)
+            try:
+                image_bytes = prepare_receipt_image(image_file).read()
+            except ValidationError as e:
+                raise CommandError(f"The image could not be prepared: {e}")
+            mime_type = "image/jpeg"
 
         try:
             extractor = get_extractor(account)

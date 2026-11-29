@@ -21,6 +21,7 @@ Cash purchases are entered by hand today. The goal is to attach a photo of a rec
   - Admin can't add credentials and never shows the key. A credential whose key can't be decrypted shows a "please re-enter" placeholder and doesn't crash.
   - Deferred: a "Test" button on the settings page. The API has a `test` action already.
 - 2026-11-28: Phase 2 normalisation lives in `receipts/suggestions.py`, not `services.py`, to keep credential logic and receipt parsing separate.
+- 2026-11-29: **Phase 2b: "Load models" button** (requested by the user). Credential forms get a button that fetches the provider's model list server-side, using the entered key or the saved one. The list fills a `<datalist>` on the model field, so free text still works. Sources: Claude `models.list`; Gemini `models.list`, filtered to models that support `generateContent`; OpenAI-compatible `GET {base_url}/models`, with the URL safety check and no redirects. The result is cached per credential for 1 hour. The key never goes to the browser. Model lists don't reliably show vision support, so the key check's test image still catches text-only models. Known vision and default models are listed first.
 - 2026-11-28: Add a generic **OpenAI-compatible** provider with a user-set base URL, alongside the native Claude and Gemini extractors. The native ones stay because their structured output is more reliable. Private and loopback endpoints are blocked unless `RECEIPT_ALLOW_PRIVATE_ENDPOINTS=True`, which protects against server-side request forgery on shared instances.
 
 Constraints found in the code:
@@ -139,6 +140,15 @@ receipts/extractors/
   - `category_id` must belong to the user's expenditure categories. Otherwise it falls back to `settings.default_expenditures_category`.
   - The currency code is matched against the user's `Currency.code`. The suggested account is `settings.default_account` if its currency matches, otherwise the first active account in that currency, otherwise empty.
   - The output is a dict of form field values, plus `warnings` for anything that was dropped.
+
+---
+
+## Phase 2b: Model list in settings
+
+- `ReceiptExtractor.list_models() -> list[str]` in each provider class. Errors map onto the existing exceptions. `FakeExtractor` returns a fixed list.
+- `receipts/views.py`: a `ModelListView` (POST, login required, CSRF) at `/settings/ai/<provider>/models/`. It accepts `api_key` and `base_url` from the form; a blank key falls back to the user's saved credential. It returns `{"models": [...], "default": "..."}` or `{"error": ...}` with status 400 or 502. It's cached in Django's cache, keyed by user, provider, base URL and a hash of the key, for 1 hour, and it's rate-limited.
+- `credential_form.html`: a "Load models" button and a `<datalist>` on the model input, with a spinner and an error message.
+- Tests: each provider's listing and filtering (mocked), the view's key fallback, other users' credentials never used, private base URL rejected, caching, and that the key never appears in the response.
 
 ---
 
