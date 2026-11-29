@@ -41,6 +41,16 @@ Cash purchases are entered by hand today. The goal is to attach a photo of a rec
   - Tests: 604 non-e2e and 22 e2e pass. `test_transaction_update` failed once with 2 != 4 tags and then passed 4 out of 4 times; this is the known tag-typing race.
   - Not yet checked against real providers: whether they accept the new `array` field in strict schemas.
   - Bulgarian translations for the new strings are still missing.
+- 2026-11-29: **Phase 9 merged** (`0d4a8f3`, `de76b9d` and `d967f3b`; merge `de1c145`).
+  - `receipts/documents.py` detects the file type from its content and prepares the receipt (`ReceiptInput`).
+  - Extractors take `extract(ReceiptInput, ReceiptContext)`. Claude gets PDFs as `document` blocks and Gemini as inline `application/pdf`. OpenAI-compatible providers get the PDF's text layer, and a scanned PDF is rejected with a request for a photo. Text receipts are wrapped in `<receipt_text>`.
+  - `Transaction.receipt` is now a FileField (migration `0008`), storing `.jpg`, `.pdf` or `.txt`. PDF and TXT files are served as sandboxed attachments.
+  - HTML, SVG and XML content is rejected. Plain JavaScript can't be told apart from text, so it's accepted only as a sandboxed `text/plain` download.
+  - The parse endpoint's validation error code is now `invalid_file`, not `invalid_image`.
+  - PDFs are stored as uploaded, with their metadata.
+  - Uses `pypdf` 7.2; `poetry.lock` has been regenerated.
+  - Tests: 676 non-e2e and 23 e2e pass.
+  - Not yet tested with real providers. Bulgarian translations for the new strings are still missing.
 - 2026-11-28: Add a generic **OpenAI-compatible** provider with a user-set base URL, alongside the native Claude and Gemini extractors. The native ones stay because their structured output is more reliable. Private and loopback endpoints are blocked unless `RECEIPT_ALLOW_PRIVATE_ENDPOINTS=True`, which protects against server-side request forgery on shared instances.
 
 Constraints found in the code:
@@ -281,7 +291,7 @@ Both are shown in the Receipt scanning section of the settings form.
 
 ---
 
-## Phase 9: PDF and TXT receipts
+## Phase 9: PDF and TXT receipts — DONE
 
 **Why:** e-receipts and invoices from email often come as PDFs, and some shops send plain-text receipts.
 
