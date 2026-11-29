@@ -13,13 +13,17 @@
     <button type="button" class="btn btn-outline-secondary btn-sm" data-receipt-scan-camera>
       {% trans "Take photo" %}
     </button>
+    <div class="form-text" data-receipt-scan-help>
+      {% trans "Scan a photo or screenshot of a receipt, a PDF or a text file." %}
+    </div>
     <div class="small mt-2" data-receipt-scan-messages aria-live="polite"></div>
   </div>
   <script type="text/javascript">
     document.addEventListener("DOMContentLoaded", function() {
       jQuery(function($) {
-        // Scan receipt opens the normal file picker. Take photo asks for the camera
-        // (capture="environment") for that one pick only. The picked file stays in the
+        // Scan receipt opens the normal file picker, which accepts photos, PDFs and
+        // text files. Take photo asks for the camera (capture="environment") and
+        // only images, for that one pick only. The picked file stays in the
         // form's own receipt input, so saving the form uploads it. Nothing is stored
         // by the scan itself.
         $("[data-receipt-scan]").each(function() {
@@ -112,13 +116,17 @@
             }).always(function() { setBusy(false); });
           }
 
+          const accept = $file.attr("accept");
+
           $box.find("[data-receipt-scan-button]").on("click", function() {
             $file.removeAttr("capture");
+            if (accept) $file.attr("accept", accept);
             $file.trigger("click");
           });
 
           $box.find("[data-receipt-scan-camera]").on("click", function() {
-            $file.attr("capture", "environment");
+            // Some mobile browsers only open the camera when the input accepts images only.
+            $file.attr({ capture: "environment", accept: "image/*" });
             $file.trigger("click");
           });
 

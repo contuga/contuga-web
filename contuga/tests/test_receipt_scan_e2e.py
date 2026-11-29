@@ -14,7 +14,11 @@ from contuga.contrib.categories import constants as category_constants
 from contuga.contrib.receipts import constants as receipt_constants
 from contuga.contrib.receipts.extractors import fake
 from contuga.contrib.receipts.models import AIProviderCredential
-from contuga.contrib.receipts.tests.helpers import PrivateMediaMixin, make_image_bytes
+from contuga.contrib.receipts.tests.helpers import (
+    RECEIPT_TEXT,
+    PrivateMediaMixin,
+    make_image_bytes,
+)
 from contuga.contrib.transactions import constants as transaction_constants
 from contuga.contrib.transactions.models import Transaction
 from contuga.mixins import TestMixin
@@ -71,6 +75,9 @@ class SeleniumTestCase(
         self.image_path = os.path.join(directory, "receipt.jpg")
         with open(self.image_path, "wb") as image_file:
             image_file.write(make_image_bytes(size=(200, 300)))
+        self.text_path = os.path.join(directory, "receipt.txt")
+        with open(self.text_path, "wb") as text_file:
+            text_file.write(RECEIPT_TEXT.encode("cp1251"))
         self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
 
     def test_scan_receipt_adds_tags_and_saves_them(self):
@@ -174,4 +181,41 @@ class SeleniumTestCase(
             expected_conditions.presence_of_element_located(
                 (By.CSS_SELECTOR, "img.img-thumbnail")
             )
+        )
+
+    def test_scan_text_receipt_fills_form_and_saves(self):
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.navigate_to_transaction_create_page()
+
+        form = self.selenium.find_element(By.XPATH, "//main/div/div/form")
+        file_input = form.find_element(By.NAME, "receipt")
+        self.assertEqual(
+            file_input.get_attribute("accept"), "image/*,application/pdf,text/plain"
+        )
+        file_input.send_keys(self.text_path)
+
+        amount_input = form.find_element(By.NAME, "amount")
+        WebDriverWait(self.selenium, 10).until(
+            lambda driver: amount_input.get_attribute("value") == str(fake.FAKE_TOTAL)
+        )
+        self.assertEqual(Transaction.objects.count(), 0)
+
+        self.submit_transaction_form()
+
+        transaction = Transaction.objects.get()
+        self.assertEqual(transaction.amount, Decimal(str(fake.FAKE_TOTAL)))
+        self.assertTrue(transaction.receipt.name.endswith(".txt"))
+        self.assertEqual(transaction.receipt_kind, "text")
+        with transaction.receipt.open("rb") as stored:
+            self.assertEqual(stored.read().decode("utf-8"), RECEIPT_TEXT.strip())
+
+        # The detail page links to the file instead of showing a thumbnail.
+        WebDriverWait(self.selenium, 5).until(
+            expected_conditions.presence_of_element_located(
+                (By.CSS_SELECTOR, "a.receipt-download .fa-file-text-o")
+            )
+        )
+        self.assertFalse(
+            self.selenium.find_elements(By.CSS_SELECTOR, "img.img-thumbnail")
         )

@@ -7,7 +7,14 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from contuga.contrib.receipts.tests.helpers import PrivateMediaMixin, make_upload
+from contuga.contrib.receipts.tests.helpers import (
+    RECEIPT_TEXT,
+    PrivateMediaMixin,
+    make_pdf_bytes,
+    make_pdf_upload,
+    make_text_upload,
+    make_upload,
+)
 from contuga.contrib.transactions.constants import EXPENDITURE
 from contuga.contrib.transactions.models import Transaction
 from contuga.mixins import TestMixin
@@ -33,12 +40,14 @@ class ReceiptTestBase(PrivateMediaMixin, TestCase, TestMixin):
         data.update(extra)
         return data
 
-    def create_with_receipt(self):
+    def create_with_receipt(self, upload=None):
+        existing = set(Transaction.objects.values_list("pk", flat=True))
         response = self.client.post(
-            reverse("transactions:create"), self.form_data(receipt=make_upload())
+            reverse("transactions:create"),
+            self.form_data(receipt=upload or make_upload()),
         )
         self.assertEqual(response.status_code, 302)
-        return Transaction.objects.get()
+        return Transaction.objects.exclude(pk__in=existing).get()
 
     def files(self):
         found = []
@@ -75,7 +84,7 @@ class ReceiptStorageTests(ReceiptTestBase):
             transaction.receipt.url
 
     def test_invalid_upload_is_form_error(self):
-        bad = SimpleUploadedFile("a.jpg", b"nope", "image/jpeg")
+        bad = SimpleUploadedFile("a.jpg", b"\x00\x01nope", "image/jpeg")
         response = self.client.post(
             reverse("transactions:create"), self.form_data(receipt=bad)
         )
@@ -233,3 +242,211 @@ class ReceiptSerializerTests(ReceiptTestBase):
 
         data = self.api.get(reverse("transaction-detail", args=[transaction.pk])).json()
         self.assertIsNone(data["receipt_url"])
+
+
+class ReceiptKindStorageTests(ReceiptTestBase):
+    def stored_bytes(self, transaction):
+        with open(transaction.receipt.path, "rb") as f:
+            return f.read()
+
+    def test_extension_follows_the_detected_kind(self):
+        cases = (
+            (make_upload(), "jpg", "image"),
+            (make_pdf_upload(), "pdf", "pdf"),
+            (
+                make_pdf_upload(name="receipt.jpg", content_type="image/jpeg"),
+                "pdf",
+                "pdf",
+            ),
+            (make_text_upload(), "txt", "text"),
+            (
+                make_text_upload(name="receipt.pdf", content_type="application/pdf"),
+                "txt",
+                "text",
+            ),
+        )
+        for upload, extension, kind in cases:
+            with self.subTest(name=upload.name, extension=extension):
+                Transaction.objects.all().delete()
+                transaction = self.create_with_receipt(upload)
+                self.assertRegex(
+                    transaction.receipt.name,
+                    rf"^receipts/{self.user.pk}/[0-9a-f-]{{36}}\.{extension}$",
+                )
+                self.assertEqual(transaction.receipt_kind, kind)
+
+    def test_pdf_is_stored_as_uploaded(self):
+        transaction = self.create_with_receipt(make_pdf_upload())
+        self.assertEqual(self.stored_bytes(transaction), make_pdf_bytes())
+
+    def test_text_is_stored_as_normalised_utf8(self):
+        transaction = self.create_with_receipt(make_text_upload(encoding="cp1251"))
+        self.assertEqual(
+            self.stored_bytes(transaction), RECEIPT_TEXT.strip().encode("utf-8")
+        )
+
+    def test_invalid_pdf_is_a_form_error(self):
+        bad = SimpleUploadedFile("a.pdf", b"%PDF-1.4\ngarbage", "application/pdf")
+        response = self.client.post(
+            reverse("transactions:create"), self.form_data(receipt=bad)
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("receipt", response.context["form"].errors)
+        self.assertFalse(Transaction.objects.exists())
+        self.assertEqual(self.files(), [])
+
+    def test_html_is_a_form_error(self):
+        bad = SimpleUploadedFile("a.pdf", b"<html><script></script>", "application/pdf")
+        response = self.client.post(
+            reverse("transactions:create"), self.form_data(receipt=bad)
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("receipt", response.context["form"].errors)
+
+    def test_replacing_an_image_with_a_pdf_deletes_the_image(self):
+        transaction = self.create_with_receipt()
+        old = transaction.receipt.path
+
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(
+                reverse("transactions:update", args=[transaction.pk]),
+                self.form_data(receipt=make_pdf_upload()),
+            )
+        self.assertEqual(response.status_code, 302)
+
+        transaction.refresh_from_db()
+        self.assertTrue(transaction.receipt.name.endswith(".pdf"))
+        self.assertFalse(os.path.exists(old))
+        self.assertEqual(self.files(), [transaction.receipt.path])
+
+    def test_clearing_and_deleting_remove_pdf_and_text_files(self):
+        pdf = self.create_with_receipt(make_pdf_upload())
+        text = self.create_with_receipt(make_text_upload())
+        pdf_path, text_path = pdf.receipt.path, text.receipt.path
+
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(
+                reverse("transactions:update", args=[pdf.pk]),
+                self.form_data(**{"receipt-clear": "on"}),
+            )
+        self.assertFalse(os.path.exists(pdf_path))
+
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("transactions:delete", args=[text.pk]))
+        self.assertFalse(os.path.exists(text_path))
+
+    def test_upload_to_refuses_other_extensions(self):
+        from contuga.contrib.receipts.storage import receipt_upload_to
+
+        transaction = Transaction(author=self.user)
+        for name in ("evil.html", "receipt.svg", "receipt", "receipt.jpg.html"):
+            with self.subTest(name=name):
+                with self.assertRaises(ValueError):
+                    receipt_upload_to(transaction, name)
+        self.assertTrue(receipt_upload_to(transaction, "receipt.PDF").endswith(".pdf"))
+
+
+class ReceiptKindViewTests(ReceiptTestBase):
+    def url(self, transaction):
+        return reverse("transactions:receipt", args=[transaction.pk])
+
+    def assert_download(self, response, content_type, filename):
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], content_type)
+        self.assertEqual(
+            response["Content-Disposition"], f'attachment; filename="{filename}"'
+        )
+        self.assertEqual(response["Content-Security-Policy"], "sandbox")
+        self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(response["Cache-Control"], "private, max-age=3600")
+
+    def test_pdf_is_a_sandboxed_download(self):
+        transaction = self.create_with_receipt(make_pdf_upload())
+        response = self.client.get(self.url(transaction))
+        self.assert_download(response, "application/pdf", "receipt.pdf")
+        self.assertEqual(b"".join(response.streaming_content), make_pdf_bytes())
+
+    def test_text_is_a_sandboxed_download(self):
+        transaction = self.create_with_receipt(make_text_upload())
+        response = self.client.get(self.url(transaction))
+        self.assert_download(response, "text/plain; charset=utf-8", "receipt.txt")
+        self.assertEqual(
+            b"".join(response.streaming_content).decode("utf-8"),
+            RECEIPT_TEXT.strip(),
+        )
+
+    def test_image_is_inline_without_sandbox(self):
+        transaction = self.create_with_receipt()
+        response = self.client.get(self.url(transaction))
+        self.assertEqual(response["Content-Type"], "image/jpeg")
+        self.assertEqual(response["Content-Disposition"], "inline")
+        self.assertNotIn("Content-Security-Policy", response)
+        self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+
+    def test_other_user_gets_404_for_every_kind(self):
+        transactions = [
+            self.create_with_receipt(upload)
+            for upload in (make_upload(), make_pdf_upload(), make_text_upload())
+        ]
+        self.client.force_login(self.create_user(email="richard.roe@example.com"))
+        for transaction in transactions:
+            with self.subTest(kind=transaction.receipt_kind):
+                self.assertEqual(
+                    self.client.get(self.url(transaction)).status_code, 404
+                )
+
+    def test_unknown_extension_gets_404(self):
+        transaction = self.create_with_receipt(make_text_upload())
+        old_path = transaction.receipt.path
+        new_name = transaction.receipt.name[: -len("txt")] + "html"
+        os.rename(old_path, os.path.join(self.private_root, new_name))
+        Transaction.objects.filter(pk=transaction.pk).update(receipt=new_name)
+
+        self.assertEqual(self.client.get(self.url(transaction)).status_code, 404)
+
+    def test_missing_file_gets_404(self):
+        transaction = self.create_with_receipt(make_pdf_upload())
+        os.remove(transaction.receipt.path)
+        self.assertEqual(self.client.get(self.url(transaction)).status_code, 404)
+
+    def test_detail_page_per_kind(self):
+        cases = (
+            (make_upload(), '<img src="{url}"', ("fa-file-pdf-o", "fa-file-text-o")),
+            (
+                make_pdf_upload(),
+                "fa fa-file-pdf-o",
+                ("img-thumbnail", "fa-file-text-o"),
+            ),
+            (
+                make_text_upload(),
+                "fa fa-file-text-o",
+                ("img-thumbnail", "fa-file-pdf-o"),
+            ),
+        )
+        for upload, expected, absent in cases:
+            transaction = self.create_with_receipt(upload)
+            url = self.url(transaction)
+            with self.subTest(kind=transaction.receipt_kind):
+                response = self.client.get(
+                    reverse("transactions:detail", args=[transaction.pk])
+                )
+                self.assertContains(response, expected.format(url=url))
+                for text in absent:
+                    self.assertNotContains(response, text)
+                if transaction.receipt_kind != "image":
+                    self.assertContains(response, f'href="{url}"')
+                    self.assertContains(response, " download>")
+
+    def test_receipt_url_in_api_for_pdf_and_text(self):
+        api = APIClient()
+        api.force_authenticate(self.user)
+        for upload in (make_pdf_upload(), make_text_upload()):
+            transaction = self.create_with_receipt(upload)
+            with self.subTest(kind=transaction.receipt_kind):
+                data = api.get(
+                    reverse("transaction-detail", args=[transaction.pk])
+                ).json()
+                self.assertEqual(
+                    data["receipt_url"], "http://testserver" + self.url(transaction)
+                )
+                self.assertNotIn("receipts/", str(data))

@@ -1,6 +1,6 @@
 """Shared logic for the receipt parse endpoints (site JSON view and DRF API).
 
-Stateless: nothing is stored, and neither the image nor any key is logged.
+Stateless: nothing is stored, and neither the receipt nor any key is logged.
 """
 
 import logging
@@ -11,14 +11,12 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from . import exceptions
+from .documents import prepare_receipt
 from .extractors import get_extractor
-from .images import prepare_receipt_image
 from .rate_limit import hit_rate_limit
 from .suggestions import build_form_suggestion, build_receipt_context
 
 logger = logging.getLogger("contuga.receipts")
-
-MIME_TYPE = "image/jpeg"  # prepare_receipt_image always outputs JPEG.
 
 STATUS_BY_ERROR = (
     (exceptions.NotConfigured, 400, "not_configured"),
@@ -40,16 +38,16 @@ def parse_receipt(user, uploaded_file):
     if uploaded_file is None:
         raise ValidationError(_("No receipt file was uploaded."), code="missing_file")
 
-    image = prepare_receipt_image(uploaded_file)
+    receipt, _content = prepare_receipt(uploaded_file)
     extractor = get_extractor(user)
-    parsed = extractor.extract(image.read(), MIME_TYPE, build_receipt_context(user))
+    parsed = extractor.extract(receipt, build_receipt_context(user))
     return build_form_suggestion(user, parsed)
 
 
 def error_payload(error):
     """Map an exception to ``(status, body)``; the message is safe to show."""
     if isinstance(error, ValidationError):
-        code = "missing_file" if error.code == "missing_file" else "invalid_image"
+        code = "missing_file" if error.code == "missing_file" else "invalid_file"
         return 400, {"error": code, "message": " ".join(error.messages)}
 
     for error_class, status, code in STATUS_BY_ERROR:

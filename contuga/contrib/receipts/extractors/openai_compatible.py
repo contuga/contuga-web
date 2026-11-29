@@ -7,8 +7,8 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
-from .. import constants
-from ..exceptions import InvalidCredentials
+from .. import constants, documents
+from ..exceptions import ExtractionFailed, InvalidCredentials
 from ..url_safety import validate_base_url
 from . import base, prompt
 
@@ -175,7 +175,35 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
             "image_url": {"url": f"data:{mime_type};base64,{data}"},
         }
 
-    def extract(self, image_bytes, mime_type, context):
+    @staticmethod
+    def _text_part(text):
+        return {"type": "text", "text": prompt.receipt_text_block(text)}
+
+    def _receipt_part(self, receipt):
+        """The receipt's own content part, separate from the instructions.
+
+        Support for PDF input varies between servers, so a PDF is sent as its
+        text layer. A PDF without one (a scan) can't be read here.
+        """
+        if receipt.kind == documents.KIND_IMAGE:
+            return self._image_part(receipt.data, receipt.mime_type)
+        if receipt.kind == documents.KIND_PDF:
+            text = documents.extract_pdf_text(receipt.data)
+            if not text.strip():
+                raise ExtractionFailed(
+                    _(
+                        "This PDF has no text that can be read, for example "
+                        "because it's a scan. Upload a photo or a screenshot "
+                        "of the receipt instead."
+                    )
+                )
+            return self._text_part(text)
+        if receipt.kind == documents.KIND_TEXT:
+            return self._text_part(receipt.text)
+        raise base.unsupported_receipt_error()
+
+    def extract(self, receipt, context):
+        receipt_part = self._receipt_part(receipt)
         completion = self._create_with_fallback(
             prompt.schema_for(context),
             messages=[
@@ -184,7 +212,7 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
                     "role": "user",
                     "content": [
                         {"type": "text", "text": prompt.build_user_prompt(context)},
-                        self._image_part(image_bytes, mime_type),
+                        receipt_part,
                     ],
                 },
             ],

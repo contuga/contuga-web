@@ -3,12 +3,19 @@ import dataclasses
 from django.test import SimpleTestCase
 
 from ..extractors.fake import FAKE_MERCHANT, FakeExtractor
-from .utils import CATEGORIES, CONTEXT, CONTEXT_OFF, JPEG
+from .utils import (
+    CATEGORIES,
+    CONTEXT,
+    CONTEXT_OFF,
+    JPEG_INPUT,
+    PDF_INPUT,
+    TEXT_INPUT,
+)
 
 
 class FakeExtractorTests(SimpleTestCase):
     def extract(self, context):
-        return FakeExtractor().extract(JPEG, "image/jpeg", context)
+        return FakeExtractor().extract(JPEG_INPUT, context)
 
     def test_fills_everything_from_the_context(self):
         parsed = self.extract(CONTEXT)
@@ -33,3 +40,9 @@ class FakeExtractorTests(SimpleTestCase):
         parsed = self.extract(context)
         self.assertIsNone(parsed.category_id)
         self.assertEqual(parsed.tags, ())
+
+    def test_accepts_every_kind(self):
+        for receipt in (JPEG_INPUT, PDF_INPUT, TEXT_INPUT):
+            with self.subTest(kind=receipt.kind):
+                parsed = FakeExtractor().extract(receipt, CONTEXT)
+                self.assertEqual(parsed.merchant, FAKE_MERCHANT)
