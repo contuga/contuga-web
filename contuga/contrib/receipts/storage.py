@@ -32,6 +32,33 @@ class PrivateMediaStorage(FileSystemStorage):
 private_storage = PrivateMediaStorage()
 
 
+# Stored extension -> (content type, served inline). The protected view
+# serves only these; anything else is a 404.
+RECEIPT_EXTENSIONS = {
+    "jpg": ("image/jpeg", True),
+    "pdf": ("application/pdf", False),
+    "txt": ("text/plain; charset=utf-8", False),
+}
+
+
+RECEIPT_KIND_BY_EXTENSION = {"jpg": "image", "pdf": "pdf", "txt": "text"}
+
+
+def receipt_extension(name):
+    """The lower-cased extension of a stored receipt name, or ""."""
+    _root, ext = os.path.splitext(name or "")
+    return ext[1:].lower()
+
+
 def receipt_upload_to(instance, filename):
-    # The client-supplied filename is deliberately ignored.
-    return f"receipts/{instance.author_id}/{uuid.uuid4()}.jpg"
+    """``receipts/<author_id>/<uuid4>.<jpg|pdf|txt>``.
+
+    `filename` is the name `documents.prepare_receipt` gave the prepared file
+    (``receipt.jpg``, ``receipt.pdf`` or ``receipt.txt``), so its extension
+    reflects the detected kind. The client's original filename never gets
+    here. Any other extension is refused.
+    """
+    ext = receipt_extension(filename)
+    if ext not in RECEIPT_EXTENSIONS:
+        raise ValueError(f"Unsupported receipt file extension: {ext!r}")
+    return f"receipts/{instance.author_id}/{uuid.uuid4()}.{ext}"

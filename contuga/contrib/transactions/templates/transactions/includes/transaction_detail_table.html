@@ -95,9 +95,19 @@
       <tr>
         <th scope="row">{% trans "Receipt" %}</th>
         <td>
-          <a href="{% url 'transactions:receipt' transaction.pk %}" target="_blank" rel="noopener">
-            <img src="{% url 'transactions:receipt' transaction.pk %}" alt="{% trans 'Receipt' %}" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
-          </a>
+          {% with kind=transaction.receipt_kind %}
+            {% if kind == "image" %}
+              <a href="{% url 'transactions:receipt' transaction.pk %}" target="_blank" rel="noopener">
+                <img src="{% url 'transactions:receipt' transaction.pk %}" alt="{% trans 'Receipt' %}" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+              </a>
+            {% elif kind == "pdf" or kind == "text" %}
+              {# PDFs and text files are downloaded, never shown inline. #}
+              <a href="{% url 'transactions:receipt' transaction.pk %}" class="receipt-download" download>
+                <i class="fa {% if kind == 'pdf' %}fa-file-pdf-o{% else %}fa-file-text-o{% endif %} fa-lg" aria-hidden="true"></i>
+                {% if kind == "pdf" %}{% trans "Download receipt (PDF)" %}{% else %}{% trans "Download receipt (text)" %}{% endif %}
+              </a>
+            {% endif %}
+          {% endwith %}
         </td>
       </tr>
     {% endif %}

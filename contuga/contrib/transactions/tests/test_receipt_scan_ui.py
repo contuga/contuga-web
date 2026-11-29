@@ -51,6 +51,14 @@ class ReceiptScanUITests(TestCase, TestMixin):
                 self.assertContains(response, "tagify.addTags(names)")
                 self.assertContains(response, "data-msg-tags=")
                 self.assertContains(response, "Tags were added from the receipt.")
+                # Photos, PDFs and text files are accepted.
+                self.assertContains(
+                    response,
+                    "Scan a photo or screenshot of a receipt, a PDF or a text file.",
+                )
+                self.assertContains(
+                    response, 'accept="image/*,application/pdf,text/plain"'
+                )
 
     def test_tagify_instances_are_reachable_from_the_form_input(self):
         # The scan finds the instance as `input.tagify`; the pages that have a
@@ -73,3 +81,6 @@ class ReceiptScanUITests(TestCase, TestMixin):
                 self.assertContains(response, f'href="{self.settings_url}"')
                 # Manual attachment is still available.
                 self.assertContains(response, 'name="receipt"')
+                self.assertContains(
+                    response, 'accept="image/*,application/pdf,text/plain"'
+                )

@@ -20,6 +20,7 @@ from contuga import views
 from contuga.contrib.accounts import models as account_models
 from contuga.contrib.categories import constants as category_constants
 from contuga.contrib.receipts import parsing
+from contuga.contrib.receipts.storage import RECEIPT_EXTENSIONS, receipt_extension
 from contuga.mixins import OnlyAuthoredByCurrentUserMixin, SettingsMixin
 
 from . import constants, filters, forms, models, resources, serializers
@@ -172,13 +173,32 @@ class TransactionReceiptView(
         if not transaction.receipt:
             raise Http404
 
+        # The content type comes from the stored extension, which was chosen
+        # from the detected kind when the receipt was saved.
+        ext = receipt_extension(transaction.receipt.name)
+        try:
+            content_type, inline = RECEIPT_EXTENSIONS[ext]
+        except KeyError:
+            raise Http404
+
         try:
             file = transaction.receipt.open("rb")
         except FileNotFoundError:
             raise Http404
 
-        response = FileResponse(file, content_type="image/jpeg")
-        response["Content-Disposition"] = "inline"
+        response = FileResponse(
+            file,
+            content_type=content_type,
+            as_attachment=not inline,
+            filename=f"receipt.{ext}",
+        )
+        if inline:
+            response["Content-Disposition"] = "inline"
+        else:
+            # A PDF or text file is downloaded, never rendered in the app's
+            # origin. If a browser renders it anyway, the sandbox blocks
+            # scripts, forms and same-origin access.
+            response["Content-Security-Policy"] = "sandbox"
         response["X-Content-Type-Options"] = "nosniff"
         response["Cache-Control"] = "private, max-age=3600"
         return response
@@ -334,9 +354,10 @@ class InternalTransferSuccessView(mixins.LoginRequiredMixin, generic.TemplateVie
 
 
 class ReceiptParseView(mixins.LoginRequiredMixin, generic.View):
-    """Reads an uploaded receipt photo and returns suggested form values.
+    """Reads an uploaded receipt (photo, PDF or text file) and returns
+    suggested form values.
 
-    Stateless: the image is not stored. CSRF protection applies.
+    Stateless: the receipt is not stored. CSRF protection applies.
     """
 
     http_method_names = ["post"]

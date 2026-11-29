@@ -9,7 +9,7 @@ from django.utils.translation import pgettext_lazy
 
 from contuga.contrib.accounts.models import Account
 from contuga.contrib.categories import constants as category_constants
-from contuga.contrib.receipts.images import prepare_receipt_image
+from contuga.contrib.receipts.documents import RECEIPT_ACCEPT, prepare_receipt
 from contuga.contrib.tags.models import Tag
 
 from . import models
@@ -32,11 +32,12 @@ class TransactionForm(forms.ModelForm):
         )
         widgets = {
             "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-            "receipt": forms.ClearableFileInput(attrs={"accept": "image/*"}),
+            "receipt": forms.ClearableFileInput(attrs={"accept": RECEIPT_ACCEPT}),
         }
-        # A plain FileField, not forms.ImageField: the latter opens the upload
-        # with Pillow before clean_receipt runs, i.e. before the size limit is
-        # checked. prepare_receipt_image does all validation, size first.
+        # A plain FileField, not forms.ImageField: receipts can be PDFs or
+        # text files, and ImageField would open the upload with Pillow before
+        # the size limit is checked. prepare_receipt does all validation, size
+        # first, and decides the kind from the content.
         field_classes = {"receipt": forms.FileField}
 
     def __init__(self, user, *args, **kwargs):
@@ -81,7 +82,8 @@ class TransactionForm(forms.ModelForm):
         receipt = self.cleaned_data.get("receipt")
 
         if isinstance(receipt, UploadedFile):
-            return prepare_receipt_image(receipt)
+            _receipt_input, content = prepare_receipt(receipt)
+            return content
 
         return receipt
 

@@ -8,7 +8,12 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from contuga.contrib.categories.models import Category
-from contuga.contrib.receipts.storage import private_storage, receipt_upload_to
+from contuga.contrib.receipts.storage import (
+    RECEIPT_KIND_BY_EXTENSION,
+    private_storage,
+    receipt_extension,
+    receipt_upload_to,
+)
 from contuga.contrib.tags.models import Tag
 from contuga.models import TimestampModel
 
@@ -45,7 +50,9 @@ class Transaction(TimestampModel):
     tags = models.ManyToManyField(
         Tag, related_name="transactions", verbose_name=_("Tags")
     )
-    receipt = models.ImageField(
+    # A FileField: receipts can be JPEGs, PDFs or text files. The content is
+    # validated by receipts.documents.prepare_receipt before it gets here.
+    receipt = models.FileField(
         _("Receipt"),
         storage=private_storage,
         upload_to=receipt_upload_to,
@@ -97,6 +104,13 @@ class Transaction(TimestampModel):
             )
 
         return super().save(*args, **kwargs)
+
+    @property
+    def receipt_kind(self):
+        """The stored receipt's kind: image, pdf or text. Empty without one."""
+        if not self.receipt:
+            return ""
+        return RECEIPT_KIND_BY_EXTENSION.get(receipt_extension(self.receipt.name), "")
 
     @property
     def is_income(self):
