@@ -16,6 +16,11 @@ class BaseTransactionFormViewMixin:
             self.get_category_choices(self.settings), cls=utils.UUIDEncoder
         )
 
+        user_settings = self.settings
+        context["receipt_scan_enabled"] = bool(
+            user_settings and user_settings.receipt_provider
+        )
+
         return context
 
 

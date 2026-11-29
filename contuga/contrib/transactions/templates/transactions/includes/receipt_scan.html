@@ -1,0 +1,121 @@
+{% load i18n %}
+{# Place inside a <form> that has a receipt file input. Scopes itself to the closest form. #}
+{% if receipt_scan_enabled %}
+  <div class="receipt-scan mb-3" data-receipt-scan data-parse-url="{% url 'transactions:receipt_parse' %}"
+       data-msg-error="{% trans 'The receipt could not be read. Please try again.' %}"
+       data-msg-filled="{% trans 'Filled from the receipt. Please check the highlighted fields.' %}"
+       data-msg-setup="{% trans 'Set up receipt scanning' %}">
+    <button type="button" class="btn btn-outline-primary btn-sm" data-receipt-scan-button>
+      <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true" data-receipt-scan-spinner></span>
+      {% trans "Scan receipt" %}
+    </button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-receipt-scan-camera>
+      {% trans "Take photo" %}
+    </button>
+    <div class="small mt-2" data-receipt-scan-messages aria-live="polite"></div>
+  </div>
+  <script type="text/javascript">
+    document.addEventListener("DOMContentLoaded", function() {
+      jQuery(function($) {
+        // Scan receipt opens the normal file picker. Take photo asks for the camera
+        // (capture="environment") for that one pick only. The picked file stays in the
+        // form's own receipt input, so saving the form uploads it. Nothing is stored
+        // by the scan itself.
+        $("[data-receipt-scan]").each(function() {
+          const $box = $(this);
+          if ($box.data("initialized")) return;
+          $box.data("initialized", true);
+
+          const $form = $box.closest("form");
+          const $file = $form.find("input[type=file][name=receipt]");
+          const $buttons = $box.find("button");
+          const $spinner = $box.find("[data-receipt-scan-spinner]");
+          const $messages = $box.find("[data-receipt-scan-messages]");
+          const parseUrl = $box.data("parse-url");
+          const HIGHLIGHT = "bg-warning-subtle";
+
+          function field(name) { return $form.find("[name=" + name + "]").first(); }
+
+          function showAlert(kind, text, linkUrl) {
+            const $alert = $('<div class="alert py-2 mb-2" role="alert"></div>').addClass("alert-" + kind);
+            $alert.append($("<span></span>").text(text));
+            if (linkUrl) {
+              $alert.append(" ").append($("<a></a>").attr("href", linkUrl).text($box.data("msg-setup")));
+            }
+            $messages.append($alert);
+          }
+
+          function setBusy(busy) {
+            $buttons.prop("disabled", busy);
+            $spinner.toggleClass("d-none", !busy);
+          }
+
+          function fill(name, value) {
+            const $field = field(name);
+            if (!$field.length) return;
+            $field.val(value).addClass(HIGHLIGHT);
+            $field.one("input change", function() { $(this).removeClass(HIGHLIGHT); });
+          }
+
+          function applyResult(result) {
+            const fields = result.fields || {};
+
+            if (fields.type !== undefined) {
+              // The change handler reloads the category options, so it runs first.
+              field("type").val(fields.type).trigger("change");
+            }
+            ["amount", "date", "account", "category", "description"].forEach(function(name) {
+              if (fields[name] !== undefined) fill(name, fields[name]);
+            });
+
+            showAlert("info", $box.data("msg-filled"));
+            (result.warnings || []).forEach(function(warning) { showAlert("warning", warning); });
+          }
+
+          function scan(file) {
+            const data = new FormData();
+            data.append("receipt", file);
+
+            $messages.empty();
+            setBusy(true);
+
+            $.ajax({
+              url: parseUrl,
+              method: "POST",
+              data: data,
+              processData: false,
+              contentType: false,
+              dataType: "json",
+              headers: { "X-CSRFToken": $form.find("[name=csrfmiddlewaretoken]").val() },
+            }).done(applyResult).fail(function(xhr) {
+              const body = xhr.responseJSON || {};
+              showAlert(
+                "danger",
+                body.message || $box.data("msg-error"),
+                body.error === "not_configured" ? body.settings_url : null
+              );
+            }).always(function() { setBusy(false); });
+          }
+
+          $box.find("[data-receipt-scan-button]").on("click", function() {
+            $file.removeAttr("capture");
+            $file.trigger("click");
+          });
+
+          $box.find("[data-receipt-scan-camera]").on("click", function() {
+            $file.attr("capture", "environment");
+            $file.trigger("click");
+          });
+
+          $file.on("change", function() {
+            if (this.files && this.files.length) scan(this.files[0]);
+          });
+        });
+      });
+    });
+  </script>
+{% else %}
+  <p class="small mb-3">
+    <a href="{% url 'settings:detail' %}">{% trans "Set up receipt scanning" %}</a>
+  </p>
+{% endif %}

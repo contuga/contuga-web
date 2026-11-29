@@ -36,6 +36,7 @@
           </div>
         </div>
         {% include 'contuga/forms/field.html' with field=form.description %}
+        {% include 'transactions/includes/receipt_scan.html' %}
         {% include 'contuga/forms/field.html' with field=form.receipt %}
         <button type="submit" class="btn btn-primary">
           {% trans "Save" context "verb" %}
