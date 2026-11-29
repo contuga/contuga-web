@@ -60,14 +60,19 @@ class ClaudeExtractor(base.ReceiptExtractor):
         }
 
     def _create(self, output_config, **kwargs):
+        if output_config:
+            kwargs["output_config"] = output_config
+        return self._call(
+            lambda client: client.messages.create(model=self.model, **kwargs)
+        )
+
+    def _call(self, request):
         if not self.api_key:
             # Without a key the SDK would fall back to the server's environment.
             raise base.missing_key_error()
-        if output_config:
-            kwargs["output_config"] = output_config
         try:
             with self._client() as client:
-                return client.messages.create(model=self.model, **kwargs)
+                return request(client)
         except anthropic.APITimeoutError as e:
             base.log_provider_error(self.provider, e)
             raise base.timeout_error() from None
@@ -136,3 +141,8 @@ class ClaudeExtractor(base.ReceiptExtractor):
                 }
             ],
         )
+
+    def list_models(self):
+        # Iterating the page follows `has_more` / `after_id` automatically.
+        ids = self._call(lambda client: [model.id for model in client.models.list()])
+        return self.sort_models(ids)

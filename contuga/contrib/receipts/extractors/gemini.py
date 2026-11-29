@@ -44,15 +44,20 @@ class GeminiExtractor(base.ReceiptExtractor):
         return types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW)
 
     def _generate(self, contents, config):
+        return self._call(
+            lambda client: client.models.generate_content(
+                model=self.model, contents=contents, config=config
+            )
+        )
+
+    def _call(self, request):
         if not self.api_key:
             # Without a key the SDK would fall back to the server's environment.
             raise base.missing_key_error()
         try:
             client = self._client()
             try:
-                return client.models.generate_content(
-                    model=self.model, contents=contents, config=config
-                )
+                return request(client)
             finally:
                 client.close()
         except genai_errors.APIError as e:
@@ -147,3 +152,14 @@ class GeminiExtractor(base.ReceiptExtractor):
                 thinking_config=self._thinking_config(),
             ),
         )
+
+    def list_models(self):
+        def request(client):
+            # Iterating the pager fetches every page.
+            return [
+                model.name.removeprefix("models/")
+                for model in client.models.list()
+                if model.name and "generateContent" in (model.supported_actions or [])
+            ]
+
+        return self.sort_models(self._call(request))

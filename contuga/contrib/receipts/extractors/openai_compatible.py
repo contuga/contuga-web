@@ -74,10 +74,16 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
     def _create(self, allow_mode_fallback=False, **kwargs):
         if not self.model:
             raise InvalidCredentials(_("The model is required for this provider."))
+        return self._call(
+            lambda client: client.chat.completions.create(model=self.model, **kwargs),
+            allow_mode_fallback=allow_mode_fallback,
+        )
+
+    def _call(self, request, allow_mode_fallback=False):
         self._check_base_url()
         try:
             with self._client() as client:
-                return client.chat.completions.create(model=self.model, **kwargs)
+                return request(client)
         except openai.APITimeoutError as e:
             base.log_provider_error(self.provider, e)
             raise base.timeout_error() from None
@@ -212,3 +218,8 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
                 }
             ],
         )
+
+    def list_models(self):
+        # GET {base_url}/models. Same URL check, no redirects, no env fallbacks.
+        ids = self._call(lambda client: [model.id for model in client.models.list()])
+        return self.sort_models(ids)

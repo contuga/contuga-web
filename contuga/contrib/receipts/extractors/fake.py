@@ -9,6 +9,7 @@ FAKE_TOTAL = Decimal("12.34")
 FAKE_CURRENCY = "BGN"
 FAKE_DESCRIPTION = "Bread, milk and apples"
 INVALID_KEY = "invalid"
+FAKE_MODELS = ["fake-model-b", "fake-model-a", "fake-model-b"]
 
 
 class FakeExtractor(base.ReceiptExtractor):
@@ -33,3 +34,7 @@ class FakeExtractor(base.ReceiptExtractor):
     def verify_key(self):
         if self.api_key == INVALID_KEY:
             raise base.invalid_key_error()
+
+    def list_models(self):
+        self.verify_key()
+        return self.sort_models(FAKE_MODELS)

@@ -81,6 +81,28 @@ class ReceiptExtractor(ABC):
     def verify_key(self):
         """Make a minimal real request. Raise a ReceiptError if it fails."""
 
+    @abstractmethod
+    def list_models(self):
+        """Return the model IDs the provider offers, default model first.
+
+        Raise a ReceiptError if the request fails. Use `sort_models()`.
+        """
+
+    def sort_models(self, model_ids):
+        return sort_models(self.provider, model_ids)
+
+
+def sort_models(provider, model_ids):
+    """Dedupe, then put the provider's default model first, the rest A-Z."""
+    from django.conf import settings
+
+    unique = sorted({model_id for model_id in model_ids if model_id})
+    default = settings.RECEIPT_DEFAULT_MODELS.get(provider, "")
+    if default in unique:
+        unique.remove(default)
+        unique.insert(0, default)
+    return unique
+
 
 def log_provider_error(provider, error, status=None):
     # Only the exception class and status code: SDK messages can contain the
