@@ -30,6 +30,7 @@ Cash purchases are entered by hand today. The goal is to attach a photo of a rec
   2. Free-text instructions the user can add in settings.
   3. Category and tag filling, each with its own setting, both on by default.
   4. PDF and TXT receipts.
+- 2026-11-29: Phases 7–9 approved by the user ("Ok. Go."). `pypdf` is approved for Phase 9. `pypdfium2` (rendering scanned PDFs for OpenAI-compatible providers) is skipped for now. Phases 7 and 8 are done together by one agent because they change the same files.
 - 2026-11-28: Add a generic **OpenAI-compatible** provider with a user-set base URL, alongside the native Claude and Gemini extractors. The native ones stay because their structured output is more reliable. Private and loopback endpoints are blocked unless `RECEIPT_ALLOW_PRIVATE_ENDPOINTS=True`, which protects against server-side request forgery on shared instances.
 
 Constraints found in the code:
