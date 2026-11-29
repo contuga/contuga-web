@@ -32,6 +32,18 @@
             <th scope="row">{% trans "Receipt scanning provider" %}</th>
             <td>{{ settings.get_receipt_provider_display|default:_("Disabled") }}</td>
           </tr>
+          <tr>
+            <th scope="row">{% trans "Fill in the category from receipts" %}</th>
+            <td>{% if settings.receipt_fill_category %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Fill in tags from receipts" %}</th>
+            <td>{% if settings.receipt_fill_tags %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Receipt scanning instructions" %}</th>
+            <td>{{ settings.receipt_instructions|default:"-"|linebreaksbr }}</td>
+          </tr>
         </tbody>
       </table>
 

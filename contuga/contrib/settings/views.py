@@ -46,10 +46,17 @@ class SettingsUpdateView(
         "default_account",
         "transactions_per_page",
         "receipt_provider",
+        "receipt_fill_category",
+        "receipt_fill_tags",
+        "receipt_instructions",
     )
 
     def get_form(self):
         form = super().get_form()
+
+        form.fields["receipt_instructions"].widget.attrs.update(
+            {"rows": 5, "maxlength": models.RECEIPT_INSTRUCTIONS_MAX_LENGTH}
+        )
 
         default_incomes_category_field = form.fields["default_incomes_category"]
         default_incomes_category_field.queryset = (
