@@ -12,7 +12,13 @@ class CredentialForm(forms.Form):
         strip=True,
         widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "off"}),
     )
-    model = forms.CharField(label=_("Model"), required=False, max_length=128)
+    model = forms.CharField(
+        label=_("Model"),
+        required=False,
+        max_length=128,
+        # Filled by the "Load models" button; free text still works.
+        widget=forms.TextInput(attrs={"list": "model-options"}),
+    )
 
     def __init__(self, *args, provider, credential=None, **kwargs):
         super().__init__(*args, **kwargs)
