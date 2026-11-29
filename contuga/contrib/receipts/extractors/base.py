@@ -3,7 +3,7 @@ import functools
 import io
 import logging
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 
 from django.utils.translation import gettext as _
@@ -32,6 +32,31 @@ class ParsedReceipt:
     category_id: str | None = None
     description: str | None = None
     confidence: float | None = None
+    merchant_tag: str | None = None
+    tags: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ReceiptContext:
+    """Everything the user prompt and the schema are built from.
+
+    Built once per request by `suggestions.build_receipt_context()`. The lists
+    are empty when the matching `fill_*` flag is off, and nothing about them
+    is sent to the provider then.
+    """
+
+    # (id, name, description) tuples of the categories usable for expenditures.
+    categories: tuple[tuple[str, str, str], ...] = ()
+    # Names of the user's most-used tags.
+    tags: tuple[str, ...] = ()
+    # Hints for dates, currency symbols and the language of the description.
+    language: str = ""
+    currency_code: str = ""
+    today: datetime.date | None = field(default=None)
+    # The user's free-text preferences (Settings.receipt_instructions).
+    instructions: str = ""
+    fill_category: bool = True
+    fill_tags: bool = True
 
 
 class ReceiptExtractor(ABC):
@@ -70,11 +95,12 @@ class ReceiptExtractor(ABC):
         return f"<{type(self).__name__} model={self.model!r}>"
 
     @abstractmethod
-    def extract(self, image_bytes, mime_type, categories):
+    def extract(self, image_bytes, mime_type, context):
         """Return a ParsedReceipt for the image.
 
-        `categories` is a list of (id, name) tuples of the user's categories
-        that can be used for expenditures.
+        `context` is a ReceiptContext. Providers only send what
+        `prompt.build_user_prompt(context)` and `prompt.build_schema()` give
+        them.
         """
 
     @abstractmethod

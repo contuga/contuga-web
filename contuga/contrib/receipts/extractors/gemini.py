@@ -91,26 +91,26 @@ class GeminiExtractor(base.ReceiptExtractor):
     def _image_part(self, image_bytes, mime_type):
         return types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
 
-    def extract(self, image_bytes, mime_type, categories):
+    def extract(self, image_bytes, mime_type, context):
         response = self._generate(
             contents=[
                 types.Content(
                     role="user",
                     parts=[
                         self._image_part(image_bytes, mime_type),
-                        types.Part.from_text(text=prompt.build_user_prompt(categories)),
+                        types.Part.from_text(text=prompt.build_user_prompt(context)),
                     ],
                 )
             ],
             config=types.GenerateContentConfig(
                 system_instruction=prompt.SYSTEM_PROMPT,
                 response_mime_type="application/json",
-                response_json_schema=prompt.RECEIPT_SCHEMA,
+                response_json_schema=prompt.schema_for(context),
                 max_output_tokens=MAX_OUTPUT_TOKENS,
                 thinking_config=self._thinking_config(),
             ),
         )
-        return prompt.parse_receipt_text(self._response_text(response))
+        return prompt.parse_receipt_text(self._response_text(response), context)
 
     @staticmethod
     def _response_text(response):

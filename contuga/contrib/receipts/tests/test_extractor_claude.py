@@ -13,8 +13,19 @@ from ..exceptions import (
     RateLimited,
 )
 from ..extractors.claude import ClaudeExtractor
-from ..extractors.prompt import RECEIPT_SCHEMA, SYSTEM_PROMPT
-from .utils import API_KEY, CATEGORIES, JPEG, RECEIPT_JSON, FakeTransport, json_response
+from ..extractors.prompt import RECEIPT_SCHEMA, SYSTEM_PROMPT, build_schema
+from .utils import (
+    API_KEY,
+    CATEGORIES,
+    CONTEXT,
+    CONTEXT_OFF,
+    JPEG,
+    RECEIPT_JSON,
+    FakeTransport,
+    assert_hints_and_lists,
+    assert_lists_omitted,
+    json_response,
+)
 
 
 def message(text, stop_reason="end_turn", extra_blocks=()):
@@ -54,7 +65,7 @@ class ClaudeExtractorTests(SimpleTestCase):
 
     def test_extract_builds_the_request(self):
         extractor = self.extractor(message(json.dumps(RECEIPT_JSON)))
-        parsed = extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+        parsed = extractor.extract(JPEG, "image/jpeg", CONTEXT)
 
         self.assertEqual(parsed.total, Decimal("45.9"))
         self.assertEqual(parsed.date, datetime.date(2026, 11, 20))
@@ -86,6 +97,31 @@ class ClaudeExtractorTests(SimpleTestCase):
         self.assertEqual(base64.b64decode(image["source"]["data"]), JPEG)
         self.assertIn(CATEGORIES[0][1], text["text"])
 
+    def test_request_includes_hints_lists_and_instructions(self):
+        extractor = self.extractor(message(json.dumps(RECEIPT_JSON)))
+        parsed = extractor.extract(JPEG, "image/jpeg", CONTEXT)
+        self.assertEqual(parsed.merchant_tag, "Kaufland")
+        self.assertEqual(parsed.tags, ("household",))
+
+        body = self.transport.json_bodies()[0]
+        self.assertEqual(body["system"], SYSTEM_PROMPT)
+        assert_hints_and_lists(self, body["messages"][0]["content"][1]["text"])
+
+    def test_request_omits_lists_and_fields_when_settings_are_off(self):
+        extractor = self.extractor(message(json.dumps(RECEIPT_JSON)))
+        parsed = extractor.extract(JPEG, "image/jpeg", CONTEXT_OFF)
+        # What the model returned for the switched-off fields is dropped.
+        self.assertIsNone(parsed.category_id)
+        self.assertIsNone(parsed.merchant_tag)
+        self.assertEqual(parsed.tags, ())
+
+        body = self.transport.json_bodies()[0]
+        self.assertEqual(body["system"], SYSTEM_PROMPT)
+        schema = body["output_config"]["format"]["schema"]
+        self.assertEqual(schema, build_schema(False, False))
+        self.assertNotIn("category_id", schema["properties"])
+        assert_lists_omitted(self, body["messages"][0]["content"][1]["text"])
+
     def test_custom_model_and_thinking_blocks(self):
         extractor = self.extractor(
             message(
@@ -94,7 +130,7 @@ class ClaudeExtractorTests(SimpleTestCase):
             ),
             model="claude-sonnet-5-5",
         )
-        parsed = extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+        parsed = extractor.extract(JPEG, "image/jpeg", CONTEXT)
         self.assertEqual(parsed.merchant, "Kaufland")
         self.assertEqual(self.transport.json_bodies()[0]["model"], "claude-sonnet-5-5")
 
@@ -102,7 +138,7 @@ class ClaudeExtractorTests(SimpleTestCase):
         extractor = self.extractor(
             message(json.dumps(RECEIPT_JSON)), model="claude-haiku-4-5"
         )
-        extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+        extractor.extract(JPEG, "image/jpeg", CONTEXT)
         self.assertNotIn("effort", self.transport.json_bodies()[0]["output_config"])
 
     def test_auth_errors(self):
@@ -115,18 +151,18 @@ class ClaudeExtractorTests(SimpleTestCase):
                     error(status, error_type, f"bad key {API_KEY}")
                 )
                 with self.assertRaises(InvalidCredentials) as cm:
-                    extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+                    extractor.extract(JPEG, "image/jpeg", CONTEXT)
                 self.assert_safe(cm.exception)
 
     def test_model_not_found(self):
         extractor = self.extractor(error(404, "not_found_error"))
         with self.assertRaises(InvalidCredentials):
-            extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+            extractor.extract(JPEG, "image/jpeg", CONTEXT)
 
     def test_rate_limited(self):
         extractor = self.extractor(error(429, "rate_limit_error"))
         with self.assertRaises(RateLimited) as cm:
-            extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+            extractor.extract(JPEG, "image/jpeg", CONTEXT)
         self.assert_safe(cm.exception)
 
     def test_server_error(self):
@@ -134,7 +170,7 @@ class ClaudeExtractorTests(SimpleTestCase):
             with self.subTest(status=status):
                 extractor = self.extractor(error(status, "api_error"))
                 with self.assertRaises(ExtractionFailed):
-                    extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+                    extractor.extract(JPEG, "image/jpeg", CONTEXT)
 
     def test_timeout_and_connection_errors(self):
         for exception in (
@@ -144,13 +180,13 @@ class ClaudeExtractorTests(SimpleTestCase):
             with self.subTest(exception=exception):
                 extractor = self.extractor(exception)
                 with self.assertRaises(ExtractionFailed) as cm:
-                    extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+                    extractor.extract(JPEG, "image/jpeg", CONTEXT)
                 self.assert_safe(cm.exception)
 
     def test_garbage_output(self):
         extractor = self.extractor(message("I can't read this receipt, sorry."))
         with self.assertRaises(ExtractionFailed):
-            extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+            extractor.extract(JPEG, "image/jpeg", CONTEXT)
 
     def test_refusal_and_truncation(self):
         for stop_reason in ("refusal", "max_tokens"):
@@ -159,7 +195,7 @@ class ClaudeExtractorTests(SimpleTestCase):
                     message('{"merchant": ', stop_reason=stop_reason)
                 )
                 with self.assertRaises(ExtractionFailed):
-                    extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+                    extractor.extract(JPEG, "image/jpeg", CONTEXT)
 
     def test_logs_contain_no_key_or_body(self):
         extractor = self.extractor(
@@ -167,7 +203,7 @@ class ClaudeExtractorTests(SimpleTestCase):
         )
         with self.assertLogs("contuga.receipts", "WARNING") as logs:
             with self.assertRaises(InvalidCredentials):
-                extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+                extractor.extract(JPEG, "image/jpeg", CONTEXT)
         output = "\n".join(logs.output)
         self.assertIn("status=401", output)
         self.assertNotIn(API_KEY, output)

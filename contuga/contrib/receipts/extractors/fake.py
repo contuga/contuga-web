@@ -20,7 +20,9 @@ class FakeExtractor(base.ReceiptExtractor):
 
     provider = "fake"
 
-    def extract(self, image_bytes, mime_type, categories):
+    def extract(self, image_bytes, mime_type, context):
+        categories = context.categories if context.fill_category else ()
+        tags = context.tags if context.fill_tags else ()
         return base.ParsedReceipt(
             merchant=FAKE_MERCHANT,
             date=timezone.localdate(),
@@ -29,6 +31,8 @@ class FakeExtractor(base.ReceiptExtractor):
             category_id=str(categories[0][0]) if categories else None,
             description=FAKE_DESCRIPTION,
             confidence=0.9,
+            merchant_tag=FAKE_MERCHANT if context.fill_tags else None,
+            tags=tags[:1],
         )
 
     def verify_key(self):

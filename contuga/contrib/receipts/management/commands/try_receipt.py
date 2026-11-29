@@ -11,7 +11,7 @@ from contuga.contrib.receipts.extractors import get_extractor
 from contuga.contrib.receipts.images import prepare_receipt_image
 from contuga.contrib.receipts.suggestions import (
     build_form_suggestion,
-    get_category_choices,
+    build_receipt_context,
 )
 
 
@@ -51,7 +51,7 @@ class Command(BaseCommand):
             extractor = get_extractor(account)
             self.stderr.write(f"Using {extractor!r}")
             parsed = extractor.extract(
-                image_bytes, mime_type, get_category_choices(account)
+                image_bytes, mime_type, build_receipt_context(account)
             )
         except ReceiptError as e:
             raise CommandError(f"{type(e).__name__}: {e}")

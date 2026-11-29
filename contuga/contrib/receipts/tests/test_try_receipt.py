@@ -44,6 +44,21 @@ class TryReceiptCommandTests(TestCase, TestMixin):
         self.assertEqual(suggestion["fields"]["amount"], "12.34")
         self.assertEqual(suggestion["fields"]["account"], str(self.account.pk))
         self.assertEqual(suggestion["fields"]["category"], str(self.category.pk))
+        self.assertEqual(parsed["merchant_tag"], "Fake Market")
+        self.assertEqual(suggestion["fields"]["tags"], ["Fake Market"])
+
+    def test_respects_the_users_receipt_settings(self):
+        self.user.settings.receipt_fill_category = False
+        self.user.settings.receipt_fill_tags = False
+        self.user.settings.save()
+        stdout, _stderr = self.run_command(self.path, "--user", self.user.email)
+        parsed_text, suggestion_text = stdout.split("Form suggestion:")
+        parsed = json.loads(parsed_text.replace("Parsed receipt:", ""))
+        suggestion = json.loads(suggestion_text)
+        self.assertIsNone(parsed["category_id"])
+        self.assertIsNone(parsed["merchant_tag"])
+        self.assertNotIn("category", suggestion["fields"])
+        self.assertNotIn("tags", suggestion["fields"])
 
     def test_unknown_user(self):
         with self.assertRaises(CommandError):

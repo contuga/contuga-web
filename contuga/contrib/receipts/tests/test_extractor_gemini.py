@@ -14,8 +14,17 @@ from ..exceptions import (
     RateLimited,
 )
 from ..extractors.gemini import GeminiExtractor
-from ..extractors.prompt import RECEIPT_SCHEMA, SYSTEM_PROMPT
-from .utils import API_KEY, CATEGORIES, JPEG, RECEIPT_JSON
+from ..extractors.prompt import RECEIPT_SCHEMA, SYSTEM_PROMPT, build_schema
+from .utils import (
+    API_KEY,
+    CATEGORIES,
+    CONTEXT,
+    CONTEXT_OFF,
+    JPEG,
+    RECEIPT_JSON,
+    assert_hints_and_lists,
+    assert_lists_omitted,
+)
 
 
 def response(
@@ -54,9 +63,9 @@ class GeminiExtractorTests(SimpleTestCase):
         self.addCleanup(patcher.stop)
         self.generate = self.client_class.return_value.models.generate_content
 
-    def extract(self, **kwargs):
+    def extract(self, context=CONTEXT, **kwargs):
         extractor = GeminiExtractor(api_key=API_KEY, **kwargs)
-        return extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+        return extractor.extract(JPEG, "image/jpeg", context)
 
     def assert_safe(self, exception):
         self.assertNotIn(API_KEY, str(exception))
@@ -88,6 +97,29 @@ class GeminiExtractorTests(SimpleTestCase):
         self.assertEqual(image.inline_data.mime_type, "image/jpeg")
         self.assertIn(CATEGORIES[0][1], text.text)
         self.client_class.return_value.close.assert_called_once()
+
+    def test_request_includes_hints_lists_and_instructions(self):
+        self.generate.return_value = response(json.dumps(RECEIPT_JSON))
+        parsed = self.extract()
+        self.assertEqual(parsed.merchant_tag, "Kaufland")
+        self.assertEqual(parsed.tags, ("household",))
+
+        kwargs = self.generate.call_args.kwargs
+        self.assertEqual(kwargs["config"].response_json_schema, RECEIPT_SCHEMA)
+        assert_hints_and_lists(self, kwargs["contents"][0].parts[1].text)
+
+    def test_request_omits_lists_and_fields_when_settings_are_off(self):
+        self.generate.return_value = response(json.dumps(RECEIPT_JSON))
+        parsed = self.extract(CONTEXT_OFF)
+        self.assertIsNone(parsed.category_id)
+        self.assertIsNone(parsed.merchant_tag)
+        self.assertEqual(parsed.tags, ())
+
+        kwargs = self.generate.call_args.kwargs
+        schema = kwargs["config"].response_json_schema
+        self.assertEqual(schema, build_schema(False, False))
+        self.assertNotIn("category_id", schema["properties"])
+        assert_lists_omitted(self, kwargs["contents"][0].parts[1].text)
 
     def test_gemini_2_models_get_no_thinking_level(self):
         self.generate.return_value = response(json.dumps(RECEIPT_JSON))

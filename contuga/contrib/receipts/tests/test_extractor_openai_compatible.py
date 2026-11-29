@@ -11,8 +11,19 @@ from django.test import SimpleTestCase, override_settings
 from ..exceptions import ExtractionFailed, InvalidCredentials, RateLimited
 from ..extractors import openai_compatible
 from ..extractors.openai_compatible import OpenAICompatibleExtractor
-from ..extractors.prompt import RECEIPT_SCHEMA, SYSTEM_PROMPT
-from .utils import API_KEY, CATEGORIES, JPEG, RECEIPT_JSON, FakeTransport, json_response
+from ..extractors.prompt import RECEIPT_SCHEMA, SYSTEM_PROMPT, build_schema
+from .utils import (
+    API_KEY,
+    CATEGORIES,
+    CONTEXT,
+    CONTEXT_OFF,
+    JPEG,
+    RECEIPT_JSON,
+    FakeTransport,
+    assert_hints_and_lists,
+    assert_lists_omitted,
+    json_response,
+)
 
 BASE_URL = "https://llm.example.com/v1"
 PUBLIC_ADDRINFO = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]
@@ -72,7 +83,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
 
     def test_extract_builds_the_request(self, getaddrinfo):
         extractor = self.extractor(completion(json.dumps(RECEIPT_JSON)))
-        parsed = extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+        parsed = extractor.extract(JPEG, "image/jpeg", CONTEXT)
         self.assertEqual(parsed.total, Decimal("45.9"))
         self.assertEqual(parsed.merchant, "Kaufland")
 
@@ -108,9 +119,34 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
             },
         )
 
+    def test_request_includes_hints_lists_and_instructions(self, getaddrinfo):
+        extractor = self.extractor(completion(json.dumps(RECEIPT_JSON)))
+        parsed = extractor.extract(JPEG, "image/jpeg", CONTEXT)
+        self.assertEqual(parsed.merchant_tag, "Kaufland")
+        self.assertEqual(parsed.tags, ("household",))
+
+        body = self.transport.json_bodies()[0]
+        self.assertEqual(
+            body["messages"][0], {"role": "system", "content": SYSTEM_PROMPT}
+        )
+        assert_hints_and_lists(self, body["messages"][1]["content"][0]["text"])
+
+    def test_request_omits_lists_and_fields_when_settings_are_off(self, getaddrinfo):
+        extractor = self.extractor(completion(json.dumps(RECEIPT_JSON)))
+        parsed = extractor.extract(JPEG, "image/jpeg", CONTEXT_OFF)
+        self.assertIsNone(parsed.category_id)
+        self.assertIsNone(parsed.merchant_tag)
+        self.assertEqual(parsed.tags, ())
+
+        body = self.transport.json_bodies()[0]
+        schema = body["response_format"]["json_schema"]["schema"]
+        self.assertEqual(schema, build_schema(False, False))
+        self.assertNotIn("category_id", schema["properties"])
+        assert_lists_omitted(self, body["messages"][1]["content"][0]["text"])
+
     def test_blank_key_sends_placeholder(self, getaddrinfo):
         extractor = self.extractor(completion(json.dumps(RECEIPT_JSON)), api_key="")
-        extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+        extractor.extract(JPEG, "image/jpeg", CONTEXT)
         self.assertEqual(
             self.transport.requests[0].headers["authorization"], "Bearer not-needed"
         )
@@ -120,7 +156,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
     )
     def test_server_org_and_project_are_not_sent(self, getaddrinfo):
         extractor = self.extractor(completion(json.dumps(RECEIPT_JSON)))
-        extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+        extractor.extract(JPEG, "image/jpeg", CONTEXT)
         self.assertNotIn("openai-organization", self.transport.requests[0].headers)
         self.assertNotIn("openai-project", self.transport.requests[0].headers)
 
@@ -131,7 +167,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
             error(400, "response_format json_object is not supported"),
             completion(fenced),
         )
-        parsed = extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+        parsed = extractor.extract(JPEG, "image/jpeg", CONTEXT)
         self.assertEqual(parsed.merchant, "Kaufland")
 
         formats = [body.get("response_format") for body in self.transport.json_bodies()]
@@ -145,7 +181,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
             completion(json.dumps(RECEIPT_JSON)),
             completion(json.dumps(RECEIPT_JSON)),
         )
-        extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+        extractor.extract(JPEG, "image/jpeg", CONTEXT)
         self.assertEqual(extractor._cached_mode(), openai_compatible.MODE_JSON_OBJECT)
 
         # A new extractor for the same base URL and model skips json_schema.
@@ -155,7 +191,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
             base_url=BASE_URL,
             transport=self.transport,
         )
-        second.extract(JPEG, "image/jpeg", CATEGORIES)
+        second.extract(JPEG, "image/jpeg", CONTEXT)
         formats = [body.get("response_format") for body in self.transport.json_bodies()]
         self.assertEqual(
             [f["type"] for f in formats], ["json_schema", "json_object", "json_object"]
@@ -173,14 +209,14 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
             completion(json.dumps(RECEIPT_JSON)),
         )
         cache.set(extractor._mode_cache_key(), openai_compatible.MODE_JSON_OBJECT)
-        extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+        extractor.extract(JPEG, "image/jpeg", CONTEXT)
         self.assertEqual(extractor._cached_mode(), openai_compatible.MODE_NONE)
         self.assertEqual(len(self.transport.requests), 2)
 
     def test_bad_request_without_response_format_is_an_error(self, getaddrinfo):
         extractor = self.extractor(error(400), error(400), error(400))
         with self.assertRaises(ExtractionFailed):
-            extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+            extractor.extract(JPEG, "image/jpeg", CONTEXT)
         self.assertEqual(len(self.transport.requests), 3)
         self.assertIsNone(extractor._cached_mode())
 
@@ -189,7 +225,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
             error(400, "This model does not support image input")
         )
         with self.assertRaises(InvalidCredentials) as cm:
-            extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+            extractor.extract(JPEG, "image/jpeg", CONTEXT)
         self.assertIn("doesn't accept images", str(cm.exception))
         self.assertEqual(len(self.transport.requests), 1)
 
@@ -213,7 +249,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
         with mock.patch.object(
             openai_compatible, "validate_base_url", side_effect=validate
         ):
-            extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+            extractor.extract(JPEG, "image/jpeg", CONTEXT)
 
         url = BASE_URL + "/chat/completions"
         self.assertEqual(
@@ -230,7 +266,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
         getaddrinfo.return_value = PRIVATE_ADDRINFO
         extractor = self.extractor()
         with self.assertRaises(InvalidCredentials):
-            extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+            extractor.extract(JPEG, "image/jpeg", CONTEXT)
         with self.assertRaises(InvalidCredentials):
             extractor.verify_key()
         self.assertEqual(self.transport.requests, [])
@@ -239,7 +275,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
         getaddrinfo.side_effect = [PUBLIC_ADDRINFO, PRIVATE_ADDRINFO]
         extractor = self.extractor(error(400, UNSUPPORTED))
         with self.assertRaises(InvalidCredentials):
-            extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+            extractor.extract(JPEG, "image/jpeg", CONTEXT)
         self.assertEqual(len(self.transport.requests), 1)
 
     def test_redirects_are_not_followed(self, getaddrinfo):
@@ -249,7 +285,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
         )
         extractor = self.extractor(redirect)
         with self.assertRaises(ExtractionFailed):
-            extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+            extractor.extract(JPEG, "image/jpeg", CONTEXT)
         self.assertEqual(len(self.transport.requests), 1)
 
     def test_auth_errors(self, getaddrinfo):
@@ -259,16 +295,16 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
                     error(status, f"Incorrect API key provided: {API_KEY}")
                 )
                 with self.assertRaises(InvalidCredentials) as cm:
-                    extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+                    extractor.extract(JPEG, "image/jpeg", CONTEXT)
                 self.assert_safe(cm.exception)
 
     def test_model_not_found(self, getaddrinfo):
         with self.assertRaises(InvalidCredentials):
-            self.extractor(error(404)).extract(JPEG, "image/jpeg", CATEGORIES)
+            self.extractor(error(404)).extract(JPEG, "image/jpeg", CONTEXT)
 
     def test_rate_limited(self, getaddrinfo):
         with self.assertRaises(RateLimited) as cm:
-            self.extractor(error(429)).extract(JPEG, "image/jpeg", CATEGORIES)
+            self.extractor(error(429)).extract(JPEG, "image/jpeg", CONTEXT)
         self.assert_safe(cm.exception)
 
     def test_server_error_timeout_and_connection_errors(self, getaddrinfo):
@@ -281,7 +317,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
             with self.subTest(reply=reply):
                 extractor = self.extractor(reply)
                 with self.assertRaises(ExtractionFailed) as cm:
-                    extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+                    extractor.extract(JPEG, "image/jpeg", CONTEXT)
                 self.assert_safe(cm.exception)
 
     def test_bad_output(self, getaddrinfo):
@@ -294,13 +330,13 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
         ):
             with self.subTest(reply=reply):
                 with self.assertRaises(ExtractionFailed):
-                    self.extractor(reply).extract(JPEG, "image/jpeg", CATEGORIES)
+                    self.extractor(reply).extract(JPEG, "image/jpeg", CONTEXT)
 
     def test_logs_contain_no_key_or_body(self, getaddrinfo):
         extractor = self.extractor(error(401, f"Incorrect API key provided: {API_KEY}"))
         with self.assertLogs("contuga.receipts", "WARNING") as logs:
             with self.assertRaises(InvalidCredentials):
-                extractor.extract(JPEG, "image/jpeg", CATEGORIES)
+                extractor.extract(JPEG, "image/jpeg", CONTEXT)
         output = "\n".join(logs.output)
         self.assertNotIn(API_KEY, output)
         self.assertNotIn("Incorrect", output)

@@ -5,9 +5,11 @@ from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone, translation
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
+from contuga.contrib.settings.models import Settings
 from contuga.contrib.transactions.models import Transaction
 from contuga.mixins import TestMixin
 
@@ -168,16 +170,81 @@ class ReceiptParseViewTests(ParseTestBase):
         response = self.post(upload)
         self.assertNotIn(image, response.content)
 
-    def test_extractor_receives_jpeg_and_categories(self):
+    def test_extractor_receives_jpeg_and_context(self):
         with mock.patch.object(
             FakeExtractor, "extract", autospec=True, side_effect=FakeExtractor.extract
         ) as extract:
             self.post()
-        _, image_bytes, mime_type, categories = extract.call_args.args
+        _, image_bytes, mime_type, context = extract.call_args.args
         self.assertEqual(mime_type, "image/jpeg")
         self.assertTrue(image_bytes.startswith(b"\xff\xd8"))
-        self.assertEqual(categories, get_category_choices(self.user))
-        self.assertIn((str(self.category.pk), self.category.name), categories)
+        self.assertEqual(context.categories, tuple(get_category_choices(self.user)))
+        self.assertIn(
+            (str(self.category.pk), self.category.name, self.category.description),
+            context.categories,
+        )
+        self.assertEqual(context.currency_code, self.currency.code)
+        self.assertEqual(context.language, "en")
+        self.assertEqual(context.today, timezone.localdate())
+
+
+class ReceiptParseTagAndCategoryTests(ParseTestBase):
+    def test_tags_from_the_merchant_and_the_users_tags(self):
+        self.create_tag(name="household")
+        data = self.post().json()
+        self.assertEqual(data["fields"]["tags"], ["Fake Market", "household"])
+
+    def test_merchant_tag_reuses_the_existing_tag(self):
+        self.create_tag(name="FAKE MARKET")
+        data = self.post().json()
+        self.assertEqual(data["fields"]["tags"], ["FAKE MARKET"])
+
+    def test_tags_off(self):
+        self.create_tag(name="household")
+        Settings.objects.filter(user=self.user).update(receipt_fill_tags=False)
+        with mock.patch.object(
+            FakeExtractor, "extract", autospec=True, side_effect=FakeExtractor.extract
+        ) as extract:
+            data = self.post().json()
+        self.assertNotIn("tags", data["fields"])
+        context = extract.call_args.args[3]
+        self.assertEqual(context.tags, ())
+        self.assertFalse(context.fill_tags)
+        self.assertTrue(context.categories)
+
+    def test_category_off(self):
+        Settings.objects.filter(user=self.user).update(receipt_fill_category=False)
+        with mock.patch.object(
+            FakeExtractor, "extract", autospec=True, side_effect=FakeExtractor.extract
+        ) as extract:
+            data = self.post().json()
+        self.assertNotIn("category", data["fields"])
+        context = extract.call_args.args[3]
+        self.assertEqual(context.categories, ())
+        self.assertFalse(context.fill_category)
+        self.assertEqual(data["fields"]["tags"], ["Fake Market"])
+
+    def test_instructions_reach_the_extractor(self):
+        Settings.objects.filter(user=self.user).update(
+            receipt_instructions="Write in English."
+        )
+        with mock.patch.object(
+            FakeExtractor, "extract", autospec=True, side_effect=FakeExtractor.extract
+        ) as extract:
+            self.post()
+        self.assertEqual(extract.call_args.args[3].instructions, "Write in English.")
+
+    def test_language_is_the_one_of_the_request(self):
+        # The middleware leaves the request language active in this thread.
+        self.addCleanup(translation.deactivate)
+        with translation.override("bg"):
+            url = reverse("transactions:receipt_parse")
+        self.assertTrue(url.startswith("/bg/"))
+        with mock.patch.object(
+            FakeExtractor, "extract", autospec=True, side_effect=FakeExtractor.extract
+        ) as extract:
+            self.client.post(url, {"receipt": make_upload()})
+        self.assertEqual(extract.call_args.args[3].language, "bg")
 
 
 class ReceiptParseApiTests(ParseTestBase):

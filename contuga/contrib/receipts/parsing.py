@@ -14,7 +14,7 @@ from . import exceptions
 from .extractors import get_extractor
 from .images import prepare_receipt_image
 from .rate_limit import hit_rate_limit
-from .suggestions import build_form_suggestion, get_category_choices
+from .suggestions import build_form_suggestion, build_receipt_context
 
 logger = logging.getLogger("contuga.receipts")
 
@@ -42,7 +42,7 @@ def parse_receipt(user, uploaded_file):
 
     image = prepare_receipt_image(uploaded_file)
     extractor = get_extractor(user)
-    parsed = extractor.extract(image.read(), MIME_TYPE, get_category_choices(user))
+    parsed = extractor.extract(image.read(), MIME_TYPE, build_receipt_context(user))
     return build_form_suggestion(user, parsed)
 
 

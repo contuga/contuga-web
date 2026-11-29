@@ -34,16 +34,13 @@ class ClaudeExtractor(base.ReceiptExtractor):
             http_client=http_client,
         )
 
-    def _output_config(self, with_schema):
+    def _output_config(self, schema=None):
         config = {}
         if not self.model.startswith(_NO_EFFORT_PREFIXES):
             # Reading a receipt doesn't need deep reasoning.
             config["effort"] = "low"
-        if with_schema:
-            config["format"] = {
-                "type": "json_schema",
-                "schema": prompt.RECEIPT_SCHEMA,
-            }
+        if schema is not None:
+            config["format"] = {"type": "json_schema", "schema": schema}
         return config
 
     @staticmethod
@@ -101,17 +98,17 @@ class ClaudeExtractor(base.ReceiptExtractor):
             return base.provider_error()
         return base.rejected_request_error()
 
-    def extract(self, image_bytes, mime_type, categories):
+    def extract(self, image_bytes, mime_type, context):
         message = self._create(
             max_tokens=MAX_TOKENS,
             system=prompt.SYSTEM_PROMPT,
-            output_config=self._output_config(with_schema=True),
+            output_config=self._output_config(prompt.schema_for(context)),
             messages=[
                 {
                     "role": "user",
                     "content": [
                         self._image_block(image_bytes, mime_type),
-                        {"type": "text", "text": prompt.build_user_prompt(categories)},
+                        {"type": "text", "text": prompt.build_user_prompt(context)},
                     ],
                 }
             ],
@@ -125,12 +122,12 @@ class ClaudeExtractor(base.ReceiptExtractor):
         text = "".join(block.text for block in message.content if block.type == "text")
         if not text.strip():
             raise base.empty_output_error()
-        return prompt.parse_receipt_text(text)
+        return prompt.parse_receipt_text(text, context)
 
     def verify_key(self):
         self._create(
             max_tokens=VERIFY_MAX_TOKENS,
-            output_config=self._output_config(with_schema=False),
+            output_config=self._output_config(),
             messages=[
                 {
                     "role": "user",

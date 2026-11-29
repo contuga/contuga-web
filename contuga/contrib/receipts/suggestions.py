@@ -4,19 +4,27 @@ import datetime
 import uuid
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.conf import settings as django_settings
+from django.db.models import Count
 from django.utils import timezone
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 
 from contuga.contrib.accounts.models import Account
 from contuga.contrib.categories import constants as category_constants
 from contuga.contrib.categories.models import Category
 from contuga.contrib.settings.models import Settings
+from contuga.contrib.tags.models import Tag
 from contuga.contrib.transactions import constants as transaction_constants
 from contuga.contrib.transactions.models import Transaction
+
+from .extractors.base import ReceiptContext
+from .extractors.prompt import MAX_TAGS
 
 MAX_AMOUNT = Decimal("1000000")
 MAX_FUTURE_DAYS = 1
 MAX_AGE_YEARS = 2
+MAX_TAG_CHOICES = 50
 
 EXPENDITURE_CATEGORY_TYPES = (category_constants.ALL, category_constants.EXPENDITURE)
 
@@ -29,13 +37,64 @@ def expenditure_categories(user):
 
 
 def get_category_choices(user):
-    """(id, name) pairs passed to the extractor."""
+    """(id, name, description) tuples passed to the extractor."""
     return [
-        (str(pk), name)
-        for pk, name in expenditure_categories(user)
+        (str(pk), name, description)
+        for pk, name, description in expenditure_categories(user)
         .order_by("name")
-        .values_list("pk", "name")
+        .values_list("pk", "name", "description")
     ]
+
+
+def get_tag_choices(user, limit=MAX_TAG_CHOICES):
+    """Names of the user's most-used tags, most used first."""
+    return list(
+        Tag.objects.filter(author=user)
+        .annotate(usage=Count("transactions"))
+        .order_by("-usage", "name")
+        .values_list("name", flat=True)[:limit]
+    )
+
+
+def get_currency_code(user, user_settings=None):
+    """The currency of the default account, else of the most-used active one."""
+    default = user_settings.default_account if user_settings else None
+    if default is not None and default.is_active and default.owner_id == user.pk:
+        if default.currency:
+            return default.currency.code
+    account = (
+        Account.objects.filter(owner=user, is_active=True, currency__isnull=False)
+        .annotate(usage=Count("transactions"))
+        .order_by("-usage", "name", "created_at")
+        .select_related("currency")
+        .first()
+    )
+    return account.currency.code if account else ""
+
+
+def build_receipt_context(user):
+    """The ReceiptContext for a request made now by `user`.
+
+    Uses the interface language that is active now, so call it while serving
+    the request. Lists that a setting switches off are left empty.
+    """
+    user_settings = (
+        Settings.objects.filter(user=user)
+        .select_related("default_account__currency")
+        .first()
+    )
+    fill_category = user_settings.receipt_fill_category if user_settings else True
+    fill_tags = user_settings.receipt_fill_tags if user_settings else True
+    return ReceiptContext(
+        categories=tuple(get_category_choices(user)) if fill_category else (),
+        tags=tuple(get_tag_choices(user)) if fill_tags else (),
+        language=get_language() or django_settings.LANGUAGE_CODE,
+        currency_code=get_currency_code(user, user_settings),
+        today=timezone.localdate(),
+        instructions=user_settings.receipt_instructions if user_settings else "",
+        fill_category=fill_category,
+        fill_tags=fill_tags,
+    )
 
 
 def _years_before(date, years):
@@ -105,6 +164,33 @@ def _category(user, user_settings, parsed, fields, warnings):
         fields["category"] = str(default.pk)
 
 
+def _tags(user, parsed, fields):
+    """Fill `fields["tags"]` with the shop tag and the suggested known tags."""
+    existing = {}
+    for name in (
+        Tag.objects.filter(author=user).order_by("name").values_list("name", flat=True)
+    ):
+        existing.setdefault(name.casefold(), name)
+
+    names = {}
+    if parsed.merchant_tag:
+        # An existing tag with another spelling is reused, so "LIDL" doesn't
+        # create a second tag next to "Lidl". Otherwise it's a new tag.
+        name = existing.get(parsed.merchant_tag.casefold(), parsed.merchant_tag)
+        names.setdefault(name.casefold(), name)
+
+    suggested = {}
+    for tag in parsed.tags:
+        name = existing.get(tag.casefold())
+        if name is not None:
+            suggested.setdefault(name.casefold(), name)
+    for key, name in list(suggested.items())[:MAX_TAGS]:
+        names.setdefault(key, name)
+
+    if names:
+        fields["tags"] = list(names.values())
+
+
 def _currency_matches(account, currency_code):
     code = account.currency.code if account.currency else ""
     return bool(code) and code.upper() == currency_code.upper()
@@ -167,7 +253,9 @@ def build_form_suggestion(user, parsed):
     """Return ``{"fields": {...}, "warnings": [...]}`` for the transaction form.
 
     Field names match TransactionForm. Values that fail a check are left out
-    and explained in `warnings`, so the form keeps its own defaults.
+    and explained in `warnings`, so the form keeps its own defaults. With
+    `receipt_fill_category` or `receipt_fill_tags` off, the matching field is
+    left out altogether.
     """
     user_settings = (
         Settings.objects.filter(user=user)
@@ -180,7 +268,10 @@ def build_form_suggestion(user, parsed):
     _amount(parsed, fields, warnings)
     _date(parsed, fields, warnings)
     _account(user, user_settings, parsed, fields, warnings)
-    _category(user, user_settings, parsed, fields, warnings)
+    if user_settings is None or user_settings.receipt_fill_category:
+        _category(user, user_settings, parsed, fields, warnings)
     _description(parsed, fields)
+    if user_settings is None or user_settings.receipt_fill_tags:
+        _tags(user, parsed, fields)
 
     return {"fields": fields, "warnings": warnings}

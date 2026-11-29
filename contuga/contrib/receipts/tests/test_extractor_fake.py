@@ -1,0 +1,35 @@
+import dataclasses
+
+from django.test import SimpleTestCase
+
+from ..extractors.fake import FAKE_MERCHANT, FakeExtractor
+from .utils import CATEGORIES, CONTEXT, CONTEXT_OFF, JPEG
+
+
+class FakeExtractorTests(SimpleTestCase):
+    def extract(self, context):
+        return FakeExtractor().extract(JPEG, "image/jpeg", context)
+
+    def test_fills_everything_from_the_context(self):
+        parsed = self.extract(CONTEXT)
+        self.assertEqual(parsed.merchant, FAKE_MERCHANT)
+        self.assertEqual(parsed.category_id, CATEGORIES[0][0])
+        self.assertEqual(parsed.merchant_tag, "Fake Market")
+        self.assertEqual(parsed.tags, (CONTEXT.tags[0],))
+
+    def test_no_provided_tags(self):
+        parsed = self.extract(dataclasses.replace(CONTEXT, tags=()))
+        self.assertEqual(parsed.merchant_tag, "Fake Market")
+        self.assertEqual(parsed.tags, ())
+
+    def test_settings_off(self):
+        parsed = self.extract(CONTEXT_OFF)
+        self.assertIsNone(parsed.category_id)
+        self.assertIsNone(parsed.merchant_tag)
+        self.assertEqual(parsed.tags, ())
+
+    def test_ignores_lists_of_a_switched_off_feature(self):
+        context = dataclasses.replace(CONTEXT, fill_category=False, fill_tags=False)
+        parsed = self.extract(context)
+        self.assertIsNone(parsed.category_id)
+        self.assertEqual(parsed.tags, ())

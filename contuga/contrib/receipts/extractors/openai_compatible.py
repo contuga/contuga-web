@@ -131,13 +131,13 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
         return mode if mode in MODES else None
 
     @staticmethod
-    def _response_format(mode):
+    def _response_format(mode, schema):
         if mode == MODE_JSON_SCHEMA:
             return {
                 "type": "json_schema",
                 "json_schema": {
                     "name": prompt.SCHEMA_NAME,
-                    "schema": prompt.RECEIPT_SCHEMA,
+                    "schema": schema,
                     "strict": True,
                 },
             }
@@ -145,18 +145,18 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
             return {"type": "json_object"}
         return None
 
-    def _create_with_mode(self, mode, **kwargs):
-        response_format = self._response_format(mode)
+    def _create_with_mode(self, mode, schema, **kwargs):
+        response_format = self._response_format(mode, schema)
         if response_format is not None:
             kwargs["response_format"] = response_format
         return self._create(allow_mode_fallback=mode != MODE_NONE, **kwargs)
 
-    def _create_with_fallback(self, **kwargs):
+    def _create_with_fallback(self, schema, **kwargs):
         cached = self._cached_mode()
         modes = MODES[MODES.index(cached) :] if cached else MODES
         for mode in modes:
             try:
-                completion = self._create_with_mode(mode, **kwargs)
+                completion = self._create_with_mode(mode, schema, **kwargs)
             except _UnsupportedMode:
                 continue
             if mode != cached:
@@ -175,14 +175,15 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
             "image_url": {"url": f"data:{mime_type};base64,{data}"},
         }
 
-    def extract(self, image_bytes, mime_type, categories):
+    def extract(self, image_bytes, mime_type, context):
         completion = self._create_with_fallback(
+            prompt.schema_for(context),
             messages=[
                 {"role": "system", "content": prompt.SYSTEM_PROMPT},
                 {
                     "role": "user",
                     "content": [
-                        {"type": "text", "text": prompt.build_user_prompt(categories)},
+                        {"type": "text", "text": prompt.build_user_prompt(context)},
                         self._image_part(image_bytes, mime_type),
                     ],
                 },
@@ -204,7 +205,7 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
         content = message.content if message else None
         if not isinstance(content, str) or not content.strip():
             raise base.empty_output_error()
-        return prompt.parse_receipt_text(content)
+        return prompt.parse_receipt_text(content, context)
 
     def verify_key(self):
         self._create(

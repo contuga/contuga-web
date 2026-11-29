@@ -1,10 +1,27 @@
+import dataclasses
+import datetime
 import json
 
 import httpx2
 
+from ..extractors.base import ReceiptContext
+
 API_KEY = "sk-secret-key-0123456789"
 JPEG = b"\xff\xd8\xff\xe0fake-jpeg-bytes"
-CATEGORIES = [("11111111-1111-1111-1111-111111111111", "Храна")]
+CATEGORIES = [
+    ("11111111-1111-1111-1111-111111111111", "Храна", "Хранителни стоки"),
+]
+TAGS = ("Lidl", "household")
+INSTRUCTIONS = "Restaurants go to Eating out."
+
+CONTEXT = ReceiptContext(
+    categories=tuple(CATEGORIES),
+    tags=TAGS,
+    language="bg",
+    currency_code="EUR",
+    today=datetime.date(2026, 11, 29),
+    instructions=INSTRUCTIONS,
+)
 
 RECEIPT_JSON = {
     "merchant": "Kaufland",
@@ -14,6 +31,8 @@ RECEIPT_JSON = {
     "category_id": CATEGORIES[0][0],
     "description": "Kaufland - groceries",
     "confidence": 0.9,
+    "merchant_tag": "Kaufland",
+    "tags": ["household"],
 }
 
 
@@ -45,3 +64,43 @@ def json_response(status, body, headers=None):
     return httpx2.Response(
         status, json=body, headers={"x-should-retry": "false", **(headers or {})}
     )
+
+
+# Both fill settings off, and no instructions.
+CONTEXT_OFF = dataclasses.replace(
+    CONTEXT,
+    categories=(),
+    tags=(),
+    instructions="",
+    fill_category=False,
+    fill_tags=False,
+)
+
+
+def assert_hints_and_lists(test, text):
+    """The user prompt of CONTEXT: hints, lists and the instructions block."""
+    test.assertIn("Bulgarian (bg)", text)
+    test.assertIn("EUR", text)
+    test.assertIn("2026-11-29", text)
+    test.assertIn(CATEGORIES[0][1], text)
+    test.assertIn(CATEGORIES[0][2], text)
+    test.assertIn('["Lidl", "household"]', text)
+    test.assertIn("<user_preferences>\n" + INSTRUCTIONS, text)
+
+
+def assert_lists_omitted(test, text):
+    """The user prompt of CONTEXT_OFF: hints only."""
+    test.assertIn("Bulgarian (bg)", text)
+    test.assertIn("2026-11-29", text)
+    for omitted in (
+        CATEGORIES[0][0],
+        CATEGORIES[0][1],
+        "Lidl",
+        "household",
+        "category_id",
+        "merchant_tag",
+        "tags",
+        "user_preferences",
+        INSTRUCTIONS,
+    ):
+        test.assertNotIn(omitted, text)
