@@ -31,6 +31,16 @@ Cash purchases are entered by hand today. The goal is to attach a photo of a rec
   3. Category and tag filling, each with its own setting, both on by default.
   4. PDF and TXT receipts.
 - 2026-11-29: Phases 7–9 approved by the user ("Ok. Go."). `pypdf` is approved for Phase 9. `pypdfium2` (rendering scanned PDFs for OpenAI-compatible providers) is skipped for now. Phases 7 and 8 are done together by one agent because they change the same files.
+- 2026-11-29: **Phases 7 and 8 merged** (`64f2d5b`, `9e0649f` and `73857cc`).
+  - The system prompt is static and locale-neutral. Hints (language, usual currency, today's date), categories with descriptions, top-50 tags and `<user_preferences>` go in the user message.
+  - The extractor interface is `extract(image_bytes, mime_type, ReceiptContext)`. `suggestions.build_receipt_context(user)` builds the context.
+  - The schema is built per request by `prompt.build_schema(fill_category, fill_tags)`.
+  - Settings migration `0004` adds `receipt_instructions` (max 1000), `receipt_fill_category` and `receipt_fill_tags` (both default True). When a setting is off, nothing about it is sent or filled, not even the default category.
+  - Tags: `merchant_tag` reuses an existing tag case-insensitively. Suggested tags must already exist, at most 3. The merchant tag comes first in `fields["tags"]`.
+  - Tagify 3.25 doesn't expose its instance on the input, so the forms set `input.tagify = tagify`.
+  - Tests: 604 non-e2e and 22 e2e pass. `test_transaction_update` failed once with 2 != 4 tags and then passed 4 out of 4 times; this is the known tag-typing race.
+  - Not yet checked against real providers: whether they accept the new `array` field in strict schemas.
+  - Bulgarian translations for the new strings are still missing.
 - 2026-11-28: Add a generic **OpenAI-compatible** provider with a user-set base URL, alongside the native Claude and Gemini extractors. The native ones stay because their structured output is more reliable. Private and loopback endpoints are blocked unless `RECEIPT_ALLOW_PRIVATE_ENDPOINTS=True`, which protects against server-side request forgery on shared instances.
 
 Constraints found in the code:
@@ -207,7 +217,7 @@ receipts/extractors/
 
 ---
 
-## Phase 7: Locale-neutral prompt and user instructions
+## Phase 7: Locale-neutral prompt and user instructions — DONE
 
 **Goal:** the prompt should work for any country, language and currency, and users can add their own instructions.
 
@@ -239,7 +249,7 @@ receipts/extractors/
 
 ---
 
-## Phase 8: Category and tag filling, each with a setting
+## Phase 8: Category and tag filling, each with a setting — DONE
 
 **Settings** (on `Settings`, both True by default, migration included):
 - `receipt_fill_category`
