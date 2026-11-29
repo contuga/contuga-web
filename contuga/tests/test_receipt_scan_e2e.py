@@ -1,4 +1,5 @@
 import os
+import shutil
 import tempfile
 from decimal import Decimal
 
@@ -19,8 +20,11 @@ from contuga.mixins import TestMixin
 from contuga.tests.mixins.e2e_test_mixin import EndToEndTestMixin
 from contuga.tests.mixins.transaction_form_page_mixin import TransactionFormPageMixin
 
-
 # The test settings use the fake extractor (RECEIPT_EXTRACTOR_OVERRIDE = "fake").
+# The suggestion combines the merchant and the description.
+EXPECTED_DESCRIPTION = f"{fake.FAKE_MERCHANT} - {fake.FAKE_DESCRIPTION}"
+
+
 class SeleniumTestCase(
     PrivateMediaMixin,
     LiveServerTestCase,
@@ -66,8 +70,7 @@ class SeleniumTestCase(
         self.image_path = os.path.join(directory, "receipt.jpg")
         with open(self.image_path, "wb") as image_file:
             image_file.write(make_image_bytes(size=(200, 300)))
-        self.addCleanup(os.remove, self.image_path)
-        self.addCleanup(os.rmdir, directory)
+        self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
 
     def test_scan_receipt_fills_form_and_saves(self):
         self.selenium.get(self.live_server_url)
@@ -85,9 +88,7 @@ class SeleniumTestCase(
         )
 
         description_input = form.find_element(By.NAME, "description")
-        self.assertEqual(
-            description_input.get_attribute("value"), fake.FAKE_DESCRIPTION
-        )
+        self.assertEqual(description_input.get_attribute("value"), EXPECTED_DESCRIPTION)
 
         type_input = Select(form.find_element(By.NAME, "type"))
         self.verify_transaction_type_input(
@@ -106,7 +107,7 @@ class SeleniumTestCase(
 
         transaction = Transaction.objects.get()
         self.assertEqual(transaction.amount, Decimal(str(fake.FAKE_TOTAL)))
-        self.assertEqual(transaction.description, fake.FAKE_DESCRIPTION)
+        self.assertEqual(transaction.description, EXPECTED_DESCRIPTION)
         self.assertEqual(transaction.account, self.account)
         self.assertEqual(str(transaction.category.pk), selected_category)
         self.assertTrue(transaction.receipt)
