@@ -8,12 +8,11 @@ from django.core.management.base import BaseCommand, CommandError
 
 from contuga.contrib.receipts.exceptions import ReceiptError
 from contuga.contrib.receipts.extractors import get_extractor
+from contuga.contrib.receipts.images import prepare_receipt_image
 from contuga.contrib.receipts.suggestions import (
     build_form_suggestion,
     get_category_choices,
 )
-
-from contuga.contrib.receipts.images import prepare_receipt_image
 
 
 def _json_default(value):

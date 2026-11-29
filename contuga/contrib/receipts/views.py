@@ -139,9 +139,10 @@ class ModelListView(mixins.LoginRequiredMixin, ProviderMixin, generic.View):
         if api_key:
             credential.set_api_key(api_key)
         else:
-            # Only the user's own credential, never anyone else's.
+            # Only the user's own credential, never anyone else's, and only
+            # for the URL it was saved with, so a typed URL can't receive it.
             saved = self.get_credential()
-            if saved is not None:
+            if saved is not None and saved.base_url == base_url:
                 credential.encrypted_api_key = saved.encrypted_api_key
         return credential
 

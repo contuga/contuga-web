@@ -274,6 +274,28 @@ class ModelListViewTests(TestCase, TestMixin):
         self.client.post(self.url, {"api_key": ""})
         self.assertEqual(self.used_key(), "")
 
+    def test_saved_key_not_sent_to_a_different_base_url(self):
+        saved = AIProviderCredential(
+            user=self.user,
+            provider=constants.OPENAI_COMPATIBLE,
+            base_url="https://saved.example.com/v1",
+            model="m",
+        )
+        saved.set_api_key("sk-saved-1")
+        saved.save()
+        url = reverse("receipts:models", args=[constants.OPENAI_COMPATIBLE])
+
+        with mock.patch("contuga.contrib.receipts.views.validate_base_url"):
+            self.client.post(
+                url, {"api_key": "", "base_url": "https://other.example/v1"}
+            )
+            self.assertEqual(self.used_key(), "")
+
+            self.client.post(
+                url, {"api_key": "", "base_url": "https://saved.example.com/v1"}
+            )
+            self.assertEqual(self.used_key(), "sk-saved-1")
+
     def test_typed_key_wins_over_saved(self):
         self.make_credential()
         self.client.post(self.url, {"api_key": "sk-typed-1"})
