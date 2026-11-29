@@ -51,6 +51,7 @@ Cash purchases are entered by hand today. The goal is to attach a photo of a rec
   - Uses `pypdf` 7.2; `poetry.lock` has been regenerated.
   - Tests: 676 non-e2e and 23 e2e pass.
   - Not yet tested with real providers. Bulgarian translations for the new strings are still missing.
+- 2026-11-29: The user tested the full receipt flow manually and reported that everything works.
 - 2026-11-28: Add a generic **OpenAI-compatible** provider with a user-set base URL, alongside the native Claude and Gemini extractors. The native ones stay because their structured output is more reliable. Private and loopback endpoints are blocked unless `RECEIPT_ALLOW_PRIVATE_ENDPOINTS=True`, which protects against server-side request forgery on shared instances.
 
 Constraints found in the code:
