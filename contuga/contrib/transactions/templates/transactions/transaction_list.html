@@ -134,6 +134,7 @@
 
       const createFormTagsInput = document.querySelector('#createForm [name=tags]')
       const createFormTags = new Tagify(createFormTagsInput, { whitelist:[] })
+      createFormTagsInput.tagify = createFormTags  // Used by the receipt scan to add tags.
 
       createFormTags.on('input', getInputHandler(createFormTags))
 

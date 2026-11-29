@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from django.contrib.staticfiles.testing import LiveServerTestCase
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.firefox.webdriver import WebDriver
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.ui import Select, WebDriverWait
@@ -71,6 +72,63 @@ class SeleniumTestCase(
         with open(self.image_path, "wb") as image_file:
             image_file.write(make_image_bytes(size=(200, 300)))
         self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
+
+    def test_scan_receipt_adds_tags_and_saves_them(self):
+        # The fake extractor suggests the merchant and the user's first tag.
+        existing_tag = self.create_tag(name="household")
+
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.navigate_to_transaction_create_page()
+
+        form = self.selenium.find_element(By.XPATH, "//main/div/div/form")
+        form.find_element(By.NAME, "receipt").send_keys(self.image_path)
+
+        def chip_names(driver):
+            chips = form.find_elements(By.CSS_SELECTOR, "tag")
+            return sorted(chip.get_attribute("title") for chip in chips)
+
+        expected = sorted([fake.FAKE_MERCHANT, existing_tag.name])
+        WebDriverWait(self.selenium, 10).until(
+            lambda driver: chip_names(driver) == expected
+        )
+
+        # The success note mentions the tags, and nothing was submitted yet.
+        messages = form.find_element(By.CSS_SELECTOR, "[data-receipt-scan-messages]")
+        self.assertIn("Tags were added from the receipt.", messages.text)
+        self.assertEqual(Transaction.objects.count(), 0)
+
+        self.submit_transaction_form()
+
+        transaction = Transaction.objects.get()
+        self.assertEqual(
+            sorted(transaction.tags.values_list("name", flat=True)), expected
+        )
+
+    def test_scan_receipt_keeps_the_tags_already_entered(self):
+        self.create_tag(name="household")
+
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.navigate_to_transaction_create_page()
+
+        form = self.selenium.find_element(By.XPATH, "//main/div/div/form")
+        tags_input = form.find_element(By.CLASS_NAME, "tagify__input")
+        tags_input.send_keys("personal", Keys.ENTER)
+        WebDriverWait(self.selenium, 5).until(
+            lambda driver: form.find_elements(By.CSS_SELECTOR, 'tag[title="personal"]')
+        )
+
+        form.find_element(By.NAME, "receipt").send_keys(self.image_path)
+
+        def chip_names(driver):
+            chips = form.find_elements(By.CSS_SELECTOR, "tag")
+            return sorted(chip.get_attribute("title") for chip in chips)
+
+        WebDriverWait(self.selenium, 10).until(
+            lambda driver: chip_names(driver)
+            == sorted(["personal", fake.FAKE_MERCHANT, "household"])
+        )
 
     def test_scan_receipt_fills_form_and_saves(self):
         self.selenium.get(self.live_server_url)

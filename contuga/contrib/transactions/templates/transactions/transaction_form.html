@@ -76,6 +76,7 @@
 
       const input = document.querySelector('[name=tags]')
       const tagify = new Tagify(input, {whitelist:[]})
+      input.tagify = tagify  // Used by the receipt scan to add tags.
       let controller
 
       tagify.on('input', onInput)

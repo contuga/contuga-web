@@ -4,6 +4,7 @@
   <div class="receipt-scan mb-3" data-receipt-scan data-parse-url="{% url 'transactions:receipt_parse' %}"
        data-msg-error="{% trans 'The receipt could not be read. Please try again.' %}"
        data-msg-filled="{% trans 'Filled from the receipt. Please check the highlighted fields.' %}"
+       data-msg-tags="{% trans 'Tags were added from the receipt.' %}"
        data-msg-setup="{% trans 'Set up receipt scanning' %}">
     <button type="button" class="btn btn-outline-primary btn-sm" data-receipt-scan-button>
       <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true" data-receipt-scan-spinner></span>
@@ -57,6 +58,17 @@
             $field.one("input change", function() { $(this).removeClass(HIGHLIGHT); });
           }
 
+          // Tagify's instance is kept on the original input as `.tagify`; the form
+          // templates set it. Tags already entered stay: addTags only appends and
+          // skips duplicates. Chips can't be highlighted, so the note says so.
+          function addTags(names) {
+            const tagInput = field("tags")[0];
+            const tagify = tagInput && tagInput.tagify;
+            if (!tagify || !names.length) return false;
+            tagify.addTags(names);
+            return true;
+          }
+
           function applyResult(result) {
             const fields = result.fields || {};
 
@@ -69,6 +81,9 @@
             });
 
             showAlert("info", $box.data("msg-filled"));
+            if (Array.isArray(fields.tags) && addTags(fields.tags)) {
+              showAlert("info", $box.data("msg-tags"));
+            }
             (result.warnings || []).forEach(function(warning) { showAlert("warning", warning); });
           }
 

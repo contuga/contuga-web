@@ -47,6 +47,19 @@ class ReceiptScanUITests(TestCase, TestMixin):
                 self.assertContains(response, "data-receipt-scan-button")
                 self.assertContains(response, "Scan receipt")
                 self.assertContains(response, f'data-parse-url="{self.parse_url}"')
+                # The tags returned by the scan are added through Tagify.
+                self.assertContains(response, "tagify.addTags(names)")
+                self.assertContains(response, "data-msg-tags=")
+                self.assertContains(response, "Tags were added from the receipt.")
+
+    def test_tagify_instances_are_reachable_from_the_form_input(self):
+        # The scan finds the instance as `input.tagify`; the pages that have a
+        # tags input set it.
+        self.enable_provider()
+        for name in ("create", "update", "list"):
+            with self.subTest(page=name):
+                response = self.client.get(self.pages()[name])
+                self.assertRegex(response.content.decode(), r"\.tagify = \w+")
 
     def test_setup_link_rendered_when_no_provider(self):
         for name, url in self.pages().items():
