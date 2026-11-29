@@ -18,6 +18,7 @@ from rest_framework.response import Response
 
 from . import constants, exceptions, forms, models, serializers, services
 from .extractors import get_extractor_for_credential
+from .rate_limit import hit_rate_limit
 from .url_safety import validate_base_url
 
 logger = logging.getLogger("contuga.receipts")
@@ -122,16 +123,6 @@ class ModelListView(mixins.LoginRequiredMixin, ProviderMixin, generic.View):
     def _error(message, status):
         return JsonResponse({"error": str(message)}, status=status)
 
-    def _check_rate_limit(self):
-        limit, window = django_settings.RECEIPT_MODEL_LIST_RATE_LIMIT
-        key = f"receipts:model-list-rate:{self.request.user.pk}"
-        cache.add(key, 0, window)
-        try:
-            return cache.incr(key) <= limit
-        except ValueError:  # Expired between add() and incr().
-            cache.set(key, 1, window)
-            return True
-
     def _build_credential(self, provider, api_key, base_url, model):
         credential = models.AIProviderCredential(
             user=self.request.user, provider=provider, model=model, base_url=base_url
@@ -170,7 +161,11 @@ class ModelListView(mixins.LoginRequiredMixin, ProviderMixin, generic.View):
             except ValidationError as e:
                 return self._error(" ".join(e.messages), 400)
 
-        if not self._check_rate_limit():
+        if not hit_rate_limit(
+            "model-list-rate",
+            request.user,
+            django_settings.RECEIPT_MODEL_LIST_RATE_LIMIT,
+        ):
             return self._error(
                 gettext("Too many requests. Try again later."),
                 429,
