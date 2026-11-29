@@ -20,7 +20,8 @@ class FakeExtractor(base.ReceiptExtractor):
 
     provider = "fake"
 
-    def extract(self, image_bytes, mime_type, context):
+    def extract(self, receipt, context):
+        # Accepts every kind of receipt and ignores its content.
         categories = context.categories if context.fill_category else ()
         tags = context.tags if context.fill_tags else ()
         return base.ParsedReceipt(

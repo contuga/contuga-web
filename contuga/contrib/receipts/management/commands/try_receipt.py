@@ -6,9 +6,9 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 
+from contuga.contrib.receipts.documents import prepare_receipt
 from contuga.contrib.receipts.exceptions import ReceiptError
 from contuga.contrib.receipts.extractors import get_extractor
-from contuga.contrib.receipts.images import prepare_receipt_image
 from contuga.contrib.receipts.suggestions import (
     build_form_suggestion,
     build_receipt_context,
@@ -21,16 +21,19 @@ def _json_default(value):
 
 class Command(BaseCommand):
     help = (
-        "Read a receipt image with the user's receipt scanning provider and "
-        "print what was extracted and the suggested form values."
+        "Read a receipt (a photo, a PDF or a text file) with the user's receipt "
+        "scanning provider and print what was extracted and the suggested form "
+        "values."
     )
 
     def add_arguments(self, parser):
-        parser.add_argument("image_path")
+        parser.add_argument(
+            "receipt_path", help="A photo, a PDF or a text file of a receipt."
+        )
         parser.add_argument("--user", required=True, help="The user's email.")
 
-    def handle(self, *args, image_path, user, **options):
-        path = Path(image_path)
+    def handle(self, *args, receipt_path, user, **options):
+        path = Path(receipt_path)
         if not path.is_file():
             raise CommandError(f"No such file: {path}")
 
@@ -40,19 +43,17 @@ class Command(BaseCommand):
         except UserModel.DoesNotExist:
             raise CommandError(f"No user with the email {user}.")
 
-        with path.open("rb") as image_file:
+        with path.open("rb") as receipt_file:
             try:
-                image_bytes = prepare_receipt_image(image_file).read()
+                receipt, _content = prepare_receipt(receipt_file)
             except ValidationError as e:
-                raise CommandError(f"The image could not be prepared: {e}")
-            mime_type = "image/jpeg"
+                message = " ".join(e.messages)
+                raise CommandError(f"The receipt could not be prepared: {message}")
 
         try:
             extractor = get_extractor(account)
-            self.stderr.write(f"Using {extractor!r}")
-            parsed = extractor.extract(
-                image_bytes, mime_type, build_receipt_context(account)
-            )
+            self.stderr.write(f"Using {extractor!r} for a {receipt.kind} receipt")
+            parsed = extractor.extract(receipt, build_receipt_context(account))
         except ReceiptError as e:
             raise CommandError(f"{type(e).__name__}: {e}")
 

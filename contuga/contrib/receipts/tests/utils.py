@@ -4,10 +4,18 @@ import json
 
 import httpx2
 
+from ..documents import ReceiptInput
 from ..extractors.base import ReceiptContext
 
 API_KEY = "sk-secret-key-0123456789"
 JPEG = b"\xff\xd8\xff\xe0fake-jpeg-bytes"
+JPEG_INPUT = ReceiptInput(kind="image", data=JPEG, mime_type="image/jpeg")
+PDF = b"%PDF-1.4\nfake-pdf-bytes"
+PDF_INPUT = ReceiptInput(kind="pdf", data=PDF)
+RECEIPT_TEXT = "KAUFLAND\nХляб 1.20\nTOTAL 45.90 EUR"
+TEXT_INPUT = ReceiptInput(
+    kind="text", data=RECEIPT_TEXT.encode("utf-8"), text=RECEIPT_TEXT
+)
 CATEGORIES = [
     ("11111111-1111-1111-1111-111111111111", "Храна", "Хранителни стоки"),
 ]

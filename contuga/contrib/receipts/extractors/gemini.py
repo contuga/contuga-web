@@ -3,7 +3,7 @@ from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types
 
-from .. import constants
+from .. import constants, documents
 from . import base, prompt
 
 MAX_OUTPUT_TOKENS = 2048
@@ -91,13 +91,25 @@ class GeminiExtractor(base.ReceiptExtractor):
     def _image_part(self, image_bytes, mime_type):
         return types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
 
-    def extract(self, image_bytes, mime_type, context):
+    def _receipt_part(self, receipt):
+        """The receipt's own part, separate from the instructions."""
+        if receipt.kind == documents.KIND_IMAGE:
+            return self._image_part(receipt.data, receipt.mime_type)
+        if receipt.kind == documents.KIND_PDF:
+            # Inline PDF data: Gemini reads the text and the page images.
+            return types.Part.from_bytes(data=receipt.data, mime_type="application/pdf")
+        if receipt.kind == documents.KIND_TEXT:
+            return types.Part.from_text(text=prompt.receipt_text_block(receipt.text))
+        raise base.unsupported_receipt_error()
+
+    def extract(self, receipt, context):
+        receipt_part = self._receipt_part(receipt)
         response = self._generate(
             contents=[
                 types.Content(
                     role="user",
                     parts=[
-                        self._image_part(image_bytes, mime_type),
+                        receipt_part,
                         types.Part.from_text(text=prompt.build_user_prompt(context)),
                     ],
                 )

@@ -10,6 +10,8 @@ from PIL import Image
 from contuga.contrib.categories.constants import EXPENDITURE
 from contuga.mixins import TestMixin
 
+from .helpers import make_pdf_bytes
+
 
 @override_settings(RECEIPT_EXTRACTOR_OVERRIDE="fake")
 class TryReceiptCommandTests(TestCase, TestMixin):
@@ -59,6 +61,31 @@ class TryReceiptCommandTests(TestCase, TestMixin):
         self.assertIsNone(parsed["merchant_tag"])
         self.assertNotIn("category", suggestion["fields"])
         self.assertNotIn("tags", suggestion["fields"])
+
+    def write_temp(self, suffix, data):
+        handle, path = tempfile.mkstemp(suffix=suffix)
+        os.close(handle)
+        self.addCleanup(os.remove, path)
+        with open(path, "wb") as f:
+            f.write(data)
+        return path
+
+    def test_text_file(self):
+        path = self.write_temp(".txt", "Fake Market\nTOTAL 12.34".encode("cp1251"))
+        stdout, stderr = self.run_command(path, "--user", self.user.email)
+        self.assertIn("text receipt", stderr)
+        suggestion = json.loads(stdout.split("Form suggestion:")[1])
+        self.assertEqual(suggestion["fields"]["amount"], "12.34")
+
+    def test_pdf_file(self):
+        path = self.write_temp(".pdf", make_pdf_bytes())
+        _stdout, stderr = self.run_command(path, "--user", self.user.email)
+        self.assertIn("pdf receipt", stderr)
+
+    def test_invalid_file(self):
+        path = self.write_temp(".pdf", b"\x00\x01binary")
+        with self.assertRaisesMessage(CommandError, "could not be prepared"):
+            self.run_command(path, "--user", self.user.email)
 
     def test_unknown_user(self):
         with self.assertRaises(CommandError):

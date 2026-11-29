@@ -3,7 +3,7 @@ import base64
 import anthropic
 from django.conf import settings
 
-from .. import constants
+from .. import constants, documents
 from . import base, prompt
 
 # Thinking tokens count towards max_tokens on models that think by default
@@ -56,6 +56,30 @@ class ClaudeExtractor(base.ReceiptExtractor):
             },
         }
 
+    @staticmethod
+    def _document_block(pdf_bytes):
+        # Claude reads both the text layer and the page images of a PDF, so
+        # scanned PDFs work too.
+        return {
+            "type": "document",
+            "source": {
+                "type": "base64",
+                "media_type": "application/pdf",
+                "data": base64.standard_b64encode(pdf_bytes).decode("ascii"),
+            },
+        }
+
+    @classmethod
+    def _receipt_block(cls, receipt):
+        """The receipt's own content block, separate from the instructions."""
+        if receipt.kind == documents.KIND_IMAGE:
+            return cls._image_block(receipt.data, receipt.mime_type)
+        if receipt.kind == documents.KIND_PDF:
+            return cls._document_block(receipt.data)
+        if receipt.kind == documents.KIND_TEXT:
+            return {"type": "text", "text": prompt.receipt_text_block(receipt.text)}
+        raise base.unsupported_receipt_error()
+
     def _create(self, output_config, **kwargs):
         if output_config:
             kwargs["output_config"] = output_config
@@ -98,7 +122,9 @@ class ClaudeExtractor(base.ReceiptExtractor):
             return base.provider_error()
         return base.rejected_request_error()
 
-    def extract(self, image_bytes, mime_type, context):
+    def extract(self, receipt, context):
+        # Built before any request, so an unsupported receipt fails early.
+        receipt_block = self._receipt_block(receipt)
         message = self._create(
             max_tokens=MAX_TOKENS,
             system=prompt.SYSTEM_PROMPT,
@@ -107,7 +133,7 @@ class ClaudeExtractor(base.ReceiptExtractor):
                 {
                     "role": "user",
                     "content": [
-                        self._image_block(image_bytes, mime_type),
+                        receipt_block,
                         {"type": "text", "text": prompt.build_user_prompt(context)},
                     ],
                 }

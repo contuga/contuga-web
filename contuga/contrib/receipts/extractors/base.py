@@ -60,10 +60,10 @@ class ReceiptContext:
 
 
 class ReceiptExtractor(ABC):
-    """Extracts receipt data from an image with a vision model.
+    """Extracts receipt data from a photo, PDF or text with an LLM.
 
     Subclasses map their SDK's exceptions onto the receipt exceptions and must
-    never put the API key, the image or the provider's response body into an
+    never put the API key, the receipt or the provider's response body into an
     exception message or a log record.
     """
 
@@ -95,12 +95,13 @@ class ReceiptExtractor(ABC):
         return f"<{type(self).__name__} model={self.model!r}>"
 
     @abstractmethod
-    def extract(self, image_bytes, mime_type, context):
-        """Return a ParsedReceipt for the image.
+    def extract(self, receipt, context):
+        """Return a ParsedReceipt for a receipt.
 
-        `context` is a ReceiptContext. Providers only send what
+        `receipt` is a `documents.ReceiptInput`: an image, a PDF or text.
+        `context` is a ReceiptContext. Providers only send the receipt, what
         `prompt.build_user_prompt(context)` and `prompt.build_schema()` give
-        them.
+        them, and the receipt text wrapped by `prompt.receipt_text_block()`.
         """
 
     @abstractmethod
@@ -175,6 +176,10 @@ def connection_error():
 
 def provider_error():
     return ExtractionFailed(_("The provider returned an error. Try again later."))
+
+
+def unsupported_receipt_error():
+    return ExtractionFailed(_("This provider can't read this kind of receipt."))
 
 
 def rejected_request_error():

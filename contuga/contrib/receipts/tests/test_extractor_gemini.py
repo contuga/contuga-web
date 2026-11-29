@@ -21,7 +21,12 @@ from .utils import (
     CONTEXT,
     CONTEXT_OFF,
     JPEG,
+    JPEG_INPUT,
+    PDF,
+    PDF_INPUT,
     RECEIPT_JSON,
+    RECEIPT_TEXT,
+    TEXT_INPUT,
     assert_hints_and_lists,
     assert_lists_omitted,
 )
@@ -65,7 +70,7 @@ class GeminiExtractorTests(SimpleTestCase):
 
     def extract(self, context=CONTEXT, **kwargs):
         extractor = GeminiExtractor(api_key=API_KEY, **kwargs)
-        return extractor.extract(JPEG, "image/jpeg", context)
+        return extractor.extract(JPEG_INPUT, context)
 
     def assert_safe(self, exception):
         self.assertNotIn(API_KEY, str(exception))
@@ -230,3 +235,30 @@ class GeminiExtractorTests(SimpleTestCase):
         with self.assertRaises(InvalidCredentials) as cm:
             GeminiExtractor(api_key=API_KEY).verify_key()
         self.assertEqual(str(cm.exception), "This model doesn't accept images.")
+
+    # --- PDF and text receipts --------------------------------------------
+
+    def test_pdf_is_sent_inline(self):
+        self.generate.return_value = response(json.dumps(RECEIPT_JSON))
+        parsed = GeminiExtractor(api_key=API_KEY).extract(PDF_INPUT, CONTEXT)
+        self.assertEqual(parsed.total, Decimal("45.9"))
+
+        kwargs = self.generate.call_args.kwargs
+        self.assertEqual(kwargs["config"].system_instruction, SYSTEM_PROMPT)
+        self.assertEqual(kwargs["config"].response_json_schema, RECEIPT_SCHEMA)
+        document, text = kwargs["contents"][0].parts
+        self.assertEqual(document.inline_data.mime_type, "application/pdf")
+        self.assertEqual(document.inline_data.data, PDF)
+        assert_hints_and_lists(self, text.text)
+
+    def test_text_is_sent_as_its_own_text_part(self):
+        self.generate.return_value = response(json.dumps(RECEIPT_JSON))
+        GeminiExtractor(api_key=API_KEY).extract(TEXT_INPUT, CONTEXT)
+
+        receipt, instructions = self.generate.call_args.kwargs["contents"][0].parts
+        self.assertIsNone(receipt.inline_data)
+        self.assertEqual(
+            receipt.text, "<receipt_text>\n" + RECEIPT_TEXT + "\n</receipt_text>"
+        )
+        self.assertNotIn(RECEIPT_TEXT, instructions.text)
+        assert_hints_and_lists(self, instructions.text)

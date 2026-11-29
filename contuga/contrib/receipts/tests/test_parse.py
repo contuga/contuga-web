@@ -16,7 +16,16 @@ from contuga.mixins import TestMixin
 from .. import exceptions
 from ..extractors.fake import FAKE_DESCRIPTION, FakeExtractor
 from ..suggestions import get_category_choices
-from .helpers import PrivateMediaMixin, make_image_bytes, make_upload
+from .helpers import (
+    RECEIPT_TEXT,
+    PrivateMediaMixin,
+    make_encrypted_pdf_bytes,
+    make_image_bytes,
+    make_pdf_bytes,
+    make_pdf_upload,
+    make_text_upload,
+    make_upload,
+)
 
 SECRET_KEY_TEXT = "sk-secret-key-1234"
 
@@ -63,18 +72,25 @@ class ReceiptParseViewTests(ParseTestBase):
         self.assertEqual(response.json()["error"], "missing_file")
 
     def test_invalid_image(self):
-        upload = SimpleUploadedFile("a.jpg", b"not an image", "image/jpeg")
+        # A JPEG signature followed by garbage.
+        upload = SimpleUploadedFile("a.jpg", b"\xff\xd8\xffnot an image", "image/jpeg")
         response = self.post(upload)
         self.assertEqual(response.status_code, 400)
         body = response.json()
-        self.assertEqual(body["error"], "invalid_image")
+        self.assertEqual(body["error"], "invalid_file")
         self.assertTrue(body["message"])
+
+    def test_unsupported_file(self):
+        upload = SimpleUploadedFile("a.jpg", b"\x00\x01binary", "image/jpeg")
+        response = self.post(upload)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["error"], "invalid_file")
 
     @override_settings(RECEIPT_MAX_UPLOAD_MB=0.0001)
     def test_oversize(self):
         response = self.post()
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(response.json()["error"], "invalid_image")
+        self.assertEqual(response.json()["error"], "invalid_file")
 
     @override_settings(RECEIPT_EXTRACTOR_OVERRIDE=None)
     def test_not_configured(self):
@@ -158,6 +174,46 @@ class ReceiptParseViewTests(ParseTestBase):
         response = client.post(self.url, {"receipt": make_upload()})
         self.assertEqual(response.status_code, 403)
 
+    def extract_receipt(self, upload):
+        with mock.patch.object(
+            FakeExtractor, "extract", autospec=True, side_effect=FakeExtractor.extract
+        ) as extract:
+            response = self.post(upload)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["fields"]["amount"], "12.34")
+        return extract.call_args.args[1]
+
+    def test_pdf(self):
+        receipt = self.extract_receipt(make_pdf_upload())
+        self.assertEqual(receipt.kind, "pdf")
+        self.assertEqual(receipt.mime_type, "application/pdf")
+        self.assertEqual(receipt.data, make_pdf_bytes())
+
+    def test_pdf_renamed_to_jpg(self):
+        upload = make_pdf_upload(name="receipt.jpg", content_type="image/jpeg")
+        self.assertEqual(self.extract_receipt(upload).kind, "pdf")
+
+    def test_text(self):
+        receipt = self.extract_receipt(make_text_upload(encoding="cp1251"))
+        self.assertEqual(receipt.kind, "text")
+        self.assertEqual(receipt.text, RECEIPT_TEXT.strip())
+
+    def test_encrypted_pdf(self):
+        upload = SimpleUploadedFile(
+            "r.pdf", make_encrypted_pdf_bytes(), "application/pdf"
+        )
+        response = self.post(upload)
+        self.assertEqual(response.status_code, 400)
+        body = response.json()
+        self.assertEqual(body["error"], "invalid_file")
+        self.assertIn("password", body["message"])
+
+    def test_pdf_and_text_are_not_saved(self):
+        self.assertEqual(self.post(make_pdf_upload()).status_code, 200)
+        self.assertEqual(self.post(make_text_upload()).status_code, 200)
+        self.assertEqual(Transaction.objects.count(), 0)
+        self.assertEqual(self.private_files(), [])
+
     def test_nothing_is_saved(self):
         before = Transaction.objects.count()
         self.assertEqual(self.post().status_code, 200)
@@ -175,9 +231,10 @@ class ReceiptParseViewTests(ParseTestBase):
             FakeExtractor, "extract", autospec=True, side_effect=FakeExtractor.extract
         ) as extract:
             self.post()
-        _, image_bytes, mime_type, context = extract.call_args.args
-        self.assertEqual(mime_type, "image/jpeg")
-        self.assertTrue(image_bytes.startswith(b"\xff\xd8"))
+        _, receipt, context = extract.call_args.args
+        self.assertEqual(receipt.kind, "image")
+        self.assertEqual(receipt.mime_type, "image/jpeg")
+        self.assertTrue(receipt.data.startswith(b"\xff\xd8"))
         self.assertEqual(context.categories, tuple(get_category_choices(self.user)))
         self.assertIn(
             (str(self.category.pk), self.category.name, self.category.description),
@@ -207,7 +264,7 @@ class ReceiptParseTagAndCategoryTests(ParseTestBase):
         ) as extract:
             data = self.post().json()
         self.assertNotIn("tags", data["fields"])
-        context = extract.call_args.args[3]
+        context = extract.call_args.args[2]
         self.assertEqual(context.tags, ())
         self.assertFalse(context.fill_tags)
         self.assertTrue(context.categories)
@@ -219,7 +276,7 @@ class ReceiptParseTagAndCategoryTests(ParseTestBase):
         ) as extract:
             data = self.post().json()
         self.assertNotIn("category", data["fields"])
-        context = extract.call_args.args[3]
+        context = extract.call_args.args[2]
         self.assertEqual(context.categories, ())
         self.assertFalse(context.fill_category)
         self.assertEqual(data["fields"]["tags"], ["Fake Market"])
@@ -232,7 +289,7 @@ class ReceiptParseTagAndCategoryTests(ParseTestBase):
             FakeExtractor, "extract", autospec=True, side_effect=FakeExtractor.extract
         ) as extract:
             self.post()
-        self.assertEqual(extract.call_args.args[3].instructions, "Write in English.")
+        self.assertEqual(extract.call_args.args[2].instructions, "Write in English.")
 
     def test_language_is_the_one_of_the_request(self):
         # The middleware leaves the request language active in this thread.
@@ -244,7 +301,7 @@ class ReceiptParseTagAndCategoryTests(ParseTestBase):
             FakeExtractor, "extract", autospec=True, side_effect=FakeExtractor.extract
         ) as extract:
             self.client.post(url, {"receipt": make_upload()})
-        self.assertEqual(extract.call_args.args[3].language, "bg")
+        self.assertEqual(extract.call_args.args[2].language, "bg")
 
 
 class ReceiptParseApiTests(ParseTestBase):
@@ -266,6 +323,13 @@ class ReceiptParseApiTests(ParseTestBase):
     def test_url(self):
         self.assertTrue(self.url.endswith("/api/transactions/parse-receipt/"))
 
+    def test_pdf_and_text(self):
+        for upload in (make_pdf_upload(), make_text_upload()):
+            with self.subTest(name=upload.name):
+                response = self.post(upload)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["fields"]["amount"], "12.34")
+
     def test_success_with_token(self):
         response = self.post()
         self.assertEqual(response.status_code, 200)
@@ -282,10 +346,10 @@ class ReceiptParseApiTests(ParseTestBase):
         self.assertEqual(response.json()["error"], "missing_file")
 
     def test_invalid_image(self):
-        upload = SimpleUploadedFile("a.jpg", b"nope", "image/jpeg")
+        upload = SimpleUploadedFile("a.jpg", b"\x89PNG\r\n\x1a\nnope", "image/png")
         response = self.post(upload)
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(response.json()["error"], "invalid_image")
+        self.assertEqual(response.json()["error"], "invalid_file")
 
     @override_settings(RECEIPT_EXTRACTOR_OVERRIDE=None)
     def test_not_configured(self):
