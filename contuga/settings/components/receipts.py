@@ -26,6 +26,9 @@ RECEIPT_MAX_UPLOAD_MB = 10
 # (max requests, window in seconds) per user for the parse endpoint.
 RECEIPT_RATE_LIMIT = (30, 3600)
 
+# (max requests, window in seconds) per user for the "Load models" button.
+RECEIPT_MODEL_LIST_RATE_LIMIT = (20, 3600)
+
 # Default model per native provider, used when the user leaves the model
 # blank. The OpenAI-compatible provider has no default; the user must enter a
 # model. Checked 2026-11-28:
