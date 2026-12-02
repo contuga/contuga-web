@@ -11,12 +11,17 @@ from selenium.webdriver.support.wait import WebDriverWait
 
 from contuga.contrib.transactions import constants as transaction_constants
 from contuga.mixins import TestMixin
-from contuga.tests.mixins.e2e_test_mixin import EndToEndTestMixin
+from contuga.tests.mixins.e2e_test_mixin import (
+    EndToEndTestMixin,
+    SingleThreadedLiveServerThread,
+)
 
 
 # StaticLiveServerTestCase doesn't work as expected
 # See https://github.com/jazzband/django-pipeline/issues/593
 class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
+    server_thread_class = SingleThreadedLiveServerThread
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

@@ -6,10 +6,15 @@ from selenium.webdriver.support.ui import Select
 
 from contuga.contrib.categories.constants import EXPENDITURE, INCOME
 from contuga.mixins import TestMixin
-from contuga.tests.mixins.e2e_test_mixin import EndToEndTestMixin
+from contuga.tests.mixins.e2e_test_mixin import (
+    EndToEndTestMixin,
+    SingleThreadedLiveServerThread,
+)
 
 
 class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
+    server_thread_class = SingleThreadedLiveServerThread
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

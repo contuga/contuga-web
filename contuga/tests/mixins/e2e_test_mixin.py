@@ -1,9 +1,24 @@
 from django.contrib.auth import get_user_model
+from django.core.servers.basehttp import WSGIServer
+from django.test.testcases import LiveServerThread, QuietWSGIRequestHandler
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.wait import WebDriverWait
 
 UserModel = get_user_model()
+
+
+class SingleThreadedLiveServerThread(LiveServerThread):
+    # With in-memory SQLite every server thread shares one connection, which
+    # isn't thread-safe. Overlapping requests (e.g. aborted tag autocomplete
+    # fetches) could read an empty session and make Django delete the session
+    # cookie, logging the browser out mid-test.
+    def _create_server(self, connections_override=None):
+        return WSGIServer(
+            (self.host, self.port),
+            QuietWSGIRequestHandler,
+            allow_reuse_address=False,
+        )
 
 
 class EndToEndTestMixin:
