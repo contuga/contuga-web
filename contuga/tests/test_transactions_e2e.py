@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.contrib.staticfiles.testing import LiveServerTestCase
+from django.urls import reverse
 from selenium.webdriver.common.by import By
 from selenium.webdriver.firefox.webdriver import WebDriver
 from selenium.webdriver.support.ui import Select
@@ -203,6 +204,44 @@ class SeleniumTestCase(
         self.verify_category_options(
             input=category_input, expected_options=expected_expenditure_category_options
         )
+
+    def test_list_page_forms_bind_to_their_own_fields(self):
+        income_category = self.create_category(
+            name="Income category", transaction_type=category_constants.INCOME
+        )
+
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.selenium.get(f"{self.live_server_url}{reverse('transactions:list')}")
+
+        has_date_range_picker = (
+            "return jQuery(arguments[0]).data('daterangepicker') !== undefined;"
+        )
+        create_form = self.selenium.find_element(By.ID, "createForm")
+        filter_form = self.selenium.find_element(By.ID, "filterForm")
+
+        self.assertTrue(
+            self.selenium.execute_script(
+                has_date_range_picker, filter_form.find_element(By.NAME, "date")
+            )
+        )
+        self.assertFalse(
+            self.selenium.execute_script(
+                has_date_range_picker, create_form.find_element(By.NAME, "date")
+            )
+        )
+
+        self.selenium.find_element(
+            By.CSS_SELECTOR, "[data-bs-target='#createFormContainer']"
+        ).click()
+        Select(create_form.find_element(By.NAME, "type")).select_by_visible_text(
+            "Income"
+        )
+        create_category_names = [
+            option.text
+            for option in Select(create_form.find_element(By.NAME, "category")).options
+        ]
+        self.assertIn(income_category.name, create_category_names)
 
     def test_transaction_update(self):
         transaction = self.create_transaction(
