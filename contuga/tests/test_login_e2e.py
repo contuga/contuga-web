@@ -31,6 +31,19 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.login()
         self.verify_login_is_complete()
 
+    def test_logout(self):
+        self.selenium.get(self.live_server_url)
+        self.login()
+
+        self.selenium.find_element(By.LINK_TEXT, self.user.email).click()
+        self.selenium.find_element(
+            By.XPATH, "//*[normalize-space(text())='Logout']"
+        ).click()
+
+        self.assertTrue(
+            self.selenium.find_element(By.LINK_TEXT, "Login").is_displayed()
+        )
+
     def verify_login_is_complete(self):
         link = self.selenium.find_element(By.LINK_TEXT, self.user.email)
 

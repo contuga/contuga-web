@@ -122,9 +122,10 @@
                 {% endif %}
               {% endfor %}
 
-              <a class="dropdown-item" href="{% url 'users:logout' %}">
-                {% trans 'Logout' %}
-              </a>
+              <form action="{% url 'users:logout' %}" method="post" id="form_logout" style="display:inline!important;">
+                {% csrf_token %}
+              </form>
+              <button class="dropdown-item" type="submit" form="form_logout">{% trans 'Logout' %}</button>
             </div>
           </li>
         </ul>
