@@ -16,7 +16,7 @@
         {% include 'contuga/forms/field.html' with field=filterset.form.tags %}
       </div>
       <div class="col-12 col-md-3">
-        {% include 'contuga/forms/field.html' with field=filterset.form.created_at|attr:'autocomplete:off' %}
+        {% include 'contuga/forms/field.html' with field=filterset.form.date|attr:'autocomplete:off' %}
       </div>
       <div class="col-12 col-md-3">
         {% include 'contuga/forms/field.html' with field=filterset.form.updated_at|attr:'autocomplete:off' %}

@@ -86,17 +86,17 @@
         }
       };
 
-      $('#id_created_at, #id_updated_at').on('apply.daterangepicker', function(event, picker) {
+      $('#id_date, #id_updated_at').on('apply.daterangepicker', function(event, picker) {
         const startDate = picker.startDate.format(dateRangePickerConfig.locale.format);
         const endDate = picker.endDate.format(dateRangePickerConfig.locale.format);
         $(this).val(`${startDate} - ${endDate}`);
       });
 
-      $('#id_created_at, #id_updated_at').on('cancel.daterangepicker', function(event, picker) {
+      $('#id_date, #id_updated_at').on('cancel.daterangepicker', function(event, picker) {
         $(this).val('');
       });
 
-      $('#id_created_at').daterangepicker(dateRangePickerConfig);
+      $('#id_date').daterangepicker(dateRangePickerConfig);
       $('#id_updated_at').daterangepicker(dateRangePickerConfig);
 
       $("#filterForm").on('submit', function(event){

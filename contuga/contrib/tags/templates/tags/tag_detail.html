@@ -42,7 +42,7 @@
                   <tr>
                     <th scope="col">{% trans "Amount" %}</th>
                     <th scope="col">{% trans "Account" %}</th>
-                    <th scope="col">{% trans "Created at" %}</th>
+                    <th scope="col">{% trans "Date" %}</th>
                     {% if filterset.form.updated_at.value %}
                       <th scope="col">{% trans "Updated at" %}</th>
                     {% endif %}
@@ -72,7 +72,7 @@
                       </a>
                     </td>
                     <td>
-                      {{ transaction.created_at|date:"SHORT_DATETIME_FORMAT" }}
+                      {{ transaction.date|date:"SHORT_DATE_FORMAT" }}
                     </td>
                     {% if filterset.form.updated_at.value %}
                       <td>

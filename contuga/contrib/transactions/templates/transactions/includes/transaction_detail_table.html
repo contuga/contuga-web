@@ -74,6 +74,10 @@
       </td>
     </tr>
     <tr>
+      <th scope="row">{% trans "Date" %}</th>
+      <td>{{ transaction.date|date:"SHORT_DATE_FORMAT" }}</td>
+    </tr>
+    <tr>
       <th scope="row">{% trans "Created at" %}</th>
       <td>{{ transaction.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
     </tr>

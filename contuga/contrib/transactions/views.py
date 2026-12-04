@@ -1,5 +1,5 @@
-from decimal import Decimal
 import json
+from decimal import Decimal
 
 from django.contrib.auth import mixins
 from django.db import transaction
@@ -8,6 +8,7 @@ from django.db.models.functions import Coalesce
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views import generic
 from import_export.mixins import ExportViewFormMixin
 from rest_framework import permissions, viewsets
@@ -210,6 +211,7 @@ class InternalTransferFormView(mixins.LoginRequiredMixin, generic.FormView):
         to_account = cleaned_data.get("to_account")
         amount = cleaned_data.get("amount")
         description = cleaned_data.get("description")
+        date = cleaned_data.get("date") or timezone.localdate()
 
         session = self.request.session
 
@@ -219,6 +221,7 @@ class InternalTransferFormView(mixins.LoginRequiredMixin, generic.FormView):
             author=self.request.user,
             account=from_account,
             description=description,
+            date=date,
         )
 
         session["expenditure"] = {
@@ -240,6 +243,7 @@ class InternalTransferFormView(mixins.LoginRequiredMixin, generic.FormView):
             author=self.request.user,
             account=to_account,
             description=description,
+            date=date,
             expenditure_counterpart=expenditure,
         )
 

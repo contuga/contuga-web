@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from contuga.contrib.accounts.models import Account
 from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
@@ -275,3 +276,41 @@ class InternalTransferViewTests(TestCase, TestMixin):
             target_status_code=200,
             fetch_redirect_response=True,
         )
+
+
+class InternalTransferDateTests(TestCase, TestMixin):
+    def setUp(self):
+        self.user = self.create_user()
+        self.currency = self.create_currency()
+        self.account = self.create_account()
+        self.second_account = self.create_account(name="Second account name")
+        self.client.force_login(self.user)
+
+    def test_transfer_with_date_applies_it_to_both_transactions(self):
+        data = {
+            "from_account": self.account.pk,
+            "to_account": self.second_account.pk,
+            "amount": "10",
+            "description": "Dated transfer",
+            "date": "2024-03-15",
+        }
+
+        self.client.post(reverse("transactions:internal_transfer_form"), data=data)
+
+        transactions = Transaction.objects.filter(description="Dated transfer")
+        self.assertEqual(transactions.count(), 2)
+        self.assertSetEqual({t.date.isoformat() for t in transactions}, {"2024-03-15"})
+
+    def test_transfer_without_date_uses_today(self):
+        data = {
+            "from_account": self.account.pk,
+            "to_account": self.second_account.pk,
+            "amount": "10",
+            "description": "Today transfer",
+        }
+
+        self.client.post(reverse("transactions:internal_transfer_form"), data=data)
+
+        transactions = Transaction.objects.filter(description="Today transfer")
+        self.assertEqual(transactions.count(), 2)
+        self.assertSetEqual({t.date for t in transactions}, {timezone.localdate()})

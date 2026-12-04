@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.core import validators
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from contuga.contrib.categories.models import Category
@@ -58,11 +59,12 @@ class Transaction(TimestampModel):
         null=True,
     )
     description = models.CharField(_("Description"), max_length=1000, blank=True)
+    date = models.DateField(_("Date"), default=timezone.localdate, db_index=True)
 
     objects = managers.TransactionManager()
 
     class Meta:
-        ordering = ["-created_at"]
+        ordering = ["-date", "-created_at"]
         verbose_name = _("Transaction")
         verbose_name_plural = _("Transactions")
 

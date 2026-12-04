@@ -17,6 +17,7 @@ class TransactionDetailPageMixin:
         self.verify_detail_page_currency(transaction)
         self.verify_detail_page_category(transaction)
         self.verify_detail_page_tags(transaction)
+        self.verify_detail_page_date(transaction)
         self.verify_detail_page_created_at(transaction)
         self.verify_detail_page_updated_at(transaction)
         self.go_back()
@@ -72,19 +73,24 @@ class TransactionDetailPageMixin:
         expected_value = " ".join(transaction.tags.values_list("name", flat=True))
         self.verify_detail_page_row(5, expected_label, expected_value)
 
+    def verify_detail_page_date(self, transaction):
+        expected_label = _("Date")
+        expected_value = formats.date_format(transaction.date, "SHORT_DATE_FORMAT")
+        self.verify_detail_page_row(6, expected_label, expected_value)
+
     def verify_detail_page_created_at(self, transaction):
         expected_label = _("Created at")
         expected_value = formats.date_format(
             transaction.created_at.astimezone(), "SHORT_DATETIME_FORMAT"
         )
-        self.verify_detail_page_row(6, expected_label, expected_value)
+        self.verify_detail_page_row(7, expected_label, expected_value)
 
     def verify_detail_page_updated_at(self, transaction):
         expected_label = _("Updated at")
         expected_value = formats.date_format(
             transaction.updated_at.astimezone(), "SHORT_DATETIME_FORMAT"
         )
-        self.verify_detail_page_row(7, expected_label, expected_value)
+        self.verify_detail_page_row(8, expected_label, expected_value)
 
     def verify_detail_page_row(self, index, expected_label, expected_value):
         table = self.selenium.find_element(By.TAG_NAME, "table")

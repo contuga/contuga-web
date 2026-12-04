@@ -1,4 +1,3 @@
-from datetime import UTC
 from decimal import Decimal
 
 from django.db.models import DecimalField, Q, Sum, Value
@@ -10,7 +9,7 @@ from .common_utils import construct_date_string
 
 def get_categories_data(transactions, start_date, end_date, category, truncClass):
     transactions = transactions.filter(category=category).annotate(
-        created_on=truncClass("created_at", tzinfo=start_date.tzinfo)
+        created_on=truncClass("date")
     )
 
     values = [
@@ -24,8 +23,8 @@ def get_categories_data(transactions, start_date, end_date, category, truncClass
     return (
         transactions.values(*values)
         .filter(
-            created_at__gte=start_date.astimezone(UTC),
-            created_at__lte=end_date.astimezone(UTC),
+            date__gte=start_date.date(),
+            date__lte=end_date.date(),
         )
         .annotate(
             income=Coalesce(

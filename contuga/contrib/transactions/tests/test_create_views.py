@@ -1,5 +1,8 @@
+from datetime import date
+
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from contuga.contrib.accounts.models import Account
@@ -146,6 +149,36 @@ class TransactionViewTests(TestCase, TestMixin):
             target_status_code=200,
             fetch_redirect_response=True,
         )
+
+    def test_create_with_date(self):
+        data = {
+            "type": EXPENDITURE,
+            "amount": "20",
+            "account": self.account.pk,
+            "description": "Past transaction",
+            "date": "2024-03-15",
+        }
+
+        url = reverse("transactions:create")
+        response = self.client.post(url, data=data, follow=True)
+
+        self.assertEqual(response.status_code, 200)
+        transaction = Transaction.objects.get(description="Past transaction")
+        self.assertEqual(transaction.date, date(2024, 3, 15))
+
+    def test_create_without_date_defaults_to_today(self):
+        data = {
+            "type": EXPENDITURE,
+            "amount": "20",
+            "account": self.account.pk,
+            "description": "Today transaction",
+        }
+
+        url = reverse("transactions:create")
+        self.client.post(url, data=data, follow=True)
+
+        transaction = Transaction.objects.get(description="Today transaction")
+        self.assertEqual(transaction.date, timezone.localdate())
 
     def test_create_income_with_wrong_category(self):
         category = self.create_category(transaction_type=EXPENDITURE)
