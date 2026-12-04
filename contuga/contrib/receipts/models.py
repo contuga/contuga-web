@@ -77,3 +77,37 @@ class AIProviderCredential(TimestampModel):
                 errors["api_key"] = _("The API key is required for this provider.")
         if errors:
             raise ValidationError(errors)
+
+
+class MerchantCategoryRule(TimestampModel):
+    """The category a user last saved for a shop's scanned receipt.
+
+    Applied before the provider's category suggestion on the next scan.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="merchant_category_rules",
+        on_delete=models.CASCADE,
+        verbose_name=_("User"),
+    )
+    merchant = models.CharField(_("Merchant"), max_length=100)
+    category = models.ForeignKey(
+        "categories.Category",
+        related_name="merchant_category_rules",
+        on_delete=models.CASCADE,
+        verbose_name=_("Category"),
+    )
+
+    class Meta:
+        ordering = ["user", "merchant"]
+        verbose_name = _("Merchant category rule")
+        verbose_name_plural = _("Merchant category rules")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "merchant"], name="unique_rule_per_merchant"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.merchant} → {self.category}"

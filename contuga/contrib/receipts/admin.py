@@ -23,3 +23,10 @@ class AIProviderCredentialAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         # Keys must be entered through the app so they get verified and encrypted.
         return False
+
+
+@admin.register(models.MerchantCategoryRule)
+class MerchantCategoryRuleAdmin(admin.ModelAdmin):
+    list_display = ("merchant", "category", "user", "updated_at")
+    search_fields = ("merchant", "user__email")
+    raw_id_fields = ("user", "category")

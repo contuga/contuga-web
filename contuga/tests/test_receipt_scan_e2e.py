@@ -224,3 +224,43 @@ class SeleniumTestCase(
         self.assertFalse(
             self.selenium.find_elements(By.CSS_SELECTOR, "img.img-thumbnail")
         )
+
+    def test_scan_receipt_learns_the_chosen_category(self):
+        # The fake extractor suggests the first category by name, which is
+        # one of the defaults every new user gets.
+        learned = self.create_category(
+            name="Restaurants", transaction_type=category_constants.EXPENDITURE
+        )
+
+        self.selenium.get(self.live_server_url)
+        self.login()
+
+        def scan(form):
+            form.find_element(By.NAME, "receipt").send_keys(self.image_path)
+            amount_input = form.find_element(By.NAME, "amount")
+            WebDriverWait(self.selenium, 10).until(
+                lambda driver: amount_input.get_attribute("value")
+                == str(fake.FAKE_TOTAL)
+            )
+            return Select(form.find_element(By.NAME, "category"))
+
+        self.navigate_to_transaction_create_page()
+        form = self.selenium.find_element(By.XPATH, "//main/div/div/form")
+        category_input = scan(form)
+        self.assertNotEqual(
+            category_input.first_selected_option.get_attribute("value"),
+            str(learned.pk),
+        )
+        category_input.select_by_value(str(learned.pk))
+        self.submit_transaction_form()
+        WebDriverWait(self.selenium, 5).until(
+            lambda driver: Transaction.objects.count() == 1
+        )
+
+        self.navigate_to_transaction_create_page()
+        form = self.selenium.find_element(By.XPATH, "//main/div/div/form")
+        category_input = scan(form)
+        self.assertEqual(
+            category_input.first_selected_option.get_attribute("value"),
+            str(learned.pk),
+        )

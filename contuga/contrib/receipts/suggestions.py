@@ -18,6 +18,7 @@ from contuga.contrib.tags.models import Tag
 from contuga.contrib.transactions import constants as transaction_constants
 from contuga.contrib.transactions.models import Transaction
 
+from . import merchant_rules
 from .extractors.base import ReceiptContext
 from .extractors.prompt import MAX_TAGS
 
@@ -146,7 +147,16 @@ def _parse_uuid(value):
         return None
 
 
+def _merchant_key(parsed):
+    return (parsed.merchant_tag or parsed.merchant or "").strip()
+
+
 def _category(user, user_settings, parsed, fields, warnings):
+    learned = merchant_rules.learned_category(user, _merchant_key(parsed))
+    if learned is not None:
+        fields["category"] = str(learned.pk)
+        return
+
     allowed = expenditure_categories(user)
 
     if parsed.category_id:
@@ -255,7 +265,8 @@ def build_form_suggestion(user, parsed):
     Field names match TransactionForm. Values that fail a check are left out
     and explained in `warnings`, so the form keeps its own defaults. With
     `receipt_fill_category` or `receipt_fill_tags` off, the matching field is
-    left out altogether.
+    left out altogether. A category learned for the merchant wins over the
+    provider's suggestion.
     """
     user_settings = (
         Settings.objects.filter(user=user)
@@ -270,6 +281,10 @@ def build_form_suggestion(user, parsed):
     _account(user, user_settings, parsed, fields, warnings)
     if user_settings is None or user_settings.receipt_fill_category:
         _category(user, user_settings, parsed, fields, warnings)
+        merchant = _merchant_key(parsed)
+        if merchant:
+            # Sent back with the saved form, so the chosen category is learned.
+            fields["receipt_merchant"] = merchant[: merchant_rules.MAX_MERCHANT_LENGTH]
     _description(parsed, fields)
     if user_settings is None or user_settings.receipt_fill_tags:
         _tags(user, parsed, fields)

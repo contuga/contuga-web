@@ -10,6 +10,7 @@ from contuga.contrib.categories.constants import ALL, EXPENDITURE, INCOME
 from contuga.mixins import TestMixin
 
 from ..extractors.base import ParsedReceipt
+from ..models import MerchantCategoryRule
 from ..suggestions import (
     build_form_suggestion,
     build_receipt_context,
@@ -273,6 +274,7 @@ class BuildFormSuggestionTests(TestCase, TestMixin):
                     "date": "2026-11-27",
                     "account": str(account.pk),
                     "category": str(category.pk),
+                    "receipt_merchant": "Billa",
                     "description": "Billa - Groceries",
                 },
                 "warnings": [],
@@ -377,6 +379,52 @@ class CategorySettingTests(TestCase, TestMixin):
         self.assertNotIn("category", result["fields"])
         self.assertEqual(result["warnings"], [])
         self.assertNotIn("category", self.suggest()["fields"])
+
+    def test_off_ignores_learned_categories(self, localdate):
+        MerchantCategoryRule.objects.create(
+            user=self.user, merchant="lidl", category=self.category
+        )
+        self.settings.receipt_fill_category = False
+        self.settings.save()
+        fields = self.suggest(merchant="Lidl")["fields"]
+        self.assertNotIn("category", fields)
+        self.assertNotIn("receipt_merchant", fields)
+
+    def test_learned_category_wins(self, localdate):
+        learned = self.create_category(name="Learned", transaction_type=EXPENDITURE)
+        MerchantCategoryRule.objects.create(
+            user=self.user, merchant="lidl", category=learned
+        )
+        result = self.suggest(merchant="LIDL  ", category_id=str(self.category.pk))
+        self.assertEqual(result["fields"]["category"], str(learned.pk))
+        self.assertEqual(result["fields"]["receipt_merchant"], "LIDL")
+        self.assertEqual(result["warnings"], [])
+
+    def test_merchant_tag_is_the_key(self, localdate):
+        learned = self.create_category(name="Learned", transaction_type=EXPENDITURE)
+        MerchantCategoryRule.objects.create(
+            user=self.user, merchant="lidl", category=learned
+        )
+        fields = self.suggest(
+            merchant="LIDL BULGARIA EOOD",
+            merchant_tag="Lidl",
+            category_id=str(self.category.pk),
+        )["fields"]
+        self.assertEqual(fields["category"], str(learned.pk))
+        self.assertEqual(fields["receipt_merchant"], "Lidl")
+
+    def test_learned_category_no_longer_for_expenditures_is_ignored(self, localdate):
+        income = self.create_category(name="Income", transaction_type=INCOME)
+        MerchantCategoryRule.objects.create(
+            user=self.user, merchant="lidl", category=income
+        )
+        fields = self.suggest(merchant="Lidl", category_id=str(self.category.pk))[
+            "fields"
+        ]
+        self.assertEqual(fields["category"], str(self.category.pk))
+
+    def test_no_merchant_no_key(self, localdate):
+        self.assertNotIn("receipt_merchant", self.suggest()["fields"])
 
 
 @mock.patch("django.utils.timezone.localdate", return_value=TODAY)

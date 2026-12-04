@@ -9,15 +9,22 @@ from django.utils.translation import pgettext_lazy
 
 from contuga.contrib.accounts.models import Account
 from contuga.contrib.categories import constants as category_constants
+from contuga.contrib.receipts import merchant_rules
 from contuga.contrib.receipts.documents import RECEIPT_ACCEPT, prepare_receipt
 from contuga.contrib.tags.models import Tag
 
-from . import models
+from . import constants, models
 
 
 class TransactionForm(forms.ModelForm):
     # TODO: Consider using JSONField in the future.
     tags = forms.CharField(label=_("Tags"), required=False, widget=forms.Textarea)
+    # Filled by the receipt scan; the saved category is learned for this merchant.
+    receipt_merchant = forms.CharField(
+        required=False,
+        max_length=merchant_rules.MAX_MERCHANT_LENGTH,
+        widget=forms.HiddenInput,
+    )
 
     class Meta:
         model = models.Transaction
@@ -118,6 +125,13 @@ class TransactionForm(forms.ModelForm):
             tag, _ = Tag.objects.get_or_create(author=instance.author, name=value)
 
             instance.tags.add(tag)
+
+        if instance.type == constants.EXPENDITURE:
+            merchant_rules.remember_category(
+                instance.author,
+                self.cleaned_data.get("receipt_merchant"),
+                instance.category,
+            )
 
         return instance
 

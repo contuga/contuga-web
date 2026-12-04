@@ -930,6 +930,18 @@ msgstr "Достъп до AI доставчик"
 msgid "AI provider credentials"
 msgstr "Достъпи до AI доставчици"
 
+#: contuga/contrib/receipts/models.py:94
+msgid "Merchant"
+msgstr "Търговец"
+
+#: contuga/contrib/receipts/models.py:104
+msgid "Merchant category rule"
+msgstr "Категория за търговец"
+
+#: contuga/contrib/receipts/models.py:105
+msgid "Merchant category rules"
+msgstr "Категории за търговци"
+
 #: contuga/contrib/receipts/models.py:59
 msgid "Unreadable, please enter the key again"
 msgstr "Не може да бъде прочетен, моля, въведете ключа отново"

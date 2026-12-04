@@ -83,6 +83,7 @@
             ["amount", "date", "account", "category", "description"].forEach(function(name) {
               if (fields[name] !== undefined) fill(name, fields[name]);
             });
+            field("receipt_merchant").val(fields.receipt_merchant || "");
 
             showAlert("info", $box.data("msg-filled"));
             if (Array.isArray(fields.tags) && addTags(fields.tags)) {
@@ -96,6 +97,7 @@
             data.append("receipt", file);
 
             $messages.empty();
+            field("receipt_merchant").val("");
             setBusy(true);
 
             $.ajax({
