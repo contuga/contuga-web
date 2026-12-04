@@ -4,10 +4,15 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.firefox.webdriver import WebDriver
 
 from contuga.mixins import TestMixin
-from contuga.tests.mixins.e2e_test_mixin import EndToEndTestMixin
+from contuga.tests.mixins.e2e_test_mixin import (
+    EndToEndTestMixin,
+    SingleThreadedLiveServerThread,
+)
 
 
 class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
+    server_thread_class = SingleThreadedLiveServerThread
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

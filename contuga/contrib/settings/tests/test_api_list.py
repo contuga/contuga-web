@@ -47,6 +47,10 @@ class SettingsListTestCase(APITestCase, TestMixin):
                     "default_expenditures_category": None,
                     "default_account": None,
                     "transactions_per_page": constants.DEFAULT_TRANSACTIONS_PER_PAGE,
+                    "receipt_provider": "",
+                    "receipt_fill_category": True,
+                    "receipt_fill_tags": True,
+                    "receipt_instructions": "",
                 }
             ],
         }
@@ -99,6 +103,10 @@ class SettingsListTestCase(APITestCase, TestMixin):
                         reverse("account-detail", args=[account.pk])
                     ),
                     "transactions_per_page": transactions_per_page,
+                    "receipt_provider": "",
+                    "receipt_fill_category": True,
+                    "receipt_fill_tags": True,
+                    "receipt_instructions": "",
                 }
             ],
         }

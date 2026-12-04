@@ -28,12 +28,82 @@
             <th scope="row">{% trans "Transactions per page" %}</th>
             <td>{{ settings.transactions_per_page }}</td>
           </tr>
+          <tr>
+            <th scope="row">{% trans "Receipt scanning provider" %}</th>
+            <td>{{ settings.get_receipt_provider_display|default:_("Disabled") }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Fill in the category from receipts" %}</th>
+            <td>{% if settings.receipt_fill_category %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Fill in tags from receipts" %}</th>
+            <td>{% if settings.receipt_fill_tags %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Receipt scanning instructions" %}</th>
+            <td>{{ settings.receipt_instructions|default:"-"|linebreaksbr }}</td>
+          </tr>
         </tbody>
       </table>
 
       <a class="btn btn-primary" href="{% url 'settings:update' %}" role="button">
         <i class="fa fa-pencil"></i> {% trans "Edit" context "verb" %}
       </a>
+
+      <h2 class="h4 mt-5">{% trans "Receipt scanning" %}</h2>
+      <p>
+        {% trans "Active provider" %}:
+        <strong>{{ settings.get_receipt_provider_display|default:_("Disabled") }}</strong>
+      </p>
+
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">{% trans "Provider" %}</th>
+              <th scope="col">{% trans "API key" %}</th>
+              <th scope="col">{% trans "Model" %}</th>
+              <th scope="col">{% trans "Base URL" %}</th>
+              <th scope="col">{% trans "Last verified at" %}</th>
+              <th scope="col"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for provider in receipt_providers %}
+              <tr>
+                <th scope="row">{{ provider.label }}</th>
+                <td>{{ provider.credential.masked_key|default:"-" }}</td>
+                <td>{{ provider.credential.model|default:"-" }}</td>
+                <td>
+                  {% if provider.value == "openai_compatible" %}{{ provider.credential.base_url|default:"-" }}{% else %}-{% endif %}
+                </td>
+                <td>{{ provider.credential.last_verified_at|default:"-" }}</td>
+                <td class="text-nowrap">
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'receipts:credential-form' provider.value %}">
+                    {% if provider.credential %}{% trans "Replace" %}{% else %}{% trans "Add" %}{% endif %}
+                  </a>
+                  {% if provider.credential %}
+                    <a class="btn btn-sm btn-outline-danger" href="{% url 'receipts:credential-delete' provider.value %}">
+                      {% trans "Remove" %}
+                    </a>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="text-muted">
+        {% trans "Receipt images are sent to the provider you choose. Gemini's free tier and some OpenAI-compatible hosts may use submitted data for training. A local Ollama keeps your data on your machine." %}
+      </p>
+      <p class="text-muted">
+        {% trans "Get a Gemini key from" %}
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>,
+        {% trans "or a Claude key from the" %}
+        <a href="https://console.anthropic.com/" target="_blank" rel="noopener noreferrer">Claude Console</a>.
+      </p>
     </div>
   </div>
 </main>

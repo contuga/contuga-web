@@ -1,15 +1,20 @@
 from django.contrib.auth import get_user_model
 from django.core import validators
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
+from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 
 from contuga.contrib.accounts.models import Account
 from contuga.contrib.categories.models import Category
+from contuga.contrib.receipts import constants as receipt_constants
 
 from . import constants
 
 UserModel = get_user_model()
+
+RECEIPT_INSTRUCTIONS_MAX_LENGTH = 1000
 
 
 class Settings(models.Model):
@@ -46,6 +51,46 @@ class Settings(models.Model):
         validators=[validators.MinValueValidator(10)],
     )
 
+    receipt_provider = models.CharField(
+        _("Receipt scanning provider"),
+        max_length=32,
+        choices=receipt_constants.PROVIDER_CHOICES,
+        blank=True,
+        help_text=_("Leave empty to disable receipt scanning."),
+    )
+    receipt_fill_category = models.BooleanField(
+        _("Fill in the category from receipts"),
+        default=True,
+        help_text=_(
+            "Send your expenditure categories to the provider so the category "
+            "is suggested from the items on the receipt."
+        ),
+    )
+    receipt_fill_tags = models.BooleanField(
+        _("Fill in tags from receipts"),
+        default=True,
+        help_text=_(
+            "Suggest a tag for the shop and tags from your most-used existing "
+            "tags. Their names are sent to the provider."
+        ),
+    )
+    receipt_instructions = models.TextField(
+        _("Receipt scanning instructions"),
+        max_length=RECEIPT_INSTRUCTIONS_MAX_LENGTH,
+        blank=True,
+        validators=[validators.MaxLengthValidator(RECEIPT_INSTRUCTIONS_MAX_LENGTH)],
+        help_text=format_lazy(
+            _(
+                "Optional preferences for the AI that reads your receipts, up to "
+                "{max_length} characters. Examples: "
+                "“Restaurants and cafés go to the Eating out category.” "
+                "“Write descriptions in English.” "
+                "“Ignore deposit and bottle-return lines.”"
+            ),
+            max_length=RECEIPT_INSTRUCTIONS_MAX_LENGTH,
+        ),
+    )
+
     class Meta:
         ordering = ["user"]
         verbose_name = _("User settings")
@@ -53,6 +98,21 @@ class Settings(models.Model):
 
     def __str__(self):
         return f"Settings of {self.user}"
+
+    def clean(self):
+        if (
+            self.receipt_provider
+            and not self.user.ai_credentials.filter(
+                provider=self.receipt_provider
+            ).exists()
+        ):
+            raise ValidationError(
+                {
+                    "receipt_provider": _(
+                        "Add an API key for this provider before enabling it."
+                    )
+                }
+            )
 
     def get_absolute_url(self):
         return reverse("settings:detail")

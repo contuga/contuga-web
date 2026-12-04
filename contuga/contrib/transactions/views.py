@@ -5,17 +5,22 @@ from django.contrib.auth import mixins
 from django.db import transaction
 from django.db.models import Count, DecimalField, F, Q, Sum, Value
 from django.db.models.functions import Coalesce
-from django.http import HttpResponseRedirect
+from django.http import FileResponse, Http404, HttpResponseRedirect, JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views import generic
 from import_export.mixins import ExportViewFormMixin
 from rest_framework import permissions, viewsets
+from rest_framework.decorators import action
+from rest_framework.parsers import MultiPartParser
+from rest_framework.response import Response
 
 from contuga import views
 from contuga.contrib.accounts import models as account_models
 from contuga.contrib.categories import constants as category_constants
+from contuga.contrib.receipts import parsing
+from contuga.contrib.receipts.storage import RECEIPT_EXTENSIONS, receipt_extension
 from contuga.mixins import OnlyAuthoredByCurrentUserMixin, SettingsMixin
 
 from . import constants, filters, forms, models, resources, serializers
@@ -153,6 +158,50 @@ class TransactionDetailView(
                 "income_counterpart", "account", "category", "account__currency"
             )
         )
+
+
+class TransactionReceiptView(
+    OnlyAuthoredByCurrentUserMixin,
+    mixins.LoginRequiredMixin,
+    generic.detail.BaseDetailView,
+):
+    model = models.Transaction
+
+    def get(self, request, *args, **kwargs):
+        transaction = self.get_object()
+
+        if not transaction.receipt:
+            raise Http404
+
+        # The content type comes from the stored extension, which was chosen
+        # from the detected kind when the receipt was saved.
+        ext = receipt_extension(transaction.receipt.name)
+        try:
+            content_type, inline = RECEIPT_EXTENSIONS[ext]
+        except KeyError:
+            raise Http404
+
+        try:
+            file = transaction.receipt.open("rb")
+        except FileNotFoundError:
+            raise Http404
+
+        response = FileResponse(
+            file,
+            content_type=content_type,
+            as_attachment=not inline,
+            filename=f"receipt.{ext}",
+        )
+        if inline:
+            response["Content-Disposition"] = "inline"
+        else:
+            # A PDF or text file is downloaded, never rendered in the app's
+            # origin. If a browser renders it anyway, the sandbox blocks
+            # scripts, forms and same-origin access.
+            response["Content-Security-Policy"] = "sandbox"
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Cache-Control"] = "private, max-age=3600"
+        return response
 
 
 class TransactionUpdateView(
@@ -304,6 +353,24 @@ class InternalTransferSuccessView(mixins.LoginRequiredMixin, generic.TemplateVie
             return redirect("transactions:internal_transfer_form")
 
 
+class ReceiptParseView(mixins.LoginRequiredMixin, generic.View):
+    """Reads an uploaded receipt (photo, PDF or text file) and returns
+    suggested form values.
+
+    Stateless: the receipt is not stored. CSRF protection applies.
+    """
+
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        try:
+            data = parsing.parse_receipt(request.user, request.FILES.get("receipt"))
+        except Exception as e:
+            status, body = parsing.error_payload(e)
+            return JsonResponse(body, status=status)
+        return JsonResponse(data)
+
+
 class TransactionViewSet(OnlyAuthoredByCurrentUserMixin, viewsets.ModelViewSet):
     serializer_class = serializers.TransactionSerializer
     http_method_names = ("get", "post", "put", "patch", "delete")
@@ -341,3 +408,17 @@ class TransactionViewSet(OnlyAuthoredByCurrentUserMixin, viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
+
+    @action(
+        detail=False,
+        methods=["post"],
+        url_path="parse-receipt",
+        parser_classes=[MultiPartParser],
+    )
+    def parse_receipt(self, request):
+        try:
+            data = parsing.parse_receipt(request.user, request.FILES.get("receipt"))
+        except Exception as e:
+            status, body = parsing.error_payload(e)
+            return Response(body, status=status)
+        return Response(data)

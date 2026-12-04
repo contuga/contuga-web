@@ -2,25 +2,50 @@ import json
 
 from django import forms
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
+from django.core.files.uploadedfile import UploadedFile
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from contuga.contrib.accounts.models import Account
 from contuga.contrib.categories import constants as category_constants
+from contuga.contrib.receipts import merchant_rules
+from contuga.contrib.receipts.documents import RECEIPT_ACCEPT, prepare_receipt
 from contuga.contrib.tags.models import Tag
 
-from . import models
+from . import constants, models
 
 
 class TransactionForm(forms.ModelForm):
     # TODO: Consider using JSONField in the future.
     tags = forms.CharField(label=_("Tags"), required=False, widget=forms.Textarea)
+    # Filled by the receipt scan; the saved category is learned for this merchant.
+    receipt_merchant = forms.CharField(
+        required=False,
+        max_length=merchant_rules.MAX_MERCHANT_LENGTH,
+        widget=forms.HiddenInput,
+    )
 
     class Meta:
         model = models.Transaction
-        fields = ("type", "amount", "account", "category", "description", "date")
-        widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+        fields = (
+            "type",
+            "amount",
+            "account",
+            "category",
+            "description",
+            "date",
+            "receipt",
+        )
+        widgets = {
+            "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "receipt": forms.ClearableFileInput(attrs={"accept": RECEIPT_ACCEPT}),
+        }
+        # A plain FileField, not forms.ImageField: receipts can be PDFs or
+        # text files, and ImageField would open the upload with Pillow before
+        # the size limit is checked. prepare_receipt does all validation, size
+        # first, and decides the kind from the content.
+        field_classes = {"receipt": forms.FileField}
 
     def __init__(self, user, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -60,6 +85,15 @@ class TransactionForm(forms.ModelForm):
     def clean_date(self):
         return self.cleaned_data.get("date") or timezone.localdate()
 
+    def clean_receipt(self):
+        receipt = self.cleaned_data.get("receipt")
+
+        if isinstance(receipt, UploadedFile):
+            _receipt_input, content = prepare_receipt(receipt)
+            return content
+
+        return receipt
+
     def clean_tags(self):
         tags = self.cleaned_data.get("tags")
 
@@ -91,6 +125,13 @@ class TransactionForm(forms.ModelForm):
             tag, _ = Tag.objects.get_or_create(author=instance.author, name=value)
 
             instance.tags.add(tag)
+
+        if instance.type == constants.EXPENDITURE:
+            merchant_rules.remember_category(
+                instance.author,
+                self.cleaned_data.get("receipt_merchant"),
+                instance.category,
+            )
 
         return instance
 

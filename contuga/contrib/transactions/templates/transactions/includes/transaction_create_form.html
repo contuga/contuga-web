@@ -2,7 +2,7 @@
 {% load i18n %}
 
 <div class="collapse" id="createFormContainer" data-bs-parent="#actionGroup">
-  <form id="createForm" method="POST" action="{% url 'transactions:create' %}">
+  <form id="createForm" method="POST" enctype="multipart/form-data" action="{% url 'transactions:create' %}">
     {% csrf_token %}
 
     <div class="row">
@@ -32,6 +32,13 @@
       </div>
       <div class="col-12 col-md-6">
         {% include 'contuga/forms/field.html' with field=form.description %}
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12 col-md-6">
+        {% include 'transactions/includes/receipt_scan.html' %}
+        {% include 'contuga/forms/field.html' with field=form.receipt %}
+        {{ form.receipt_merchant }}
       </div>
     </div>
     <button type="submit" class="btn btn-primary mt-2">

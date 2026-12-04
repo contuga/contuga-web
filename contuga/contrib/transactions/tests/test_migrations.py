@@ -14,6 +14,12 @@ class BackfillTransactionDateTests(TransactionTestCase):
     migrate_from = [("transactions", "0005_transaction_date")]
     migrate_to = [("transactions", "0006_backfill_transaction_date")]
 
+    def tearDown(self):
+        # Later tests share the database, so leave it on the latest schema.
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
+        super().tearDown()
+
     def test_date_is_backfilled_in_local_timezone(self):
         executor = MigrationExecutor(connection)
         executor.migrate(self.migrate_from)

@@ -9,3 +9,13 @@ class SettingsSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Settings
         fields = "__all__"
+
+    def validate_receipt_provider(self, value):
+        if value and (
+            self.instance is None
+            or not self.instance.user.ai_credentials.filter(provider=value).exists()
+        ):
+            raise serializers.ValidationError(
+                "Add an API key for this provider before enabling it."
+            )
+        return value
