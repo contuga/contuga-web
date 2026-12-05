@@ -68,3 +68,9 @@ class UserListTestCase(APITestCase, TestMixin):
         }
 
         self.assertDictEqual(response.json(), expected_response)
+
+    def test_schema_includes_user_endpoints(self):
+        response = self.client.get(reverse("schema"), {"format": "json"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(reverse("user-list"), response.json()["paths"])

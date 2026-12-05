@@ -115,7 +115,8 @@ class UserViewSet(viewsets.ModelViewSet):
         return serializer_class
 
     def get_authenticators(self):
-        if self.request.method == "POST":
+        # drf-spectacular builds its mock request before setting self.request.
+        if getattr(self.request, "method", None) == "POST":
             return ()
 
         return super().get_authenticators()
