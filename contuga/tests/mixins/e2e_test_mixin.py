@@ -57,6 +57,14 @@ class EndToEndTestMixin:
             expected_conditions.url_changes(current_url)
         )
 
+    def click_and_wait_for_next_page(self, element):
+        # The old page often has the same elements (h1, body) as the next one,
+        # so reading right after the click can see the old page.
+        element.click()
+        WebDriverWait(self.selenium, 10).until(
+            expected_conditions.staleness_of(element)
+        )
+
     def go_back(self):
         current_url = self.selenium.current_url
         self.selenium.back()

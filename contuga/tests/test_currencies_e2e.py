@@ -46,8 +46,9 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.assertIn(self.currency.name, body)
         self.assertIn(self.other_currency.name, body)
 
-        link = self.selenium.find_element(By.LINK_TEXT, self.currency.name)
-        link.click()
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(By.LINK_TEXT, self.currency.name)
+        )
 
         self.assertEqual(
             self.selenium.find_element(By.TAG_NAME, "h1").text,
@@ -65,9 +66,9 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.selenium.find_element(By.NAME, "code").send_keys("GBP")
         self.selenium.find_element(By.NAME, "nominal").clear()
         self.selenium.find_element(By.NAME, "nominal").send_keys("1")
-        self.selenium.find_element(
-            By.XPATH, '//button[contains(text(), "Save")]'
-        ).click()
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(By.XPATH, '//button[contains(text(), "Save")]')
+        )
 
         self.assertEqual(
             self.selenium.find_element(By.TAG_NAME, "h1").text,
@@ -75,9 +76,13 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         )
         self.assertIn("British Pound", self.selenium.page_source)
 
-        self.selenium.find_element(By.LINK_TEXT, "Delete").click()
-        self.selenium.find_element(
-            By.XPATH, '//button[contains(text(), "Confirm")]'
-        ).click()
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(By.LINK_TEXT, "Delete")
+        )
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(
+                By.XPATH, '//button[contains(text(), "Confirm")]'
+            )
+        )
 
         self.assertNotIn("British Pound", self.selenium.page_source)

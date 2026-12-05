@@ -46,8 +46,9 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.assertIn(self.tag.name, body)
         self.assertIn(self.other_tag.name, body)
 
-        link = self.selenium.find_element(By.LINK_TEXT, self.tag.name)
-        link.click()
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(By.LINK_TEXT, self.tag.name)
+        )
 
         self.assertEqual(
             self.selenium.find_element(By.TAG_NAME, "h1").text,
@@ -61,9 +62,9 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
 
         self.selenium.get(f"{self.live_server_url}{reverse('tags:create')}")
         self.selenium.find_element(By.NAME, "name").send_keys("Weekend")
-        self.selenium.find_element(
-            By.XPATH, '//button[contains(text(), "Save")]'
-        ).click()
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(By.XPATH, '//button[contains(text(), "Save")]')
+        )
 
         self.assertEqual(
             self.selenium.find_element(By.TAG_NAME, "h1").text,
@@ -71,9 +72,13 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         )
         self.assertIn("Weekend", self.selenium.page_source)
 
-        self.selenium.find_element(By.LINK_TEXT, "Delete").click()
-        self.selenium.find_element(
-            By.XPATH, '//button[contains(text(), "Confirm")]'
-        ).click()
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(By.LINK_TEXT, "Delete")
+        )
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(
+                By.XPATH, '//button[contains(text(), "Confirm")]'
+            )
+        )
 
         self.assertNotIn("Weekend", self.selenium.page_source)

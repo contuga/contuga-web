@@ -93,9 +93,9 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.selenium.find_element(By.NAME, "transactions_per_page").clear()
         self.selenium.find_element(By.NAME, "transactions_per_page").send_keys("25")
 
-        self.selenium.find_element(
-            By.XPATH, '//button[contains(text(), "Save")]'
-        ).click()
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(By.XPATH, '//button[contains(text(), "Save")]')
+        )
 
         self.selenium.get(f"{self.live_server_url}{reverse('settings:detail')}")
 
