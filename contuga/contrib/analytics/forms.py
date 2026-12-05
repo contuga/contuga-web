@@ -1,5 +1,3 @@
-from datetime import date
-
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
@@ -7,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 
 from contuga.contrib.categories import models as category_models
 
-from .constants import MONTHS, REPORT_UNIT_CHOICES
+from .constants import MIN_DATE, MONTHS, REPORT_UNIT_CHOICES
 
 
 class ReportsFilterForm(forms.Form):
@@ -33,9 +31,7 @@ class ReportsFilterForm(forms.Form):
     def clean_start_date(self):
         start_date = self.cleaned_data.get("start_date")
 
-        # The project started in January 2019 and it is impossible to have earlier transactions.
-        min_date = date(year=2019, month=1, day=1)
-        if start_date and start_date < min_date:
+        if start_date and start_date < MIN_DATE:
             self.add_error(
                 "start_date",
                 ValidationError(
@@ -47,10 +43,7 @@ class ReportsFilterForm(forms.Form):
 
     def clean_end_date(self):
         end_date = self.cleaned_data.get("end_date")
-
-        # The project started in January 2019 and it is impossible to have earlier transactions.
-        min_date = date(year=2019, month=1, day=1)
-        max_date = timezone.now().astimezone().date()
+        max_date = timezone.localdate()
 
         if end_date and end_date > max_date:
             self.add_error(
@@ -59,7 +52,7 @@ class ReportsFilterForm(forms.Form):
                     message=_("The end date cannot be in the future."), code="invalid"
                 ),
             )
-        elif end_date and end_date < min_date:
+        elif end_date and end_date < MIN_DATE:
             self.add_error(
                 "end_date",
                 ValidationError(

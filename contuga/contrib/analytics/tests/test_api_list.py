@@ -566,6 +566,9 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
             self.assertNotEqual(item["pk"], str(other_account.pk))
 
     def test_get_empty_reports(self):
+        self.account.is_active = False
+        self.account.save()
+
         url = reverse("analytics-list")
         response = self.client.get(url, format="json")
 
@@ -586,10 +589,8 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
         url = reverse("analytics-list")
         response = self.client.get(url, {"report_unit": "invalid"}, format="json")
 
-        self.assertEqual(response.status_code, 200)
-
-        expected_reports = utils.generate_reports(user=self.account.owner)
-        self.assertEqual(response.json()["count"], len(expected_reports))
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(list(response.json()), ["report_unit"])
 
     def test_get_monthly_reports_with_invalid_start_date(self):
         self.create_income(amount=Decimal("310"))
@@ -598,10 +599,8 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
         url = reverse("analytics-list")
         response = self.client.get(url, {"start_date": "invalid"}, format="json")
 
-        self.assertEqual(response.status_code, 200)
-
-        expected_reports = utils.generate_reports(user=self.account.owner)
-        self.assertEqual(response.json()["count"], len(expected_reports))
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(list(response.json()), ["start_date"])
 
     def test_get_monthly_reports_with_start_date_before_2019(self):
         self.create_income(amount=Decimal("310"))
@@ -610,10 +609,8 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
         url = reverse("analytics-list")
         response = self.client.get(url, {"start_date": "12/31/2018"}, format="json")
 
-        self.assertEqual(response.status_code, 200)
-
-        expected_reports = utils.generate_reports(user=self.account.owner)
-        self.assertEqual(response.json()["count"], len(expected_reports))
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(list(response.json()), ["start_date"])
 
     def test_get_monthly_reports_with_end_date_before_2019(self):
         self.create_income(amount=Decimal("310"))
@@ -622,10 +619,8 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
         url = reverse("analytics-list")
         response = self.client.get(url, {"end_date": "12/31/2018"}, format="json")
 
-        self.assertEqual(response.status_code, 200)
-
-        expected_reports = utils.generate_reports(user=self.account.owner)
-        self.assertEqual(response.json()["count"], len(expected_reports))
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(list(response.json()), ["end_date"])
 
     def test_get_monthly_reports_with_end_date_in_the_future(self):
         self.create_income(amount=Decimal("310"))
@@ -637,10 +632,8 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
             url, {"end_date": tomorrow.strftime("%m/%d/%Y")}, format="json"
         )
 
-        self.assertEqual(response.status_code, 200)
-
-        expected_reports = utils.generate_reports(user=self.account.owner)
-        self.assertEqual(response.json()["count"], len(expected_reports))
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(list(response.json()), ["end_date"])
 
     def test_get_monthly_reports_with_start_date_after_end_date(self):
         self.create_income(amount=Decimal("310"))
@@ -661,7 +654,36 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
             format="json",
         )
 
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(list(response.json()), ["start_date"])
 
-        expected_reports = utils.generate_reports(user=self.account.owner)
-        self.assertEqual(response.json()["count"], len(expected_reports))
+    def test_get_reports_with_other_users_category(self):
+        other_user = self.create_user(
+            email="richard.roe@example.com", password="password"
+        )
+        other_category = self.create_category(author=other_user)
+
+        url = reverse("analytics-list")
+        response = self.client.get(url, {"category": other_category.pk}, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(list(response.json()), ["category"])
+
+    def test_schema_lists_all_filters(self):
+        response = self.client.get(reverse("schema"), {"format": "json"})
+
+        self.assertEqual(response.status_code, 200)
+        operation = response.json()["paths"][reverse("analytics-list")]["get"]
+        self.assertEqual(
+            [parameter["name"] for parameter in operation["parameters"]],
+            ["category", "end_date", "report_unit", "start_date"],
+        )
+
+        response_schema = operation["responses"]["200"]["content"]["application/json"]
+        self.assertEqual(
+            response_schema["schema"], {"$ref": "#/components/schemas/ReportsList"}
+        )
+        reports_list = response.json()["components"]["schemas"]["ReportsList"]
+        self.assertEqual(
+            list(reports_list["properties"]), ["count", "next", "previous", "results"]
+        )

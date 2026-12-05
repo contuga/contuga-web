@@ -3,7 +3,7 @@ from django.db.models.functions import TruncDay, TruncMonth
 from contuga.contrib.transactions.models import Transaction
 
 from .. import constants
-from .account_utils import get_accounts_data, group_account_reports
+from .account_utils import get_accounts, get_accounts_data, group_account_reports
 from .category_utils import get_categories_data, group_category_reports
 from .common_utils import get_date_limits, process_reports
 
@@ -39,7 +39,9 @@ def generate_reports(
             truncClass=conf["truncClass"],
         )
         grouped_reports = group_account_reports(
-            aggregated_data, report_unit=report_unit
+            accounts=get_accounts(user=user, end_date=end_date),
+            aggregated_data=aggregated_data,
+            report_unit=report_unit,
         )
     else:
         aggregated_data = get_categories_data(

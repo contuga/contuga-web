@@ -1,8 +1,4 @@
-from datetime import datetime, time
-from zoneinfo import ZoneInfo
-
 from dateutil.relativedelta import relativedelta
-from django.conf import settings
 from django.utils import timezone
 
 from .. import constants
@@ -16,21 +12,17 @@ def construct_date_string(year, month, day=None):
 
 
 def get_date_limits(start_date, end_date, report_unit, conf):
-    today = timezone.now().astimezone().date()
+    today = timezone.localdate()
 
     if not start_date:
         start_date = today - relativedelta(**conf["default_period"])
 
-        if report_unit == constants.MONTHS:
-            start_date = start_date.replace(day=1)
+    # Each bar is labelled with a whole month, so it has to count one.
+    if report_unit == constants.MONTHS:
+        start_date = start_date.replace(day=1)
+
     if not end_date:
         end_date = today
-
-    # TODO: Let users specify their timezone and use it below
-    tzinfo = ZoneInfo(settings.TIME_ZONE)
-
-    start_date = datetime.combine(date=start_date, time=time.min, tzinfo=tzinfo)
-    end_date = datetime.combine(date=end_date, time=time.max, tzinfo=tzinfo)
 
     return start_date, end_date
 
@@ -62,7 +54,7 @@ def process_monthly_reports(reports, start_date, end_date):
                 {"month": month, "year": year, "income": 0, "expenditures": 0},
             )
 
-            if account.get("balance"):
+            if "balance" in account:
                 report["balance"] = calculate_balance(
                     report=report,
                     next_report=account["reports"][next_date],
@@ -80,7 +72,7 @@ def process_monthly_reports(reports, start_date, end_date):
 
             date_string = construct_date_string(year, month)
 
-        if account.get("balance"):
+        if "balance" in account:
             del account["balance"]
 
         account["reports"] = sorted(
@@ -96,7 +88,7 @@ def process_daily_reports(reports, start_date, end_date):
     )
 
     for account in reports:
-        date = end_date.date()
+        date = end_date
         date_string = construct_date_string(date.year, date.month, date.day)
         next_date = date_string
 
@@ -112,7 +104,7 @@ def process_daily_reports(reports, start_date, end_date):
                 },
             )
 
-            if account.get("balance"):
+            if "balance" in account:
                 report["balance"] = calculate_balance(
                     report=report,
                     next_report=account["reports"][next_date],
@@ -126,7 +118,7 @@ def process_daily_reports(reports, start_date, end_date):
 
             date_string = construct_date_string(date.year, date.month, date.day)
 
-        if account.get("balance"):
+        if "balance" in account:
             del account["balance"]
 
         account["reports"] = sorted(

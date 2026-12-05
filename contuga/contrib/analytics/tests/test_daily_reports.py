@@ -25,7 +25,7 @@ class DailyReportsTestCase(TestCase, TestMixin):
 
         expenditure = self.create_expenditure(amount=Decimal("100")).amount
 
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(2):
             result = utils.generate_reports(user=self.account.owner, report_unit=DAYS)
 
         reports = test_utils.create_empty_reports(last_date=self.now, report_unit=DAYS)
@@ -71,7 +71,7 @@ class DailyReportsTestCase(TestCase, TestMixin):
             account=second_account, amount=Decimal("833.25")
         ).amount
 
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(2):
             result = utils.generate_reports(user=self.account.owner, report_unit=DAYS)
 
         first_account_reports = test_utils.create_empty_reports(
@@ -127,7 +127,7 @@ class DailyReportsTestCase(TestCase, TestMixin):
     def test_report_with_no_income(self):
         expenditure = self.create_expenditure(amount=Decimal("100.50")).amount
 
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(2):
             result = utils.generate_reports(user=self.account.owner, report_unit=DAYS)
 
         reports = test_utils.create_empty_reports(last_date=self.now, report_unit=DAYS)
@@ -159,7 +159,7 @@ class DailyReportsTestCase(TestCase, TestMixin):
     def test_report_with_no_expenditures(self):
         income = self.create_income(amount=Decimal("310.40")).amount
 
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(2):
             result = utils.generate_reports(user=self.account.owner, report_unit=DAYS)
 
         reports = test_utils.create_empty_reports(last_date=self.now, report_unit=DAYS)
@@ -197,7 +197,7 @@ class DailyReportsTestCase(TestCase, TestMixin):
 
         second_expenditure = self.create_expenditure(amount=Decimal("100.50")).amount
 
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(2):
             result = utils.generate_reports(user=self.account.owner, report_unit=DAYS)
 
         reports = test_utils.create_empty_reports(last_date=self.now, report_unit=DAYS)
@@ -228,41 +228,77 @@ class DailyReportsTestCase(TestCase, TestMixin):
         ]
         self.assertListEqual(result, expected_result)
 
-    def test_accounts_with_no_transactions_are_not_listed(self):
-        self.create_account(name="Second account name")
+    def test_accounts_without_transactions_in_the_range_are_listed(self):
+        self.create_income(
+            amount=Decimal("50"), date=self.now.date() - relativedelta(months=2)
+        )
+        empty_account = self.create_account(name="Empty account")
 
-        income = self.create_income(amount=Decimal("310")).amount
-
-        expenditure = self.create_expenditure(amount=Decimal("100")).amount
-
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(2):
             result = utils.generate_reports(user=self.account.owner, report_unit=DAYS)
 
-        reports = test_utils.create_empty_reports(last_date=self.now, report_unit=DAYS)
-        reports.append(
+        flat_reports = test_utils.create_empty_reports(
+            last_date=self.now, report_unit=DAYS
+        )
+        for report in flat_reports:
+            report["balance"] = Decimal("50")
+        flat_reports.append(
             {
                 "day": self.now.day,
                 "month": self.now.month,
                 "year": self.now.year,
-                "income": income,
-                "expenditures": expenditure,
-                "balance": income - expenditure,
+                "income": 0,
+                "expenditures": 0,
+                "balance": Decimal("50"),
             }
         )
 
-        expected_result = [
+        empty_reports = test_utils.create_empty_reports(
+            last_date=self.now, report_unit=DAYS
+        )
+        empty_reports.append(
             {
-                "pk": self.account.pk,
-                "name": self.account.name,
-                "currency": {
-                    "name": self.account.currency.name,
-                    "code": self.account.currency.code,
-                },
-                "reports": reports,
+                "day": self.now.day,
+                "month": self.now.month,
+                "year": self.now.year,
+                "income": 0,
+                "expenditures": 0,
+                "balance": Decimal("0"),
             }
-        ]
+        )
 
-        self.assertListEqual(result, expected_result)
+        self.assertListEqual(
+            result,
+            [
+                {
+                    "pk": self.account.pk,
+                    "name": self.account.name,
+                    "currency": {
+                        "name": self.currency.name,
+                        "code": self.currency.code,
+                    },
+                    "reports": flat_reports,
+                },
+                {
+                    "pk": empty_account.pk,
+                    "name": empty_account.name,
+                    "currency": {
+                        "name": self.currency.name,
+                        "code": self.currency.code,
+                    },
+                    "reports": empty_reports,
+                },
+            ],
+        )
+
+    def test_inactive_accounts_are_not_listed(self):
+        self.create_income(amount=Decimal("310"))
+        self.account.is_active = False
+        self.account.save()
+
+        self.assertListEqual(
+            utils.generate_reports(user=self.account.owner, report_unit=DAYS), []
+        )
 
     def test_reports_for_multiple_months(self):
         income_today = self.create_income(amount=Decimal("310.15")).amount
@@ -289,7 +325,7 @@ class DailyReportsTestCase(TestCase, TestMixin):
                 amount=Decimal("11.32")
             ).amount
 
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(2):
             result = utils.generate_reports(user=self.account.owner, report_unit=DAYS)
 
         reports = []
@@ -377,7 +413,7 @@ class DailyReportsTestCase(TestCase, TestMixin):
                 amount=Decimal("11.32")
             ).amount
 
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(2):
             result = utils.generate_reports(
                 user=self.account.owner, start_date=yesterday, report_unit=DAYS
             )
@@ -443,7 +479,7 @@ class DailyReportsTestCase(TestCase, TestMixin):
                 amount=Decimal("11.32")
             ).amount
 
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(2):
             result = utils.generate_reports(
                 user=self.account.owner, end_date=yesterday, report_unit=DAYS
             )
@@ -524,7 +560,7 @@ class DailyReportsTestCase(TestCase, TestMixin):
                 amount=Decimal("11.32")
             ).amount
 
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(2):
             result = utils.generate_reports(
                 user=self.account.owner,
                 start_date=yesterday,
@@ -606,3 +642,45 @@ class DailyReportsTestCase(TestCase, TestMixin):
         ]
 
         self.assertListEqual(result, expected_result)
+
+    def test_report_with_zero_balance(self):
+        self.create_income(amount=Decimal("100"))
+        self.create_expenditure(amount=Decimal("100"))
+
+        result = utils.generate_reports(user=self.account.owner, report_unit=DAYS)
+
+        reports = test_utils.create_empty_reports(last_date=self.now, report_unit=DAYS)
+        reports.append(
+            {
+                "day": self.now.day,
+                "month": self.now.month,
+                "year": self.now.year,
+                "income": Decimal("100"),
+                "expenditures": Decimal("100"),
+                "balance": Decimal("0"),
+            }
+        )
+
+        self.assertListEqual(result[0]["reports"], reports)
+
+    def test_report_with_zero_end_balance_and_earlier_non_zero_balance(self):
+        yesterday = self.now.date() - timedelta(days=1)
+        self.create_income(amount=Decimal("100"), date=yesterday)
+        self.create_expenditure(amount=Decimal("100"))
+
+        result = utils.generate_reports(user=self.account.owner, report_unit=DAYS)
+
+        reports = test_utils.create_empty_reports(last_date=self.now, report_unit=DAYS)
+        reports[-1].update({"income": Decimal("100"), "balance": Decimal("100")})
+        reports.append(
+            {
+                "day": self.now.day,
+                "month": self.now.month,
+                "year": self.now.year,
+                "income": Decimal("0"),
+                "expenditures": Decimal("100"),
+                "balance": Decimal("0"),
+            }
+        )
+
+        self.assertListEqual(result[0]["reports"], reports)

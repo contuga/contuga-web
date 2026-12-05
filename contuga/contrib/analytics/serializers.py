@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 
@@ -16,9 +17,17 @@ class ReportItemSerializer(serializers.Serializer):
 
 
 class ReportsSerializer(serializers.Serializer):
-    report_unit = serializers.CharField(write_only=True)
-    start_date = serializers.DateField(write_only=True)
     pk = serializers.UUIDField()
     name = serializers.CharField()
     currency = CurrencySerializer()
     reports = ReportItemSerializer(many=True)
+
+
+# The analytics list isn't paginated, but keeps the same envelope as the
+# paginated endpoints. many=False stops drf-spectacular wrapping it in an array.
+@extend_schema_serializer(many=False)
+class ReportsListSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    next = serializers.URLField(allow_null=True)
+    previous = serializers.URLField(allow_null=True)
+    results = ReportsSerializer(many=True)

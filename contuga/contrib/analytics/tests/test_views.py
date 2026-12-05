@@ -1,12 +1,11 @@
-import json
 from datetime import date, timedelta
 from decimal import Decimal
 from unittest import mock
 
-from django.core.serializers.json import DjangoJSONEncoder
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import json_script
 from django.utils.translation import gettext_lazy as _
 
 from contuga.mixins import TestMixin
@@ -37,9 +36,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         expected_reports = utils.generate_reports(
             user=self.account.owner, report_unit=constants.MONTHS
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -62,9 +61,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         expected_reports = utils.generate_reports(
             user=self.account.owner, report_unit=constants.MONTHS
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -94,9 +93,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
 
         # Assert reports are correct
         expected_reports = utils.generate_reports(user=self.account.owner)
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is invalid
@@ -120,9 +119,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         expected_reports = utils.generate_reports(
             user=self.account.owner, report_unit=constants.MONTHS, start_date=today
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -154,9 +153,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         expected_reports = utils.generate_reports(
             user=self.account.owner, report_unit=constants.MONTHS
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -181,9 +180,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         expected_reports = utils.generate_reports(
             user=self.account.owner, report_unit=constants.MONTHS
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -219,9 +218,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
             report_unit=constants.MONTHS,
             end_date=one_month_ago.date(),
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -252,9 +251,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         expected_reports = utils.generate_reports(
             user=self.account.owner, report_unit=constants.MONTHS
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -281,9 +280,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         expected_reports = utils.generate_reports(
             user=self.account.owner, report_unit=constants.MONTHS
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -314,9 +313,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         self.assertEqual(response.status_code, 200)
 
         expected_reports = utils.generate_reports(user=self.account.owner)
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         form = response.context.get("form")
@@ -355,9 +354,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
             start_date=one_month_ago.date(),
             end_date=one_month_ago.date(),
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -389,9 +388,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         expected_reports = utils.generate_reports(
             user=self.account.owner, grouping=constants.CATEGORIES, category=category
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -421,9 +420,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         expected_reports = utils.generate_reports(
             user=self.account.owner, report_unit=constants.DAYS
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -457,9 +456,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         expected_reports = utils.generate_reports(
             user=self.account.owner, report_unit=constants.DAYS, start_date=today
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -501,9 +500,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
             report_unit=constants.DAYS,
             end_date=yesterday.date(),
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -552,9 +551,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
             start_date=yesterday.date(),
             end_date=yesterday.date(),
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -591,9 +590,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
             report_unit=constants.DAYS,
             category=category,
         )
-        expected_json = json.dumps(expected_reports, cls=DjangoJSONEncoder)
+        expected_json = json_script(expected_reports, "reports-data")
 
-        self.assertEqual(response.context["reports"], expected_json)
+        self.assertEqual(response.context["reports"], expected_reports)
         self.assertContains(response=response, text=expected_json)
 
         # Assert form is correct
@@ -607,3 +606,14 @@ class AnalyticsTestCase(TestCase, TestMixin):
                 "end_date": None,
             },
         )
+
+    def test_account_name_cannot_break_out_of_the_script(self):
+        name = "</script><script>alert(1)</script>"
+        account = self.create_account(name=name)
+        self.create_income(amount=Decimal("310"), account=account)
+
+        response = self.client.get(reverse("analytics:list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, name)
+        self.assertContains(response, "\\u003C/script\\u003E")

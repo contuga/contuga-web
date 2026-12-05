@@ -23,8 +23,8 @@ def get_categories_data(transactions, start_date, end_date, category, truncClass
     return (
         transactions.values(*values)
         .filter(
-            date__gte=start_date.date(),
-            date__lte=end_date.date(),
+            date__gte=start_date,
+            date__lte=end_date,
         )
         .annotate(
             income=Coalesce(
@@ -78,9 +78,6 @@ def group_category_reports(aggregated_data, report_unit):
             report["day"] = day
         else:
             key = construct_date_string(year, month)
-
-        # if not account["reports"].get(currency):
-        #     account["reports"][currency] = {}
 
         account["reports"][key] = report
 

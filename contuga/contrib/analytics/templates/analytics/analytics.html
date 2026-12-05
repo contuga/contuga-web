@@ -61,30 +61,37 @@
 
 {% block js %}
   {% if reports %}
+    {{ reports|json_script:"reports-data" }}
     <script type="text/javascript">
       jQuery(function($) {
-        const reports = {{ reports|safe }};
+        const reports = JSON.parse(document.getElementById('reports-data').textContent);
 
-        for(report of reports) {
-          const title = `<div class="row"><div class="col"><h2>${report.name} - ${report.currency.name}</h2></div></div>`;
+        for (const report of reports) {
+          const currency = report.currency.code || report.currency.name;
+          const chartIdSuffix = `${report.pk}-${currency}`;
+          const barChartId = `barChart${chartIdSuffix}`;
+          const lineChartId = `lineChart${chartIdSuffix}`;
 
-          const barChartId = `barChart${report.pk}-${report.currency.code || report.currency.name}`
-          const barChart = `<div class="col-md-5"><canvas id="${barChartId}"></canvas></div>`;
+          const $title = $('<div class="row"><div class="col"><h2></h2></div></div>');
+          $title.find('h2').text(`${report.name} - ${report.currency.name}`);
 
-          const lineChartId = `lineChart${report.pk}`;
-          const lineChart = `<div class="col-md-5"><canvas id="${lineChartId}"></canvas></div>`;
+          const $barChart = $('<div class="col-md-5"><canvas></canvas></div>');
+          $barChart.find('canvas').attr('id', barChartId);
 
-          const $row = $('<div class="row">').append(barChart, lineChart)
-          const $col = $('<div class="col-12 col-md-11 offset-md-1">').append(title, $row)
-          const $section = $('<section class="row">').append($col)
+          const $lineChart = $('<div class="col-md-5"><canvas></canvas></div>');
+          $lineChart.find('canvas').attr('id', lineChartId);
 
-          $('#chartContainer').append($section)
+          const $row = $('<div class="row">').append($barChart, $lineChart);
+          const $col = $('<div class="col-12 col-md-11 offset-md-1">').append($title, $row);
+          const $section = $('<section class="row">').append($col);
+
+          $('#chartContainer').append($section);
 
           const labels = report.reports.map((it) => {
             if (it.day) {
-              return `${it.day}.${it.month}.${it.year}`
+              return `${it.day}.${it.month}.${it.year}`;
             } else {
-              return `${it.month}.${it.year}`
+              return `${it.month}.${it.year}`;
             }
           });
           const datasets = [
@@ -98,9 +105,9 @@
                   data: report.reports.map((it) => it.expenditures),
                   backgroundColor: '#dc3545'
               }
-          ]
+          ];
 
-          createChart('bar', barChartId, labels, datasets, report.currency.code || report.currency.name);
+          createChart('bar', barChartId, labels, datasets, currency);
 
           {% if not form.category.value %}
             const lineDatasets = [
@@ -109,9 +116,9 @@
                     data: report.reports.map((it) => it.balance),
                     backgroundColor: '#254c7c'
                 }
-            ]
+            ];
 
-            createChart('line', lineChartId, labels, lineDatasets, report.currency.code || report.currency.name);
+            createChart('line', lineChartId, labels, lineDatasets, currency);
           {% endif %}
         }
 
