@@ -684,3 +684,36 @@ class DailyReportsTestCase(TestCase, TestMixin):
         )
 
         self.assertListEqual(result[0]["reports"], reports)
+
+    def test_transfers_move_balances_but_not_income_or_expenditures(self):
+        savings = self.create_account(name="Savings")
+        yesterday = self.now.date() - timedelta(days=1)
+        self.create_income(amount=Decimal("300"), date=yesterday)
+        test_utils.create_transfer(self.account, savings, Decimal("100"), yesterday)
+
+        result = utils.generate_reports(user=self.account.owner, report_unit=DAYS)
+
+        def expected_reports(yesterday_balance, income):
+            reports = test_utils.create_empty_reports(
+                last_date=self.now, report_unit=DAYS
+            )
+            reports[-1].update({"income": income, "balance": yesterday_balance})
+            reports.append(
+                {
+                    "day": self.now.day,
+                    "month": self.now.month,
+                    "year": self.now.year,
+                    "income": 0,
+                    "expenditures": 0,
+                    "balance": yesterday_balance,
+                }
+            )
+            return reports
+
+        self.assertEqual(
+            [(account["name"], account["reports"]) for account in result],
+            [
+                (self.account.name, expected_reports(Decimal("200"), Decimal("300"))),
+                (savings.name, expected_reports(Decimal("100"), Decimal("0"))),
+            ],
+        )

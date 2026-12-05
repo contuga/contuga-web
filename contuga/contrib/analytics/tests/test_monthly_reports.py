@@ -1032,3 +1032,49 @@ class MonthlyReportsTestCase(TestCase, TestMixin):
                 "balance": Decimal("100"),
             },
         )
+
+    def test_transfers_move_balances_but_not_income_or_expenditures(self):
+        savings = self.create_account(name="Savings")
+        last_month = self.now.date().replace(day=1) - timedelta(days=1)
+        self.create_income(amount=Decimal("300"), date=last_month)
+        test_utils.create_transfer(self.account, savings, Decimal("100"), last_month)
+
+        result = utils.generate_reports(user=self.account.owner)
+
+        def expected_reports(last_month_balance, income):
+            reports = test_utils.create_empty_reports(last_date=self.now)
+            reports[-1].update({"income": income, "balance": last_month_balance})
+            reports.append(
+                {
+                    "month": self.now.month,
+                    "year": self.now.year,
+                    "income": 0,
+                    "expenditures": 0,
+                    "balance": last_month_balance,
+                }
+            )
+            return reports
+
+        self.assertEqual(
+            [(account["name"], account["reports"]) for account in result],
+            [
+                (self.account.name, expected_reports(Decimal("200"), Decimal("300"))),
+                (savings.name, expected_reports(Decimal("100"), Decimal("0"))),
+            ],
+        )
+
+    def test_category_reports_leave_out_transfers(self):
+        category = self.create_category()
+        savings = self.create_account(name="Savings")
+        self.create_expenditure(amount=Decimal("40"), category=category)
+        income = test_utils.create_transfer(self.account, savings, Decimal("100"))
+        income.expenditure_counterpart.category = category
+        income.expenditure_counterpart.save()
+
+        result = utils.generate_reports(
+            user=self.account.owner,
+            grouping=constants.CATEGORIES,
+            category=category,
+        )
+
+        self.assertEqual(result[0]["reports"][-1]["expenditures"], Decimal("40"))

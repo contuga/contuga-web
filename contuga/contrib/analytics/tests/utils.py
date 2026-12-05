@@ -1,4 +1,8 @@
 from dateutil.relativedelta import relativedelta
+from django.utils import timezone
+
+from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
+from contuga.contrib.transactions.models import Transaction
 
 from ..constants import DAYS, MONTHS
 
@@ -33,3 +37,22 @@ def create_empty_reports(last_date, report_unit=MONTHS, hasBalance=True):
         reports.append(report)
 
     return reports
+
+
+def create_transfer(from_account, to_account, amount, date=None):
+    date = date or timezone.localdate()
+    expenditure = Transaction.objects.create(
+        type=EXPENDITURE,
+        amount=amount,
+        author=from_account.owner,
+        account=from_account,
+        date=date,
+    )
+    return Transaction.objects.create(
+        type=INCOME,
+        amount=amount,
+        author=to_account.owner,
+        account=to_account,
+        date=date,
+        expenditure_counterpart=expenditure,
+    )

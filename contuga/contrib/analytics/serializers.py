@@ -1,6 +1,8 @@
 from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
+from .constants import REPORT_UNIT_CHOICES
+
 
 class CurrencySerializer(serializers.Serializer):
     name = serializers.CharField(max_length=254)
@@ -31,3 +33,83 @@ class ReportsListSerializer(serializers.Serializer):
     next = serializers.URLField(allow_null=True)
     previous = serializers.URLField(allow_null=True)
     results = ReportsSerializer(many=True)
+
+
+class PeriodSerializer(serializers.Serializer):
+    start_date = serializers.DateField()
+    end_date = serializers.DateField()
+
+
+class SummarySerializer(serializers.Serializer):
+    income = serializers.DecimalField(max_digits=14, decimal_places=2)
+    expenditures = serializers.DecimalField(max_digits=14, decimal_places=2)
+    net = serializers.DecimalField(max_digits=14, decimal_places=2)
+    savings_rate = serializers.DecimalField(
+        max_digits=7,
+        decimal_places=1,
+        allow_null=True,
+        help_text="Net as a percentage of income. Empty without income.",
+    )
+
+
+class CategorySpendingSerializer(serializers.Serializer):
+    pk = serializers.UUIDField(allow_null=True, help_text="Empty for uncategorised.")
+    name = serializers.CharField(allow_null=True)
+    amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
+class CategoryTrendSerializer(serializers.Serializer):
+    pk = serializers.UUIDField(allow_null=True, help_text="Empty for uncategorised.")
+    name = serializers.CharField(allow_null=True)
+    amounts = serializers.ListField(
+        child=serializers.DecimalField(max_digits=14, decimal_places=2),
+        help_text="One amount per period.",
+    )
+
+
+class CategoryTrendsSerializer(serializers.Serializer):
+    periods = serializers.ListField(
+        child=serializers.DateField(),
+        help_text="The first day of each month or each day, by report unit.",
+    )
+    categories = CategoryTrendSerializer(
+        many=True, help_text="The five categories with the most spending."
+    )
+    other = serializers.ListField(
+        child=serializers.DecimalField(max_digits=14, decimal_places=2),
+        help_text="Spending in all other categories, per period.",
+    )
+
+
+class TagSpendingSerializer(serializers.Serializer):
+    pk = serializers.UUIDField()
+    name = serializers.CharField()
+    amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
+class ExpenditureSerializer(serializers.Serializer):
+    pk = serializers.UUIDField()
+    date = serializers.DateField()
+    amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+    description = serializers.CharField()
+    category = serializers.CharField(allow_null=True)
+    account = serializers.CharField()
+
+
+class CurrencyOverviewSerializer(SummarySerializer):
+    currency = CurrencySerializer()
+    previous = SummarySerializer()
+    categories = CategorySpendingSerializer(many=True)
+    category_trends = CategoryTrendsSerializer()
+    tags = TagSpendingSerializer(
+        many=True,
+        help_text="A transaction with several tags counts towards each of them.",
+    )
+    largest_expenditures = ExpenditureSerializer(many=True)
+
+
+class OverviewSerializer(serializers.Serializer):
+    report_unit = serializers.ChoiceField(choices=REPORT_UNIT_CHOICES)
+    period = PeriodSerializer()
+    previous_period = PeriodSerializer()
+    currencies = CurrencyOverviewSerializer(many=True)

@@ -1,11 +1,7 @@
-from decimal import Decimal
-
-from django.db.models import DecimalField, Q, Sum, Value
-from django.db.models.functions import Coalesce
-
 from contuga.contrib.accounts.models import Account
 
 from .. import constants
+from . import aggregates
 from .common_utils import construct_date_string
 
 
@@ -14,26 +10,8 @@ def get_accounts(user, end_date):
         Account.objects.active(owner=user)
         .values("pk", "name", "currency__code", "currency__name")
         .annotate(
-            balance=Coalesce(
-                Sum(
-                    "transactions__amount",
-                    filter=Q(
-                        transactions__type="income", transactions__date__lte=end_date
-                    ),
-                ),
-                Value(Decimal("0.00")),
-                output_field=DecimalField(),
-            )
-            - Coalesce(
-                Sum(
-                    "transactions__amount",
-                    filter=Q(
-                        transactions__type="expenditure",
-                        transactions__date__lte=end_date,
-                    ),
-                ),
-                Value(Decimal("0.00")),
-                output_field=DecimalField(),
+            balance=aggregates.balance_change(
+                prefix="transactions__", date__lte=end_date
             )
         )
         .order_by("name", "created_at")
@@ -41,25 +19,14 @@ def get_accounts(user, end_date):
 
 
 def get_accounts_data(transactions, start_date, end_date, truncClass):
-    queryset = transactions.filter(
-        date__gte=start_date,
-        date__lte=end_date,
-    ).annotate(created_on=truncClass("date"))
-
-    values = ["account__pk", "created_on"]
-
     return (
-        queryset.values(*values).annotate(
-            income=Coalesce(
-                Sum("amount", filter=Q(type="income")),
-                Value(Decimal("0.00")),
-                output_field=DecimalField(),
-            ),
-            expenditures=Coalesce(
-                Sum("amount", filter=Q(type="expenditure")),
-                Value(Decimal("0.00")),
-                output_field=DecimalField(),
-            ),
+        transactions.filter(date__gte=start_date, date__lte=end_date)
+        .annotate(created_on=truncClass("date"))
+        .values("account__pk", "created_on")
+        .annotate(
+            income=aggregates.income(),
+            expenditures=aggregates.expenditures(),
+            change=aggregates.balance_change(),
         )
         # order_by() is used to remove the default ordering from Group By
         # https://docs.djangoproject.com/en/2.2/topics/db/aggregation/#interaction-with-default-ordering-or-order-by
@@ -93,6 +60,7 @@ def group_account_reports(accounts, aggregated_data, report_unit):
             "year": year,
             "income": item["income"],
             "expenditures": item["expenditures"],
+            "change": item["change"],
         }
 
         if report_unit == constants.DAYS:

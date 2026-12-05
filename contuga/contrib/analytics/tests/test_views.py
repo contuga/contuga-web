@@ -4,13 +4,13 @@ from unittest import mock
 
 from django.test import TestCase
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.html import json_script
 from django.utils.translation import gettext_lazy as _
 
 from contuga.mixins import TestMixin
 
-from .. import constants, utils
+from .. import constants, utils, views
 
 
 class AnalyticsTestCase(TestCase, TestMixin):
@@ -617,3 +617,112 @@ class AnalyticsTestCase(TestCase, TestMixin):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, name)
         self.assertContains(response, "\\u003C/script\\u003E")
+
+    def test_overview_is_shown_without_a_category(self):
+        self.create_income(amount=Decimal("1000"))
+        self.create_expenditure(amount=Decimal("250"))
+
+        response = self.client.get(reverse("analytics:list"))
+
+        expected_overview = utils.generate_overview(self.user)
+        expected_overview["currencies"][0]["total_balance"] = None
+        self.assertEqual(response.context["overview"], expected_overview)
+        cards = response.context["overview_cards"][0]["cards"]
+        self.assertEqual(
+            [(card["label"], card["value"]) for card in cards],
+            [
+                ("Income", f"1,000.00 {self.currency.code}"),
+                ("Expenditures", f"250.00 {self.currency.code}"),
+                ("Net", f"750.00 {self.currency.code}"),
+                ("Savings rate", "75.0%"),
+            ],
+        )
+        self.assertContains(response, f"1,000.00 {self.currency.code}")
+        self.assertContains(response, 'id="overview-data"')
+
+    def test_overview_is_hidden_for_a_category_report(self):
+        category = self.create_category()
+        self.create_expenditure(amount=Decimal("250"), category=category)
+
+        response = self.client.get(reverse("analytics:list"), {"category": category.pk})
+
+        self.assertNotIn("overview", response.context)
+        self.assertNotContains(response, 'id="overview-data"')
+
+    def test_overview_is_hidden_without_transactions(self):
+        response = self.client.get(reverse("analytics:list"))
+
+        self.assertNotIn("overview", response.context)
+
+    def test_overview_in_bulgarian(self):
+        self.create_income(amount=Decimal("1000"))
+        self.create_expenditure(amount=Decimal("250"))
+
+        # override() restores the language that LocaleMiddleware switches to.
+        with translation.override("bg"):
+            response = self.client.get(reverse("analytics:list"))
+
+        self.assertContains(response, "Обобщение")
+        self.assertContains(response, "Норма на спестяване")
+        self.assertContains(response, "Разходи по категории")
+        self.assertContains(response, "Без категория")
+
+
+class OverviewCardsTestCase(TestCase):
+    def summary(self, **values):
+        summary = {
+            "currency": {"code": "EUR", "name": "Euro"},
+            "income": Decimal("1000"),
+            "expenditures": Decimal("600"),
+            "net": Decimal("400"),
+            "savings_rate": Decimal("40.0"),
+            "previous": {
+                "income": Decimal("800"),
+                "expenditures": Decimal("1000"),
+                "net": Decimal("-200"),
+                "savings_rate": Decimal("-25.0"),
+            },
+        }
+        summary.update(values)
+        return summary
+
+    def test_changes_are_signed_and_coloured_by_whether_up_is_good(self):
+        cards = views.overview_cards(self.summary())["cards"]
+
+        self.assertEqual(
+            [(card["value"], card["change"], card["tone"]) for card in cards],
+            [
+                ("1,000.00 EUR", "▲ +25.0%", "success"),
+                ("600.00 EUR", "▼ -40.0%", "success"),
+                ("400.00 EUR", "▲ +600.00 EUR", "success"),
+                ("40.0%", "▲ +65.0 pp", "success"),
+            ],
+        )
+
+    def test_more_spending_is_marked_as_bad(self):
+        summary = self.summary(expenditures=Decimal("1500"))
+
+        card = views.overview_cards(summary)["cards"][1]
+
+        self.assertEqual((card["change"], card["tone"]), ("▲ +50.0%", "danger"))
+
+    def test_no_change_without_a_previous_value(self):
+        summary = self.summary(savings_rate=None)
+        summary["previous"] = {
+            "income": Decimal("0"),
+            "expenditures": Decimal("0"),
+            "net": Decimal("0"),
+            "savings_rate": None,
+        }
+
+        cards = views.overview_cards(summary)["cards"]
+
+        self.assertEqual(
+            [(card["value"], card["change"]) for card in cards],
+            [
+                ("1,000.00 EUR", None),
+                ("600.00 EUR", None),
+                ("400.00 EUR", "▲ +400.00 EUR"),
+                (None, None),
+            ],
+        )

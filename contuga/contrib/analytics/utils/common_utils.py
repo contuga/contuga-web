@@ -79,6 +79,9 @@ def process_monthly_reports(reports, start_date, end_date):
             account["reports"].values(), key=lambda x: (x["year"], x["month"])
         )
 
+        for report in account["reports"]:
+            report.pop("change", None)
+
     return reports
 
 
@@ -125,6 +128,9 @@ def process_daily_reports(reports, start_date, end_date):
             account["reports"].values(), key=lambda x: (x["year"], x["month"], x["day"])
         )
 
+        for report in account["reports"]:
+            report.pop("change", None)
+
     return reports
 
 
@@ -136,8 +142,4 @@ def calculate_balance(report, next_report, account_balance, end_date):
     ):
         return account_balance
     else:
-        return (
-            next_report.get("balance", 0)
-            - next_report.get("income", 0)
-            + next_report.get("expenditures", 0)
-        )
+        return next_report.get("balance", 0) - next_report.get("change", 0)

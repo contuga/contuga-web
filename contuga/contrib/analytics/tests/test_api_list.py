@@ -2,6 +2,7 @@ from datetime import timedelta
 from decimal import Decimal
 from unittest import mock
 
+from dateutil.relativedelta import relativedelta
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
@@ -686,4 +687,109 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
         reports_list = response.json()["components"]["schemas"]["ReportsList"]
         self.assertEqual(
             list(reports_list["properties"]), ["count", "next", "previous", "results"]
+        )
+
+    def test_overview_requires_authentication(self):
+        response = APIClient().get(reverse("analytics-overview"))
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_overview(self):
+        category = self.create_category(name="Food")
+        self.create_income(amount=Decimal("1000"))
+        expenditure = self.create_expenditure(
+            amount=Decimal("250.50"), category=category
+        )
+
+        response = self.client.get(
+            reverse("analytics-overview"), {"report_unit": constants.DAYS}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        summary = data["currencies"][0]
+        trends = summary.pop("category_trends")
+        tags = summary.pop("tags")
+        largest = summary.pop("largest_expenditures")
+
+        today = timezone.localdate()
+        month_ago = today - relativedelta(months=1)
+        previous_end = month_ago - timedelta(days=1)
+        self.assertDictEqual(
+            data,
+            {
+                "report_unit": constants.DAYS,
+                "period": {
+                    "start_date": month_ago.isoformat(),
+                    "end_date": today.isoformat(),
+                },
+                "previous_period": {
+                    "start_date": (previous_end - (today - month_ago)).isoformat(),
+                    "end_date": previous_end.isoformat(),
+                },
+                "currencies": [
+                    {
+                        "currency": {
+                            "code": self.currency.code,
+                            "name": self.currency.name,
+                        },
+                        "income": "1000.00",
+                        "expenditures": "250.50",
+                        "net": "749.50",
+                        "savings_rate": "75.0",
+                        "previous": {
+                            "income": "0.00",
+                            "expenditures": "0.00",
+                            "net": "0.00",
+                            "savings_rate": None,
+                        },
+                        "categories": [
+                            {
+                                "pk": str(category.pk),
+                                "name": "Food",
+                                "amount": "250.50",
+                            }
+                        ],
+                    }
+                ],
+            },
+        )
+        self.assertEqual(trends["periods"][-1], today.isoformat())
+        self.assertEqual(len(trends["periods"]), len(trends["other"]))
+        self.assertEqual(trends["categories"][0]["name"], "Food")
+        self.assertEqual(trends["categories"][0]["amounts"][-1], "250.50")
+        self.assertEqual(tags, [])
+        self.assertEqual(
+            largest,
+            [
+                {
+                    "pk": str(expenditure.pk),
+                    "date": today.isoformat(),
+                    "amount": "250.50",
+                    "description": expenditure.description,
+                    "category": "Food",
+                    "account": self.account.name,
+                }
+            ],
+        )
+
+    def test_overview_rejects_invalid_filters(self):
+        response = self.client.get(
+            reverse("analytics-overview"), {"start_date": "invalid"}
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(list(response.json()), ["start_date"])
+
+    def test_schema_documents_the_overview(self):
+        response = self.client.get(reverse("schema"), {"format": "json"})
+
+        operation = response.json()["paths"][reverse("analytics-overview")]["get"]
+        self.assertEqual(
+            [parameter["name"] for parameter in operation["parameters"]],
+            ["end_date", "report_unit", "start_date"],
+        )
+        self.assertEqual(
+            operation["responses"]["200"]["content"]["application/json"]["schema"],
+            {"$ref": "#/components/schemas/Overview"},
         )

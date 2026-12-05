@@ -41,6 +41,100 @@
         </div>
       </section>
     </div>
+    {% if overview %}
+      <div class="container-fluid" id="overview" data-report-unit="{{ overview.report_unit }}">
+        {% for currency_overview in overview_cards %}
+          <section class="row overview-currency">
+            <div class="col-12 col-md-10 offset-md-1">
+              <h2>{% trans "Overview" %} - {{ currency_overview.currency.name }}</h2>
+              <p class="text-muted">
+                {{ overview.period.start_date|date:"SHORT_DATE_FORMAT" }} – {{ overview.period.end_date|date:"SHORT_DATE_FORMAT" }},
+                {% blocktrans with start=overview.previous_period.start_date|date:"SHORT_DATE_FORMAT" end=overview.previous_period.end_date|date:"SHORT_DATE_FORMAT" %}compared with {{ start }} – {{ end }}{% endblocktrans %}
+              </p>
+              <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+                {% for card in currency_overview.cards %}
+                  <div class="col">
+                    <div class="card h-100 overview-card">
+                      <div class="card-body">
+                        <div class="text-muted small">{{ card.label }}</div>
+                        <div class="fs-4 fw-semibold">
+                          {{ card.value|default:"–" }}
+                        </div>
+                        {% if card.change %}
+                          <div class="small text-{{ card.tone }}">{{ card.change }}</div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+              {% with summary=currency_overview.summary index=forloop.counter0 %}
+                <div class="row g-4">
+                  <div class="col-12 col-lg-6">
+                    <h3 class="h5">{% trans "Expenditures by category" %}</h3>
+                    <div class="ranked-chart" data-currency-index="{{ index }}" data-items="categories">
+                      <canvas></canvas>
+                    </div>
+                  </div>
+                  <div class="col-12 col-lg-6">
+                    <h3 class="h5">{% trans "Expenditures by category over time" %}</h3>
+                    <div class="category-trends-chart" data-currency-index="{{ index }}" style="height: 320px">
+                      <canvas></canvas>
+                    </div>
+                  </div>
+                  {% if summary.tags %}
+                    <div class="col-12 col-lg-6">
+                      <h3 class="h5">{% trans "Expenditures by tag" %}</h3>
+                      <p class="small text-muted mb-2">{% trans "A transaction with several tags counts towards each of them." %}</p>
+                      <div class="ranked-chart" data-currency-index="{{ index }}" data-items="tags">
+                        <canvas></canvas>
+                      </div>
+                    </div>
+                  {% endif %}
+                  {% if summary.total_balance %}
+                    <div class="col-12 col-lg-6">
+                      <h3 class="h5">{% trans "Total balance" %}</h3>
+                      <div class="total-balance-chart" data-currency-index="{{ index }}" style="height: 320px">
+                        <canvas></canvas>
+                      </div>
+                    </div>
+                  {% endif %}
+                  {% if summary.largest_expenditures %}
+                    <div class="col-12">
+                      <h3 class="h5">{% trans "Largest expenditures" %}</h3>
+                      <div class="table-responsive">
+                        <table class="table table-sm align-middle largest-expenditures">
+                          <thead>
+                            <tr>
+                              <th scope="col">{% trans "Date" %}</th>
+                              <th scope="col">{% trans "Description" %}</th>
+                              <th scope="col">{% trans "Category" %}</th>
+                              <th scope="col">{% trans "Account" %}</th>
+                              <th scope="col" class="text-end">{% trans "Amount" %}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {% for expenditure in summary.largest_expenditures %}
+                              <tr>
+                                <td>{{ expenditure.date|date:"SHORT_DATE_FORMAT" }}</td>
+                                <td><a href="{% url 'transactions:detail' expenditure.pk %}">{{ expenditure.description|default:_("Transaction") }}</a></td>
+                                <td>{{ expenditure.category|default:_("Uncategorised") }}</td>
+                                <td>{{ expenditure.account }}</td>
+                                <td class="text-end">{{ expenditure.amount|floatformat:"2g" }} {{ currency_overview.currency.code|default:currency_overview.currency.name }}</td>
+                              </tr>
+                            {% endfor %}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  {% endif %}
+                </div>
+              {% endwith %}
+            </div>
+          </section>
+        {% endfor %}
+      </div>
+    {% endif %}
     {% if reports %}
       <div class="container-fluid" id="chartContainer">
     {% else %}
@@ -60,6 +154,154 @@
 {% endblock %}
 
 {% block js %}
+  {% if overview %}
+    {{ overview.currencies|json_script:"overview-data" }}
+    <script type="text/javascript">
+      jQuery(function($) {
+        const currencies = JSON.parse(document.getElementById('overview-data').textContent);
+        const isDaily = $('#overview').data('report-unit') === 'days';
+        const maxRankedItems = 8;
+        // Categorical slots in a fixed order, then a de-emphasis gray for "Other".
+        const seriesColors = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4'];
+        const otherColor = '#9b9a95';
+        const uncategorised = '{% trans "Uncategorised" %}';
+        const other = '{% trans "Other" %}';
+
+        function currencyLabel(summary) {
+          return summary.currency.code || summary.currency.name;
+        }
+
+        function periodLabel(isoDate) {
+          const [year, month, day] = isoDate.split('-').map(Number);
+          return isDaily ? `${day}.${month}.${year}` : `${month}.${year}`;
+        }
+
+        function amountTooltip(currency) {
+          return function(tooltipItem, data) {
+            const label = data.datasets[tooltipItem.datasetIndex].label;
+            return `${label}: ${tooltipItem.yLabel.toLocaleString()} ${currency}`;
+          };
+        }
+
+        $('.ranked-chart').each(function() {
+          const summary = currencies[$(this).data('currency-index')];
+          const currency = currencyLabel(summary);
+          let items = summary[$(this).data('items')].map((item) => ({
+            name: item.name || uncategorised,
+            amount: Number(item.amount),
+          }));
+
+          if (items.length > maxRankedItems + 1) {
+            const rest = items.slice(maxRankedItems);
+            items = items.slice(0, maxRankedItems);
+            items.push({
+              name: other,
+              amount: rest.reduce((total, item) => total + item.amount, 0),
+            });
+          }
+
+          if (!items.length) {
+            $(this).replaceWith($('<p class="text-muted">').text('{% trans "No expenditures in this period." %}'));
+            return;
+          }
+
+          const total = items.reduce((sum, item) => sum + item.amount, 0);
+          $(this).css('height', `${items.length * 32 + 40}px`);
+
+          new Chart($(this).find('canvas')[0].getContext('2d'), {
+            type: 'horizontalBar',
+            data: {
+              labels: items.map((item) => item.name),
+              datasets: [{
+                label: '{% trans "Expenditures" %}',
+                data: items.map((item) => item.amount),
+                backgroundColor: '#254c7c',
+                barThickness: 18,
+              }],
+            },
+            options: {
+              animation: false,
+              maintainAspectRatio: false,
+              legend: {display: false},
+              scales: {
+                xAxes: [{ticks: {beginAtZero: true}}],
+                yAxes: [{gridLines: {display: false}}],
+              },
+              tooltips: {
+                callbacks: {
+                  label: function(tooltipItem) {
+                    const share = Math.round(tooltipItem.xLabel / total * 100);
+                    return `${tooltipItem.xLabel.toLocaleString()} ${currency} (${share}%)`;
+                  }
+                }
+              },
+            }
+          });
+        });
+
+        $('.category-trends-chart').each(function() {
+          const summary = currencies[$(this).data('currency-index')];
+          const trends = summary.category_trends;
+
+          if (!trends.categories.length) {
+            $(this).replaceWith($('<p class="text-muted">').text('{% trans "No expenditures in this period." %}'));
+            return;
+          }
+
+          const datasets = trends.categories.map((category, index) => ({
+            label: category.name || uncategorised,
+            data: category.amounts.map(Number),
+            backgroundColor: seriesColors[index],
+          }));
+
+          if (trends.other.some((amount) => Number(amount))) {
+            datasets.push({
+              label: other,
+              data: trends.other.map(Number),
+              backgroundColor: otherColor,
+            });
+          }
+
+          new Chart($(this).find('canvas')[0].getContext('2d'), {
+            type: 'bar',
+            data: {labels: trends.periods.map(periodLabel), datasets: datasets},
+            options: {
+              animation: false,
+              maintainAspectRatio: false,
+              scales: {
+                xAxes: [{stacked: true, gridLines: {display: false}}],
+                yAxes: [{stacked: true, ticks: {beginAtZero: true}}],
+              },
+              tooltips: {callbacks: {label: amountTooltip(currencyLabel(summary))}},
+            }
+          });
+        });
+
+        $('.total-balance-chart').each(function() {
+          const summary = currencies[$(this).data('currency-index')];
+
+          new Chart($(this).find('canvas')[0].getContext('2d'), {
+            type: 'line',
+            data: {
+              labels: summary.category_trends.periods.map(periodLabel),
+              datasets: [{
+                label: '{% trans "Total balance" %}',
+                data: summary.total_balance.map(Number),
+                backgroundColor: '#254c7c',
+              }],
+            },
+            options: {
+              animation: false,
+              maintainAspectRatio: false,
+              legend: {display: false},
+              scales: {yAxes: [{ticks: {beginAtZero: true}}]},
+              tooltips: {callbacks: {label: amountTooltip(currencyLabel(summary))}},
+            }
+          });
+        });
+      });
+    </script>
+  {% endif %}
   {% if reports %}
     {{ reports|json_script:"reports-data" }}
     <script type="text/javascript">

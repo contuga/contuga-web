@@ -40,6 +40,7 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
             return Object.values(Chart.instances).map((chart) => ({
                 id: chart.canvas.id,
                 type: chart.config.type,
+                labels: chart.data.labels,
                 data: chart.data.datasets.map((dataset) => dataset.data),
             }));
             """)
@@ -58,7 +59,10 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.assertEqual(heading.text, f"{name} - {self.currency.name}")
         self.assertEqual(heading.find_elements(By.TAG_NAME, "b"), [])
 
-        charts = sorted(self.get_charts(), key=lambda chart: chart["type"])
+        charts = sorted(
+            (chart for chart in self.get_charts() if chart["id"]),
+            key=lambda chart: chart["type"],
+        )
         self.assertEqual(
             [(chart["id"], chart["type"]) for chart in charts],
             [
@@ -79,8 +83,101 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
 
         self.selenium.find_element(By.CSS_SELECTOR, "#chartContainer canvas")
         line_chart = next(
-            chart for chart in self.get_charts() if chart["type"] == "line"
+            chart for chart in self.get_charts() if chart["id"].startswith("lineChart")
         )
         balances = line_chart["data"][0]
         self.assertEqual(len(balances), 6)
         self.assertEqual(Decimal(balances[-1]), Decimal("0"))
+
+    def test_overview_cards_and_spending_by_category(self):
+        account = self.create_account(name="Wallet", currency=self.currency)
+        food = self.create_category(name="Food", author=self.user)
+        rent = self.create_category(name="Rent", author=self.user)
+        self.create_income(amount=Decimal("2000"), account=account)
+        self.create_expenditure(amount=Decimal("120"), account=account, category=food)
+        self.create_expenditure(amount=Decimal("800"), account=account, category=rent)
+        self.create_expenditure(amount=Decimal("30"), account=account)
+
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.selenium.get(f"{self.live_server_url}{reverse('analytics:list')}")
+
+        cards = self.selenium.find_elements(By.CSS_SELECTOR, "#overview .overview-card")
+        self.assertEqual(
+            [card.text.split("\n")[:2] for card in cards],
+            [
+                ["Income", "2,000.00 USD"],
+                ["Expenditures", "950.00 USD"],
+                ["Net", "1,050.00 USD"],
+                ["Savings rate", "52.5%"],
+            ],
+        )
+
+        self.selenium.find_element(By.CSS_SELECTOR, "#overview .ranked-chart canvas")
+        category_chart = next(
+            chart
+            for chart in self.get_charts()
+            if chart["type"] == "horizontalBar"
+            and chart["labels"][-1] == "Uncategorised"
+        )
+        self.assertEqual(category_chart["labels"], ["Rent", "Food", "Uncategorised"])
+        self.assertEqual(
+            [Decimal(str(value)) for value in category_chart["data"][0]],
+            [Decimal("800"), Decimal("120"), Decimal("30")],
+        )
+
+    def test_trends_tags_total_balance_and_largest_expenditures(self):
+        wallet = self.create_account(name="Wallet", currency=self.currency)
+        bank = self.create_account(name="Bank", currency=self.currency)
+        food = self.create_category(name="Food", author=self.user)
+        trip = self.create_tag(name="Trip", author=self.user)
+        self.create_income(amount=Decimal("1000"), account=bank)
+        self.create_income(amount=Decimal("200"), account=wallet)
+        rent = self.create_expenditure(
+            amount=Decimal("700"), account=bank, description="Rent"
+        )
+        self.create_expenditure(
+            amount=Decimal("50"), account=wallet, category=food, tags=[trip]
+        )
+
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.selenium.get(f"{self.live_server_url}{reverse('analytics:list')}")
+
+        self.selenium.find_element(
+            By.CSS_SELECTOR, "#overview .total-balance-chart canvas"
+        )
+        charts = self.get_charts()
+
+        trends = next(
+            chart
+            for chart in charts
+            if chart["type"] == "bar"
+            and chart["labels"][0] != chart["labels"][-1]
+            and len(chart["data"]) == 2
+        )
+        self.assertEqual(
+            [Decimal(str(series[-1])) for series in trends["data"]],
+            [Decimal("700"), Decimal("50")],
+        )
+
+        tag_chart = next(
+            chart
+            for chart in charts
+            if chart["type"] == "horizontalBar" and chart["labels"] == ["Trip"]
+        )
+        self.assertEqual(Decimal(str(tag_chart["data"][0][0])), Decimal("50"))
+
+        total_balance = next(
+            chart for chart in charts if chart["id"] == "" and chart["type"] == "line"
+        )
+        self.assertEqual(Decimal(str(total_balance["data"][0][-1])), Decimal("450"))
+
+        rows = self.selenium.find_elements(
+            By.CSS_SELECTOR, "#overview .largest-expenditures tbody tr"
+        )
+        self.assertEqual(len(rows), 2)
+        self.assertIn("Rent", rows[0].text)
+        self.assertIn("700.00 USD", rows[0].text)
+        rows[0].find_element(By.LINK_TEXT, "Rent").click()
+        self.assertTrue(self.selenium.current_url.endswith(rent.get_absolute_url()))
