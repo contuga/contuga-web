@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 19:28+0200\n"
+"POT-Creation-Date: 2026-12-05 13:58+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Hristo Gatsinski <gatsinski@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -31,7 +31,7 @@ msgstr ""
 #: contuga/contrib/tags/templates/tags/includes/tag_detail_table.html:6
 #: contuga/contrib/tags/templates/tags/tag_list.html:52
 #: contuga/contrib/users/templates/users/user_detail.html:19
-#: contuga/tests/test_accounts_e2e.py:179
+#: contuga/tests/test_accounts_e2e.py:184
 msgid "Name"
 msgstr "Име"
 
@@ -44,11 +44,11 @@ msgstr "Име"
 #: contuga/contrib/categories/templates/categories/includes/category_detail_table.html:22
 #: contuga/contrib/pages/models.py:20
 #: contuga/contrib/tags/templates/tags/tag_detail.html:50
-#: contuga/contrib/transactions/forms.py:173
+#: contuga/contrib/transactions/forms.py:187
 #: contuga/contrib/transactions/models.py:75
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:90
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_list.html:30
-#: contuga/tests/test_accounts_e2e.py:197
+#: contuga/tests/test_accounts_e2e.py:202
 msgid "Description"
 msgstr "Описание"
 
@@ -61,7 +61,7 @@ msgstr "Активна"
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:14
 #: contuga/contrib/analytics/templates/analytics/analytics.html:108
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_statistics.html:20
-#: contuga/tests/test_accounts_e2e.py:191
+#: contuga/tests/test_accounts_e2e.py:196
 msgid "Balance"
 msgstr "Баланс"
 
@@ -107,7 +107,7 @@ msgid "Confirm"
 msgstr "Потвърждавам"
 
 #: contuga/contrib/accounts/templates/accounts/account_detail.html:10
-#: contuga/tests/test_accounts_e2e.py:174
+#: contuga/tests/test_accounts_e2e.py:179
 msgid "Account details"
 msgstr "Детайли за сметка"
 
@@ -165,7 +165,7 @@ msgstr "Няма трансакции"
 #: contuga/contrib/categories/templates/categories/category_detail.html:43
 #: contuga/contrib/tags/templates/tags/tag_detail.html:43
 #: contuga/contrib/transactions/filters.py:38
-#: contuga/contrib/transactions/forms.py:171
+#: contuga/contrib/transactions/forms.py:185
 #: contuga/contrib/transactions/models.py:34
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:6
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_list.html:21
@@ -176,6 +176,7 @@ msgstr "Сума"
 #: contuga/contrib/accounts/templates/accounts/account_detail.html:44
 #: contuga/contrib/analytics/forms.py:23
 #: contuga/contrib/categories/models.py:32
+#: contuga/contrib/receipts/models.py:99
 #: contuga/contrib/transactions/models.py:46
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:57
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_list.html:23
@@ -188,7 +189,7 @@ msgstr "Категория"
 #: contuga/contrib/tags/models.py:21
 #: contuga/contrib/tags/templates/tags/tag_list.html:4
 #: contuga/contrib/tags/templates/tags/tag_list.html:35
-#: contuga/contrib/transactions/forms.py:20
+#: contuga/contrib/transactions/forms.py:21
 #: contuga/contrib/transactions/models.py:51
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:65
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_list.html:24
@@ -202,7 +203,7 @@ msgstr "Тагове"
 #: contuga/contrib/categories/templates/categories/category_detail.html:46
 #: contuga/contrib/tags/templates/tags/tag_detail.html:45
 #: contuga/contrib/transactions/filters.py:39
-#: contuga/contrib/transactions/forms.py:175
+#: contuga/contrib/transactions/forms.py:189
 #: contuga/contrib/transactions/models.py:76
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:77
 #: contuga/tests/mixins/transaction_detail_page_mixin.py:77
@@ -217,7 +218,7 @@ msgstr "Дата"
 #: contuga/contrib/tags/templates/tags/tag_detail.html:47
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:85
 #: contuga/models.py:7 contuga/tests/mixins/transaction_detail_page_mixin.py:89
-#: contuga/tests/test_accounts_e2e.py:211
+#: contuga/tests/test_accounts_e2e.py:216
 msgid "Updated at"
 msgstr "Обновен на"
 
@@ -239,8 +240,8 @@ msgstr "Добави сметка"
 #: contuga/contrib/currencies/templates/currencies/currency_form.html:16
 #: contuga/contrib/settings/templates/settings/settings_form.html:21
 #: contuga/contrib/tags/templates/tags/tag_form.html:14
-#: contuga/contrib/transactions/templates/transactions/includes/transaction_create_form.html:44
-#: contuga/contrib/transactions/templates/transactions/transaction_form.html:42
+#: contuga/contrib/transactions/templates/transactions/includes/transaction_create_form.html:45
+#: contuga/contrib/transactions/templates/transactions/transaction_form.html:43
 msgctxt "verb"
 msgid "Save"
 msgstr "Запиши"
@@ -274,27 +275,27 @@ msgstr "Няма открити сметки"
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:49
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_statistics.html:16
 #: contuga/tests/mixins/transaction_detail_page_mixin.py:62
-#: contuga/tests/test_accounts_e2e.py:185
+#: contuga/tests/test_accounts_e2e.py:190
 msgid "Currency"
 msgstr "Валута"
 
 #: contuga/contrib/accounts/templates/accounts/account_list.html:58
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:30
-#: contuga/tests/test_accounts_e2e.py:219
+#: contuga/tests/test_accounts_e2e.py:224
 msgid "Status"
 msgstr "Статус"
 
 #: contuga/contrib/accounts/templates/accounts/account_list.html:82
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:33
-#: contuga/tests/test_accounts_e2e.py:137
-#: contuga/tests/test_accounts_e2e.py:220
+#: contuga/tests/test_accounts_e2e.py:142
+#: contuga/tests/test_accounts_e2e.py:225
 msgid "Active"
 msgstr "Активна"
 
 #: contuga/contrib/accounts/templates/accounts/account_list.html:84
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:35
-#: contuga/tests/test_accounts_e2e.py:137
-#: contuga/tests/test_accounts_e2e.py:220
+#: contuga/tests/test_accounts_e2e.py:142
+#: contuga/tests/test_accounts_e2e.py:225
 msgid "Archived"
 msgstr "Архивирана"
 
@@ -314,7 +315,7 @@ msgstr "Промяна"
 #: contuga/contrib/tags/templates/tags/tag_list.html:53
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:81
 #: contuga/models.py:6 contuga/tests/mixins/transaction_detail_page_mixin.py:82
-#: contuga/tests/test_accounts_e2e.py:203
+#: contuga/tests/test_accounts_e2e.py:208
 msgid "Created at"
 msgstr "Създаден на"
 
@@ -433,7 +434,7 @@ msgid "Clear"
 msgstr "Изчисти"
 
 #: contuga/contrib/analytics/templates/analytics/analytics.html:173
-#: contuga/contrib/transactions/forms.py:167
+#: contuga/contrib/transactions/forms.py:181
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:59
 msgid "From"
 msgstr "От"
@@ -728,26 +729,26 @@ msgstr "Gemini"
 msgid "OpenAI-compatible"
 msgstr "Съвместим с OpenAI"
 
-#: contuga/contrib/receipts/documents.py:143
+#: contuga/contrib/receipts/documents.py:147
 msgid "Upload a valid receipt. The file is corrupted or can't be read."
 msgstr ""
 "Качете валидна касова бележка. Файлът е повреден или не може да бъде "
 "прочетен."
 
-#: contuga/contrib/receipts/documents.py:151
+#: contuga/contrib/receipts/documents.py:155
 msgid "This file type isn't supported. Upload a photo, a PDF or a text file."
 msgstr "Този тип файл не се поддържа. Качете снимка, PDF или текстов файл."
 
-#: contuga/contrib/receipts/documents.py:154
+#: contuga/contrib/receipts/documents.py:158
 msgid "This file type isn't supported."
 msgstr "Този тип файл не се поддържа."
 
-#: contuga/contrib/receipts/documents.py:162
+#: contuga/contrib/receipts/documents.py:166
 #, python-format
 msgid "The file is too large. The maximum size is %(max_mb)s MB."
 msgstr "Файлът е твърде голям. Максималният размер е %(max_mb)s MB."
 
-#: contuga/contrib/receipts/documents.py:215
+#: contuga/contrib/receipts/documents.py:219
 msgid ""
 "The PDF is password-protected or encrypted. Upload an unprotected copy, a "
 "photo or a screenshot of the receipt."
@@ -755,12 +756,12 @@ msgstr ""
 "PDF файлът е защитен с парола или е криптиран. Качете незащитено копие, "
 "снимка или екранна снимка на касовата бележка."
 
-#: contuga/contrib/receipts/documents.py:226
+#: contuga/contrib/receipts/documents.py:230
 #, python-format
 msgid "The PDF has too many pages. The maximum is %(max_pages)s."
 msgstr "PDF файлът има твърде много страници. Максимумът е %(max_pages)s."
 
-#: contuga/contrib/receipts/documents.py:289
+#: contuga/contrib/receipts/documents.py:327
 #, python-format
 msgid "The text file is too large. The maximum size is %(max_kb)s KB."
 msgstr "Текстовият файл е твърде голям. Максималният размер е %(max_kb)s KB."
@@ -846,13 +847,13 @@ msgstr "Този базов URL адрес не е позволен."
 msgid "The model is required for this provider."
 msgstr "Моделът е задължителен за този доставчик."
 
-#: contuga/contrib/receipts/extractors/openai_compatible.py:195
+#: contuga/contrib/receipts/extractors/openai_compatible.py:198
 msgid ""
-"This PDF has no text that can be read, for example because it's a scan. "
-"Upload a photo or a screenshot of the receipt instead."
+"This PDF can't be read. Upload a photo or a screenshot of the receipt "
+"instead."
 msgstr ""
-"Този PDF файл няма текст, който може да бъде прочетен, например защото е "
-"сканиран. Вместо това качете снимка или екранна снимка на касовата бележка."
+"Този PDF файл не може да бъде прочетен. Качете снимка или екранна снимка на "
+"касовата бележка."
 
 #: contuga/contrib/receipts/extractors/prompt.py:255
 msgid "The model's answer could not be read."
@@ -904,7 +905,8 @@ msgstr "Изображението има твърде много пиксели
 msgid "Upload a valid image. The file is not an image or is corrupted."
 msgstr "Качете валидно изображение. Файлът не е изображение или е повреден."
 
-#: contuga/contrib/receipts/models.py:18 contuga/contrib/users/models.py:35
+#: contuga/contrib/receipts/models.py:18 contuga/contrib/receipts/models.py:92
+#: contuga/contrib/users/models.py:35
 msgid "User"
 msgstr "Потребител"
 
@@ -930,18 +932,6 @@ msgstr "Достъп до AI доставчик"
 msgid "AI provider credentials"
 msgstr "Достъпи до AI доставчици"
 
-#: contuga/contrib/receipts/models.py:94
-msgid "Merchant"
-msgstr "Търговец"
-
-#: contuga/contrib/receipts/models.py:104
-msgid "Merchant category rule"
-msgstr "Категория за търговец"
-
-#: contuga/contrib/receipts/models.py:105
-msgid "Merchant category rules"
-msgstr "Категории за търговци"
-
 #: contuga/contrib/receipts/models.py:59
 msgid "Unreadable, please enter the key again"
 msgstr "Не може да бъде прочетен, моля, въведете ключа отново"
@@ -958,6 +948,18 @@ msgstr ""
 #: contuga/contrib/receipts/models.py:77
 msgid "The API key is required for this provider."
 msgstr "API ключът е задължителен за този доставчик."
+
+#: contuga/contrib/receipts/models.py:94
+msgid "Merchant"
+msgstr "Търговец"
+
+#: contuga/contrib/receipts/models.py:104
+msgid "Merchant category rule"
+msgstr "Категория за търговец"
+
+#: contuga/contrib/receipts/models.py:105
+msgid "Merchant category rules"
+msgstr "Категории за търговци"
 
 #: contuga/contrib/receipts/parsing.py:36 contuga/contrib/receipts/views.py:170
 msgid "Too many requests. Try again later."
@@ -980,12 +982,12 @@ msgstr "Достъпът не може да бъде проверен."
 msgid "Unknown provider."
 msgstr "Непознат доставчик."
 
-#: contuga/contrib/receipts/suggestions.py:115
+#: contuga/contrib/receipts/suggestions.py:116
 #, python-format
 msgid "The total read from the receipt (%(total)s) was ignored."
 msgstr "Сумата, прочетена от касовата бележка (%(total)s), е пренебрегната."
 
-#: contuga/contrib/receipts/suggestions.py:129
+#: contuga/contrib/receipts/suggestions.py:130
 #, python-format
 msgid ""
 "The date read from the receipt (%(date)s) is in the future and was ignored."
@@ -993,18 +995,18 @@ msgstr ""
 "Датата, прочетена от касовата бележка (%(date)s), е в бъдещето и е "
 "пренебрегната."
 
-#: contuga/contrib/receipts/suggestions.py:135
+#: contuga/contrib/receipts/suggestions.py:136
 #, python-format
 msgid "The date read from the receipt (%(date)s) is too old and was ignored."
 msgstr ""
 "Датата, прочетена от касовата бележка (%(date)s), е твърде стара и е "
 "пренебрегната."
 
-#: contuga/contrib/receipts/suggestions.py:159
+#: contuga/contrib/receipts/suggestions.py:169
 msgid "The suggested category isn't one of your categories and was ignored."
 msgstr "Предложената категория не е сред вашите категории и е пренебрегната."
 
-#: contuga/contrib/receipts/suggestions.py:228
+#: contuga/contrib/receipts/suggestions.py:238
 #, python-format
 msgid ""
 "The receipt is in %(currency)s, which doesn't match the currency of the "
@@ -1013,7 +1015,7 @@ msgstr ""
 "Касовата бележка е в %(currency)s, което не съвпада с валутата на избраната "
 "сметка."
 
-#: contuga/contrib/receipts/suggestions.py:235
+#: contuga/contrib/receipts/suggestions.py:245
 #, python-format
 msgid "You have no active account in %(currency)s."
 msgstr "Нямате активна сметка в %(currency)s."
@@ -1072,6 +1074,10 @@ msgstr "Заявката е невалидна."
 msgid "Enter the base URL first."
 msgstr "Първо въведете базовия URL адрес."
 
+#: contuga/contrib/receipts/views.py:212
+msgid "The API key works."
+msgstr "API ключът работи."
+
 #: contuga/contrib/settings/models.py:28
 #: contuga/contrib/settings/templates/settings/settings_detail.html:16
 msgid "Default category for incomes"
@@ -1108,8 +1114,8 @@ msgstr "Попълвай категорията от касовите бележ
 
 #: contuga/contrib/settings/models.py:65
 msgid ""
-"Send your expenditure categories to the provider so the category is suggested"
-" from the items on the receipt."
+"Send your expenditure categories to the provider so the category is "
+"suggested from the items on the receipt."
 msgstr ""
 "Изпраща разходните ви категории на доставчика, за да се предложи категория "
 "според артикулите в касовата бележка."
@@ -1139,8 +1145,8 @@ msgid ""
 "characters. Examples: “Restaurants and cafés go to the Eating out category.” "
 "“Write descriptions in English.” “Ignore deposit and bottle-return lines.”"
 msgstr ""
-"Незадължителни предпочитания за AI модела, който чете касовите ви бележки, до"
-" {max_length} знака. Примери: „Ресторантите и кафенетата да са в категория "
+"Незадължителни предпочитания за AI модела, който чете касовите ви бележки, "
+"до {max_length} знака. Примери: „Ресторантите и кафенетата да са в категория "
 "Хранене навън.“ „Пиши описанията на английски.“ „Пренебрегвай редовете за "
 "депозит и връщане на бутилки.“"
 
@@ -1198,11 +1204,15 @@ msgstr "Замени"
 msgid "Add"
 msgstr "Добави"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:88
+#: contuga/contrib/settings/templates/settings/settings_detail.html:89
+msgid "Test"
+msgstr "Провери"
+
+#: contuga/contrib/settings/templates/settings/settings_detail.html:92
 msgid "Remove"
 msgstr "Премахни"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:99
+#: contuga/contrib/settings/templates/settings/settings_detail.html:103
 msgid ""
 "Receipt images are sent to the provider you choose. Gemini's free tier and "
 "some OpenAI-compatible hosts may use submitted data for training. A local "
@@ -1213,11 +1223,11 @@ msgstr ""
 "използват изпратените данни за обучение. С локален Ollama данните ви остават "
 "на вашия компютър."
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:102
+#: contuga/contrib/settings/templates/settings/settings_detail.html:106
 msgid "Get a Gemini key from"
 msgstr "Вземете ключ за Gemini от"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:104
+#: contuga/contrib/settings/templates/settings/settings_detail.html:108
 msgid "or a Claude key from the"
 msgstr "или ключ за Claude от"
 
@@ -1302,31 +1312,31 @@ msgstr "Максимална сума"
 msgid "Descripton"
 msgstr "Описание"
 
-#: contuga/contrib/transactions/forms.py:100
-#: contuga/contrib/transactions/forms.py:136
+#: contuga/contrib/transactions/forms.py:107
+#: contuga/contrib/transactions/forms.py:150
 msgid "Invalid tags"
 msgstr "Невалидни тагове"
 
-#: contuga/contrib/transactions/forms.py:160
+#: contuga/contrib/transactions/forms.py:174
 msgid "Invalid date range"
 msgstr "Невалиден времеви диапазон"
 
-#: contuga/contrib/transactions/forms.py:169
+#: contuga/contrib/transactions/forms.py:183
 msgctxt "preposition, towards"
 msgid "To"
 msgstr "Към"
 
-#: contuga/contrib/transactions/forms.py:172
+#: contuga/contrib/transactions/forms.py:186
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:33
 msgid "Exchange rate"
 msgstr "Обменен курс"
 
-#: contuga/contrib/transactions/forms.py:199
+#: contuga/contrib/transactions/forms.py:213
 #: contuga/contrib/transactions/tests/test_transfer_form.py:134
 msgid "The two accounts shouldn't be the same."
 msgstr "Двете сметки трябва да бъдат различни."
 
-#: contuga/contrib/transactions/forms.py:205
+#: contuga/contrib/transactions/forms.py:219
 #: contuga/contrib/transactions/tests/test_transfer_form.py:115
 msgid ""
 "You need to specify exchange rate if the two accounts are of different "
@@ -1364,7 +1374,7 @@ msgid "Tags were added from the receipt."
 msgstr "Добавени са тагове от касовата бележка."
 
 #: contuga/contrib/transactions/templates/transactions/includes/receipt_scan.html:8
-#: contuga/contrib/transactions/templates/transactions/includes/receipt_scan.html:142
+#: contuga/contrib/transactions/templates/transactions/includes/receipt_scan.html:144
 msgid "Set up receipt scanning"
 msgstr "Настройте сканирането на касови бележки"
 
@@ -1525,7 +1535,7 @@ msgstr "Успешна активация"
 
 #: contuga/contrib/users/templates/users/activation_complete.html:10
 #: contuga/contrib/users/tests/test_views.py:82
-#: contuga/tests/test_registration_e2e.py:116
+#: contuga/tests/test_registration_e2e.py:121
 msgid "Your activation was successful"
 msgstr "Активацията беше успешна."
 
@@ -1553,7 +1563,7 @@ msgstr "Активирай акаунта"
 #: contuga/contrib/users/templates/users/login.html:25
 #: contuga/contrib/users/templates/users/registration_form.html:19
 #: contuga/templates/base/includes/footer.html:126
-#: contuga/templates/base/includes/navigation.html:137
+#: contuga/templates/base/includes/navigation.html:138
 msgid "Login"
 msgstr "Вход"
 
@@ -1564,7 +1574,7 @@ msgstr "Все още нямате акаунт?"
 #: contuga/contrib/users/templates/users/login.html:23
 #: contuga/contrib/users/templates/users/registration_form.html:22
 #: contuga/templates/base/includes/footer.html:133
-#: contuga/templates/base/includes/navigation.html:142
+#: contuga/templates/base/includes/navigation.html:143
 msgid "Register"
 msgstr "Регистрация"
 
@@ -1625,8 +1635,8 @@ msgid ""
 "Please enter your new password twice so we can verify you typed it in "
 "correctly."
 msgstr ""
-"Моля, попълнете своята нова парола два пъти, за да сме сигурни, че е въведена"
-" правилно."
+"Моля, попълнете своята нова парола два пъти, за да сме сигурни, че е "
+"въведена правилно."
 
 #: contuga/contrib/users/templates/users/password_reset_confirm.html:17
 msgid "Change my password"
@@ -1662,8 +1672,8 @@ msgid ""
 "You're receiving this email because you requested a password reset for your "
 "user account at %(site_name)s."
 msgstr ""
-"Получавате това писмо, защото сте подали заявка за възстановяване на паролата"
-" на своя потребител в %(site_name)s."
+"Получавате това писмо, защото сте подали заявка за възстановяване на "
+"паролата на своя потребител в %(site_name)s."
 
 #: contuga/contrib/users/templates/users/password_reset_email.html:7
 msgid "Please go to the following page and choose a new password:"
@@ -1705,7 +1715,7 @@ msgstr "Успешна регистрация"
 
 #: contuga/contrib/users/templates/users/registration_complete.html:10
 #: contuga/contrib/users/tests/test_views.py:46
-#: contuga/tests/test_registration_e2e.py:78
+#: contuga/tests/test_registration_e2e.py:83
 msgid ""
 "Your registration is successful. An activation link has been sent to your "
 "email."
@@ -1841,7 +1851,7 @@ msgid "Change password"
 msgstr "Промени парола"
 
 #: contuga/templates/base/includes/footer.html:140
-#: contuga/templates/base/includes/navigation.html:147
+#: contuga/templates/base/includes/navigation.html:148
 msgid "Reset password"
 msgstr "Забравена парола"
 
@@ -1858,7 +1868,7 @@ msgctxt "masculine"
 msgid "Add new"
 msgstr "Добави нов"
 
-#: contuga/templates/base/includes/navigation.html:126
+#: contuga/templates/base/includes/navigation.html:128
 msgid "Logout"
 msgstr "Изход"
 
@@ -1866,7 +1876,7 @@ msgstr "Изход"
 msgid "Authentication credentials were not provided."
 msgstr "Данните за автентификация не бяха предоставени."
 
-#: contuga/tests/test_registration_e2e.py:108
+#: contuga/tests/test_registration_e2e.py:113
 msgid "The account you attempted to activate is invalid."
 msgstr "Акаунтът, който се опитахте да активирате, е невалиден."
 
