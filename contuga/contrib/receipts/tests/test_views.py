@@ -140,6 +140,46 @@ class CredentialViewTests(TestCase, TestMixin):
         self.assertNotContains(response, credential.encrypted_api_key)
         self.assertContains(response, "••••1234")
 
+    def test_settings_detail_has_test_button_for_saved_credentials(self):
+        self.make_credential()
+        response = self.client.get(reverse("settings:detail"))
+        self.assertContains(
+            response, reverse("receipts:credential-test", args=[constants.CLAUDE])
+        )
+        self.assertNotContains(
+            response, reverse("receipts:credential-test", args=[constants.GEMINI])
+        )
+
+    def test_test_records_verification_and_shows_success(self):
+        credential = self.make_credential()
+        test_url = reverse("receipts:credential-test", args=[constants.CLAUDE])
+
+        response = self.client.post(test_url, follow=True)
+
+        self.assertRedirects(response, reverse("settings:detail"))
+        self.assertContains(response, "The API key works.")
+        credential.refresh_from_db()
+        self.assertIsNotNone(credential.last_verified_at)
+
+    def test_test_shows_error_for_invalid_key(self):
+        credential = self.make_credential(key="invalid")
+        test_url = reverse("receipts:credential-test", args=[constants.CLAUDE])
+
+        response = self.client.post(test_url, follow=True)
+
+        self.assertRedirects(response, reverse("settings:detail"))
+        self.assertContains(response, "alert-danger")
+        self.assertNotContains(response, "The API key works.")
+        credential.refresh_from_db()
+        self.assertIsNone(credential.last_verified_at)
+
+    def test_test_without_credential_is_404(self):
+        self.make_credential(user=self.create_user(email="jane.doe@example.com"))
+        test_url = reverse("receipts:credential-test", args=[constants.CLAUDE])
+
+        self.assertEqual(self.client.post(test_url).status_code, 404)
+        self.assertEqual(self.client.get(test_url).status_code, 405)
+
 
 @override_settings(RECEIPT_ALLOW_PRIVATE_ENDPOINTS=False)
 class OpenAICompatibleViewTests(TestCase, TestMixin):

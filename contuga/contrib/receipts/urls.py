@@ -10,6 +10,11 @@ urlpatterns = [
         name="models",
     ),
     path(
+        "<str:provider>/test/",
+        views.CredentialTestView.as_view(),
+        name="credential-test",
+    ),
+    path(
         "<str:provider>/delete/",
         views.CredentialDeleteView.as_view(),
         name="credential-delete",

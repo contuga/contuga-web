@@ -7,7 +7,7 @@ from django.contrib.auth import mixins
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.http import Http404, JsonResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -195,6 +195,22 @@ class ModelListView(mixins.LoginRequiredMixin, ProviderMixin, generic.View):
                 "default": django_settings.RECEIPT_DEFAULT_MODELS.get(provider, ""),
             }
         )
+
+
+class CredentialTestView(mixins.LoginRequiredMixin, ProviderMixin, generic.View):
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        credential = self.get_credential()
+        if credential is None:
+            raise Http404
+        try:
+            services.reverify_credential(credential)
+        except ValidationError as e:
+            messages.error(request, " ".join(e.messages))
+        else:
+            messages.success(request, _("The API key works."))
+        return redirect("settings:detail")
 
 
 class CredentialDeleteView(
