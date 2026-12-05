@@ -21,7 +21,6 @@ from .utils import (
     CONTEXT_OFF,
     JPEG,
     JPEG_INPUT,
-    PDF,
     RECEIPT_JSON,
     RECEIPT_TEXT,
     TEXT_INPUT,
@@ -403,23 +402,41 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
         self.assertNotIn("image_url", json.dumps(body))
         self.assertNotIn('"file"', json.dumps(body))
 
-    def test_scanned_pdf_asks_for_a_photo(self, getaddrinfo):
+    def test_scanned_pdf_is_sent_as_page_images(self, getaddrinfo):
+        receipt = ReceiptInput(kind="pdf", data=make_pdf_bytes(lines=(), pages=2))
+        extractor = self.extractor(completion(json.dumps(RECEIPT_JSON)))
+        extractor.extract(receipt, CONTEXT)
+
+        instructions, *pages = self.transport.json_bodies()[0]["messages"][1]["content"]
+        self.assertEqual(instructions["type"], "text")
+        self.assertEqual(len(pages), 2)
+        for page in pages:
+            self.assertEqual(page["type"], "image_url")
+            self.assertTrue(
+                page["image_url"]["url"].startswith("data:image/jpeg;base64,")
+            )
+
+    def test_unrenderable_pdf_without_text_asks_for_a_photo(self, getaddrinfo):
         receipt = ReceiptInput(kind="pdf", data=make_pdf_bytes(lines=()))
         extractor = self.extractor()
-        with self.assertRaises(ExtractionFailed) as cm:
-            extractor.extract(receipt, CONTEXT)
+        with mock.patch.object(
+            openai_compatible.documents, "render_pdf_pages", return_value=[]
+        ):
+            with self.assertRaises(ExtractionFailed) as cm:
+                extractor.extract(receipt, CONTEXT)
         self.assertIn("photo or a screenshot", str(cm.exception))
         self.assertEqual(self.transport.requests, [])
 
-    def test_whitespace_only_text_layer_asks_for_a_photo(self, getaddrinfo):
-        receipt = ReceiptInput(kind="pdf", data=PDF)
-        extractor = self.extractor()
+    def test_whitespace_only_text_layer_falls_back_to_page_images(self, getaddrinfo):
+        receipt = ReceiptInput(kind="pdf", data=make_pdf_bytes())
+        extractor = self.extractor(completion(json.dumps(RECEIPT_JSON)))
         with mock.patch.object(
             openai_compatible.documents, "extract_pdf_text", return_value=" \n\t "
         ):
-            with self.assertRaises(ExtractionFailed):
-                extractor.extract(receipt, CONTEXT)
-        self.assertEqual(self.transport.requests, [])
+            extractor.extract(receipt, CONTEXT)
+
+        _, page = self.transport.json_bodies()[0]["messages"][1]["content"]
+        self.assertEqual(page["type"], "image_url")
 
     def test_text_is_sent_as_text(self, getaddrinfo):
         extractor = self.extractor(completion(json.dumps(RECEIPT_JSON)))

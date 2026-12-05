@@ -179,31 +179,33 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
     def _text_part(text):
         return {"type": "text", "text": prompt.receipt_text_block(text)}
 
-    def _receipt_part(self, receipt):
-        """The receipt's own content part, separate from the instructions.
+    def _receipt_parts(self, receipt):
+        """The receipt's own content parts, separate from the instructions.
 
         Support for PDF input varies between servers, so a PDF is sent as its
-        text layer. A PDF without one (a scan) can't be read here.
+        text layer, or as page images when it has none (a scan).
         """
         if receipt.kind == documents.KIND_IMAGE:
-            return self._image_part(receipt.data, receipt.mime_type)
+            return [self._image_part(receipt.data, receipt.mime_type)]
         if receipt.kind == documents.KIND_PDF:
             text = documents.extract_pdf_text(receipt.data)
-            if not text.strip():
+            if text.strip():
+                return [self._text_part(text)]
+            pages = documents.render_pdf_pages(receipt.data)
+            if not pages:
                 raise ExtractionFailed(
                     _(
-                        "This PDF has no text that can be read, for example "
-                        "because it's a scan. Upload a photo or a screenshot "
+                        "This PDF can't be read. Upload a photo or a screenshot "
                         "of the receipt instead."
                     )
                 )
-            return self._text_part(text)
+            return [self._image_part(page, "image/jpeg") for page in pages]
         if receipt.kind == documents.KIND_TEXT:
-            return self._text_part(receipt.text)
+            return [self._text_part(receipt.text)]
         raise base.unsupported_receipt_error()
 
     def extract(self, receipt, context):
-        receipt_part = self._receipt_part(receipt)
+        receipt_parts = self._receipt_parts(receipt)
         completion = self._create_with_fallback(
             prompt.schema_for(context),
             messages=[
@@ -212,7 +214,7 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
                     "role": "user",
                     "content": [
                         {"type": "text", "text": prompt.build_user_prompt(context)},
-                        receipt_part,
+                        *receipt_parts,
                     ],
                 },
             ],

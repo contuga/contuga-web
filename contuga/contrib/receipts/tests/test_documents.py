@@ -1,11 +1,19 @@
+from io import BytesIO
 from unittest import mock
 
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, override_settings
+from PIL import Image
 
 from .. import documents
-from ..documents import ReceiptInput, detect_kind, extract_pdf_text, prepare_receipt
+from ..documents import (
+    ReceiptInput,
+    detect_kind,
+    extract_pdf_text,
+    prepare_receipt,
+    render_pdf_pages,
+)
 from .helpers import (
     RECEIPT_TEXT,
     make_encrypted_pdf_bytes,
@@ -239,6 +247,26 @@ class ExtractPdfTextTests(SimpleTestCase):
         with mock.patch.object(documents, "MAX_EXTRACTED_TEXT_CHARS", 30):
             text = extract_pdf_text(make_pdf_bytes(lines=["y" * 20] * 3, pages=3))
         self.assertEqual(len(text), 30)
+
+
+class RenderPdfPagesTests(SimpleTestCase):
+    def test_pages_are_rendered_as_jpegs_fitting_the_photo_size(self):
+        pages = render_pdf_pages(make_pdf_bytes(lines=(), pages=2))
+
+        self.assertEqual(len(pages), 2)
+        for page in pages:
+            with Image.open(BytesIO(page)) as image:
+                self.assertEqual(image.format, "JPEG")
+                # The 300x400 pt page is scaled to fit 1600 px.
+                self.assertEqual(image.size, (1200, 1600))
+
+    @override_settings(RECEIPT_MAX_PDF_PAGES=2)
+    def test_page_count_is_capped(self):
+        self.assertEqual(len(render_pdf_pages(make_pdf_bytes(pages=3))), 2)
+
+    def test_broken_or_encrypted_pdf_renders_nothing(self):
+        self.assertEqual(render_pdf_pages(b"%PDF-1.4\ngarbage"), [])
+        self.assertEqual(render_pdf_pages(make_encrypted_pdf_bytes()), [])
 
 
 class ReceiptInputTests(SimpleTestCase):

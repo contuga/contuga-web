@@ -5,6 +5,7 @@ client-supplied filename and content type are never trusted.
 """
 
 import re
+import threading
 import unicodedata
 from dataclasses import dataclass
 from io import BytesIO
@@ -14,7 +15,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.utils.translation import gettext_lazy as _
 
-from .images import _get_size, prepare_receipt_image
+from .images import JPEG_QUALITY, MAX_DIMENSION, _get_size, prepare_receipt_image
 
 KIND_IMAGE = "image"
 KIND_PDF = "pdf"
@@ -35,6 +36,9 @@ EXTENSIONS = {KIND_IMAGE: "jpg", KIND_PDF: "pdf", KIND_TEXT: "txt"}
 # The `accept` attribute of the receipt file inputs. Only a hint for the
 # browser's file picker: the server decides by content.
 RECEIPT_ACCEPT = "image/*,application/pdf,text/plain"
+
+# Rendered PDF pages are never upscaled beyond this resolution.
+MAX_RENDER_DPI = 300
 
 # Text extracted from a PDF's text layer is capped at this many characters.
 MAX_EXTRACTED_TEXT_CHARS = 100 * 1024
@@ -256,6 +260,40 @@ def extract_pdf_text(data):
         return ""
     text = normalize_text("\n".join(parts))
     return text[:MAX_EXTRACTED_TEXT_CHARS]
+
+
+# pdfium isn't thread-safe, and the development server is threaded.
+_pdfium_lock = threading.Lock()
+
+
+def render_pdf_pages(data):
+    """Render a PDF's pages as JPEG images for providers that can't read PDFs.
+
+    Each page is scaled to fit MAX_DIMENSION, like a photo. Returns an empty
+    list for a PDF that can't be rendered.
+    """
+    import pypdfium2 as pdfium
+
+    images = []
+    with _pdfium_lock:
+        try:
+            pdf = pdfium.PdfDocument(data)
+        except pdfium.PdfiumError:
+            return []
+        try:
+            for index in range(min(len(pdf), settings.RECEIPT_MAX_PDF_PAGES)):
+                page = pdf[index]
+                longest_side = max(page.get_size()) or 1
+                scale = min(MAX_DIMENSION / longest_side, MAX_RENDER_DPI / 72)
+                image = page.render(scale=scale).to_pil().convert("RGB")
+                output = BytesIO()
+                image.save(output, format="JPEG", quality=JPEG_QUALITY, optimize=True)
+                images.append(output.getvalue())
+        except pdfium.PdfiumError:
+            return []
+        finally:
+            pdf.close()
+    return images
 
 
 # --- Text --------------------------------------------------------------------
