@@ -305,3 +305,15 @@ class TransactionListTestCase(APITestCase, TestMixin):
         # Assert new transaction is not created
         new_transaction_count = Transaction.objects.count()
         self.assertEqual(new_transaction_count, old_transaction_count)
+
+    def test_schema_documents_transaction_endpoints(self):
+        response = APIClient().get(reverse("schema"), {"format": "json"})
+
+        self.assertEqual(response.status_code, 200)
+        operations = response.json()["paths"][reverse("transaction-list")]
+        ok_response = operations["get"]["responses"]["200"]
+        self.assertIn(
+            "PaginatedTransactionList",
+            ok_response["content"]["application/json"]["schema"]["$ref"],
+        )
+        self.assertIn("requestBody", operations["post"])

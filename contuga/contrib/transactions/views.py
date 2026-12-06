@@ -381,10 +381,15 @@ class TransactionViewSet(OnlyAuthoredByCurrentUserMixin, viewsets.ModelViewSet):
         return permission_classes
 
     def get_queryset(self):
+        # drf-spectacular introspects views with an anonymous user
+        if getattr(self, "swagger_fake_view", False):
+            return models.Transaction.objects.none()
         return models.Transaction.objects.filter(author=self.request.user)
 
     def get_serializer(self, *args, **kwargs):
         serializer = super().get_serializer(*args, **kwargs)
+        if getattr(self, "swagger_fake_view", False):
+            return serializer
         if self.request.method in ("POST", "PUT", "PATCH"):
             category_field = serializer.fields["category"]
 
