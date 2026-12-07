@@ -8,6 +8,7 @@ from django.utils import timezone, translation
 from django.utils.html import json_script
 from django.utils.translation import gettext_lazy as _
 
+from contuga.contrib.budgets.models import Budget
 from contuga.mixins import TestMixin
 
 from .. import constants, utils, views
@@ -639,6 +640,22 @@ class AnalyticsTestCase(TestCase, TestMixin):
         )
         self.assertContains(response, f"1,000.00 {self.currency.code}")
         self.assertContains(response, 'id="overview-data"')
+
+    def test_overview_shows_budgets(self):
+        category = self.create_category(name="Food")
+        Budget.objects.create(
+            author=self.user,
+            category=category,
+            currency=self.currency,
+            amount=Decimal("100"),
+        )
+        self.create_expenditure(amount=Decimal("120"), category=category)
+
+        response = self.client.get(reverse("analytics:list"))
+
+        month = timezone.localdate().strftime("%B %Y")
+        self.assertContains(response, f"Budgets for {month}")
+        self.assertContains(response, f"Over by 20.00 {self.currency.code}")
 
     def test_overview_is_hidden_for_a_category_report(self):
         category = self.create_category()

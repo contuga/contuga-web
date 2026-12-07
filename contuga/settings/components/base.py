@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     "contuga.contrib.settings.apps.SettingsConfig",
     "contuga.contrib.tags.apps.TagsConfig",
     "contuga.contrib.receipts.apps.ReceiptsConfig",
+    "contuga.contrib.budgets.apps.BudgetsConfig",
 ]
 
 MIDDLEWARE = [

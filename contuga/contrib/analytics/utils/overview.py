@@ -5,6 +5,8 @@ from dateutil.relativedelta import relativedelta
 from django.db.models import F, Q, Window
 from django.db.models.functions import RowNumber
 
+# A module import: budgets.utils imports analytics.utils.aggregates.
+from contuga.contrib.budgets import utils as budget_utils
 from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
 from contuga.contrib.transactions.models import Transaction
 
@@ -46,9 +48,12 @@ def generate_overview(user, start_date=None, end_date=None, report_unit=None):
     )
     tags = get_tag_spending(expenditures)
     largest = get_largest_expenditures(expenditures)
+    budget_month = end_date.replace(day=1)
+    budgets = get_budgets(user, budget_month, end_date)
 
     return {
         "report_unit": report_unit,
+        "budget_month": budget_month,
         "period": {"start_date": start_date, "end_date": end_date},
         "previous_period": {
             "start_date": previous_start_date,
@@ -60,6 +65,7 @@ def generate_overview(user, start_date=None, end_date=None, report_unit=None):
                 **spending.get(key, empty_spending(start_date, end_date, report_unit)),
                 "tags": tags.get(key, []),
                 "largest_expenditures": largest.get(key, []),
+                "budgets": budgets.get(key, []),
             }
             for key, summary in totals.items()
         ],
@@ -269,6 +275,15 @@ def get_largest_expenditures(expenditures):
 
 def currency_key(row):
     return tuple(row[field] for field in CURRENCY_FIELDS)
+
+
+def get_budgets(user, start_date, end_date):
+    budgets = {}
+    for budget in budget_utils.get_budget_status(user, start_date, end_date):
+        key = (budget["currency"]["code"], budget["currency"]["name"])
+        budgets.setdefault(key, []).append(budget)
+
+    return budgets
 
 
 def get_total_balances(account_reports):

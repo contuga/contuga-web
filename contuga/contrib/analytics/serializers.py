@@ -1,6 +1,8 @@
 from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
+from contuga.contrib.budgets import utils as budget_utils
+
 from .constants import REPORT_UNIT_CHOICES
 
 
@@ -96,6 +98,27 @@ class ExpenditureSerializer(serializers.Serializer):
     account = serializers.CharField()
 
 
+class BudgetCategorySerializer(serializers.Serializer):
+    pk = serializers.UUIDField()
+    name = serializers.CharField()
+
+
+class BudgetStatusSerializer(serializers.Serializer):
+    pk = serializers.UUIDField()
+    category = BudgetCategorySerializer()
+    amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+    spent = serializers.DecimalField(max_digits=14, decimal_places=2)
+    remaining = serializers.DecimalField(
+        max_digits=14, decimal_places=2, help_text="Negative when overspent."
+    )
+    ratio = serializers.DecimalField(
+        max_digits=7, decimal_places=1, help_text="Spent as a percentage of amount."
+    )
+    status = serializers.ChoiceField(
+        choices=[budget_utils.ON_TRACK, budget_utils.NEARLY_SPENT, budget_utils.OVER]
+    )
+
+
 class CurrencyOverviewSerializer(SummarySerializer):
     currency = CurrencySerializer()
     previous = SummarySerializer()
@@ -106,10 +129,16 @@ class CurrencyOverviewSerializer(SummarySerializer):
         help_text="A transaction with several tags counts towards each of them.",
     )
     largest_expenditures = ExpenditureSerializer(many=True)
+    budgets = BudgetStatusSerializer(
+        many=True, help_text="Spending against each budget in budget_month."
+    )
 
 
 class OverviewSerializer(serializers.Serializer):
     report_unit = serializers.ChoiceField(choices=REPORT_UNIT_CHOICES)
+    budget_month = serializers.DateField(
+        help_text="The month of end_date. Budgets count from its 1st to end_date."
+    )
     period = PeriodSerializer()
     previous_period = PeriodSerializer()
     currencies = CurrencyOverviewSerializer(many=True)

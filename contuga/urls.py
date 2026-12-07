@@ -26,6 +26,7 @@ from rest_framework.routers import DefaultRouter
 
 from contuga.contrib.accounts.views import AccountViewSet
 from contuga.contrib.analytics.views import AnalyticsViewSet
+from contuga.contrib.budgets.views import BudgetViewSet
 from contuga.contrib.categories.views import CategoryViewSet
 from contuga.contrib.currencies.views import CurrencyViewSet
 from contuga.contrib.receipts.views import AIProviderCredentialViewSet
@@ -48,10 +49,12 @@ router.register(
     r"ai-credentials", AIProviderCredentialViewSet, basename="ai-credential"
 )
 router.register(r"analytics", AnalyticsViewSet, basename="analytics")
+router.register(r"budgets", BudgetViewSet, basename="budget")
 
 urlpatterns = i18n_patterns(
     path("categories/", include(("contuga.contrib.categories.urls", "categories"))),
     path("tags/", include(("contuga.contrib.tags.urls", "tags"))),
+    path("budgets/", include(("contuga.contrib.budgets.urls", "budgets"))),
     path(
         "transactions/", include(("contuga.contrib.transactions.urls", "transactions"))
     ),

@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from django.test import SimpleTestCase, TestCase
 
+from contuga.contrib.budgets.models import Budget
 from contuga.mixins import TestMixin
 
 from .. import constants
@@ -71,7 +72,7 @@ class OverviewTestCase(TestCase, TestMixin):
         # Between the previous period's end and the period's start.
         self.create_income(amount=Decimal("5000"), date=date(2025, 6, 20))
 
-        with self.assertNumQueries(4):
+        with self.assertNumQueries(5):
             result = self.generate()
 
         summary = result["currencies"][0]
@@ -204,6 +205,32 @@ class OverviewTestCase(TestCase, TestMixin):
         summary = result["currencies"][0]
         self.assertEqual(summary["income"], Decimal("10"))
         self.assertEqual(summary["previous"]["income"], Decimal("20"))
+
+    def test_budgets_for_the_month_of_the_end_date(self):
+        food = self.create_category(name="Food")
+        dollar = self.create_currency(name="US Dollar", code="USD")
+        Budget.objects.create(
+            author=self.user, category=food, currency=self.currency, amount=100
+        )
+        Budget.objects.create(
+            author=self.user, category=food, currency=dollar, amount=50
+        )
+        self.create_expenditure(
+            amount=Decimal("30"), category=food, date=date(2025, 12, 5)
+        )
+        # Earlier in the period, but before the end date's month.
+        self.create_expenditure(
+            amount=Decimal("70"), category=food, date=date(2025, 11, 30)
+        )
+
+        result = self.generate()
+
+        self.assertEqual(result["budget_month"], date(2025, 12, 1))
+        budgets = result["currencies"][0]["budgets"]
+        self.assertEqual(
+            [(b["currency"]["code"], b["spent"], b["status"]) for b in budgets],
+            [("EUR", Decimal("30"), "on_track")],
+        )
 
     def test_category_trends_keep_the_top_five_and_add_up_the_rest(self):
         categories = [

@@ -8,6 +8,7 @@ from django.utils import timezone
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient, APITestCase
 
+from contuga.contrib.budgets.models import Budget
 from contuga.mixins import TestMixin
 
 from .. import constants, utils
@@ -711,6 +712,8 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
         trends = summary.pop("category_trends")
         tags = summary.pop("tags")
         largest = summary.pop("largest_expenditures")
+        budget_month = data.pop("budget_month")
+        budgets = summary.pop("budgets")
 
         today = timezone.localdate()
         month_ago = today - relativedelta(months=1)
@@ -759,6 +762,8 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
         self.assertEqual(trends["categories"][0]["name"], "Food")
         self.assertEqual(trends["categories"][0]["amounts"][-1], "250.50")
         self.assertEqual(tags, [])
+        self.assertEqual(budget_month, today.replace(day=1).isoformat())
+        self.assertEqual(budgets, [])
         self.assertEqual(
             largest,
             [
@@ -792,4 +797,31 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
         self.assertEqual(
             operation["responses"]["200"]["content"]["application/json"]["schema"],
             {"$ref": "#/components/schemas/Overview"},
+        )
+
+    def test_overview_budgets(self):
+        category = self.create_category(name="Food")
+        budget = Budget.objects.create(
+            author=self.user,
+            category=category,
+            currency=self.currency,
+            amount=Decimal("100"),
+        )
+        self.create_expenditure(amount=Decimal("120"), category=category)
+
+        response = self.client.get(reverse("analytics-overview"))
+
+        self.assertEqual(
+            response.json()["currencies"][0]["budgets"],
+            [
+                {
+                    "pk": str(budget.pk),
+                    "category": {"pk": str(category.pk), "name": "Food"},
+                    "amount": "100.00",
+                    "spent": "120.00",
+                    "remaining": "-20.00",
+                    "ratio": "120.0",
+                    "status": "over",
+                }
+            ],
         )

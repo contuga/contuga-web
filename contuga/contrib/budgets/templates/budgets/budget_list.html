@@ -1,0 +1,52 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Budgets" %}{% endblock %}
+
+{% block content %}
+<main class="container list-page">
+  <div class="row">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+      <h1>{% trans "Budgets" %}</h1>
+      <a class="btn btn-primary" href="{% url 'budgets:create' %}">
+        <i class="fa fa-plus"></i> {% trans "Add budget" %}
+      </a>
+    </div>
+    <div class="col-12">
+      <p class="text-muted">
+        {% blocktrans with month=month|date:"F Y" %}Spending in {{ month }}, without transfers.{% endblocktrans %}
+      </p>
+      {% if not budgets %}
+        <div class="alert alert-primary" role="alert">
+          {% trans "No budgets yet. Add a monthly limit for a category to track your spending against it." %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if budgets %}
+    <div class="row g-3" id="budgets">
+      {% for budget in budgets %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h2 class="h5 mb-0">{{ budget.category.name }}</h2>
+                <div class="text-nowrap">
+                  <a href="{% url 'budgets:update' budget.pk %}" class="ms-2">
+                    <i class="fa fa-pencil" title="{% trans "Edit" context "verb" %}"></i>
+                  </a>
+                  <a href="{% url 'budgets:delete' budget.pk %}" class="ms-2">
+                    <i class="fa fa-trash" title="{% trans "Delete" context "verb" %}"></i>
+                  </a>
+                </div>
+              </div>
+              {% include "budgets/includes/budget_progress.html" %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</main>
+{% endblock %}

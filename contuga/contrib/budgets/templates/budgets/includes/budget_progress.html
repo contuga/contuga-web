@@ -1,0 +1,23 @@
+{% load i18n l10n %}
+{% with currency=budget.currency.code|default:budget.currency.name %}
+  <div class="budget-progress" data-status="{{ budget.status }}">
+    <div class="d-flex justify-content-between small mb-1">
+      <span>
+        {% blocktrans with spent=budget.spent|floatformat:"2g" amount=budget.amount|floatformat:"2g" %}{{ spent }} of {{ amount }} {{ currency }}{% endblocktrans %}
+      </span>
+      <span class="text-muted">{{ budget.ratio|floatformat:"1g" }}%</span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="{{ budget.category.name }}" aria-valuenow="{{ budget.ratio|unlocalize }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-bar {% if budget.status == 'over' %}bg-danger{% elif budget.status == 'nearly_spent' %}bg-warning{% else %}bg-primary{% endif %}" style="width: {% if budget.ratio > 100 %}100{% else %}{{ budget.ratio|unlocalize }}{% endif %}%"></div>
+    </div>
+    <div class="small mt-1 budget-status">
+      {% if budget.status == "over" %}
+        <span class="text-danger"><i class="fa fa-exclamation-circle"></i> {% blocktrans with amount=budget.remaining|floatformat:"2g"|cut:"-" %}Over by {{ amount }} {{ currency }}{% endblocktrans %}</span>
+      {% elif budget.status == "nearly_spent" %}
+        <span class="text-warning-emphasis"><i class="fa fa-exclamation-triangle"></i> {% blocktrans with amount=budget.remaining|floatformat:"2g" %}{{ amount }} {{ currency }} left{% endblocktrans %}</span>
+      {% else %}
+        <span class="text-muted"><i class="fa fa-check"></i> {% blocktrans with amount=budget.remaining|floatformat:"2g" %}{{ amount }} {{ currency }} left{% endblocktrans %}</span>
+      {% endif %}
+    </div>
+  </div>
+{% endwith %}

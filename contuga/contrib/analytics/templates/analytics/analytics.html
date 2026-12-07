@@ -69,6 +69,22 @@
                 {% endfor %}
               </div>
               {% with summary=currency_overview.summary index=forloop.counter0 %}
+                {% if summary.budgets %}
+                  <div class="overview-budgets mb-4">
+                    <h3 class="h5">
+                      {% blocktrans with month=overview.budget_month|date:"F Y" %}Budgets for {{ month }}{% endblocktrans %}
+                      <a href="{% url 'budgets:list' %}" class="small ms-2">{% trans "Manage" %}</a>
+                    </h3>
+                    <div class="row g-3">
+                      {% for budget in summary.budgets %}
+                        <div class="col-12 col-md-6 col-lg-4">
+                          <div class="fw-semibold mb-1">{{ budget.category.name }}</div>
+                          {% include "budgets/includes/budget_progress.html" %}
+                        </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% endif %}
                 <div class="row g-4">
                   <div class="col-12 col-lg-6">
                     <h3 class="h5">{% trans "Expenditures by category" %}</h3>
