@@ -9,6 +9,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient, APITestCase
 
 from contuga.contrib.budgets.models import Budget
+from contuga.contrib.currencies.models import ExchangeRate
 from contuga.mixins import TestMixin
 
 from .. import constants, utils
@@ -713,6 +714,7 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
         tags = summary.pop("tags")
         largest = summary.pop("largest_expenditures")
         budget_month = data.pop("budget_month")
+        converted = data.pop("converted")
         budgets = summary.pop("budgets")
 
         today = timezone.localdate()
@@ -764,6 +766,7 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
         self.assertEqual(tags, [])
         self.assertEqual(budget_month, today.replace(day=1).isoformat())
         self.assertEqual(budgets, [])
+        self.assertIsNone(converted)
         self.assertEqual(
             largest,
             [
@@ -824,4 +827,39 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
                     "status": "over",
                 }
             ],
+        )
+
+    def test_overview_converted(self):
+        euro = self.create_currency(name="Euro", code="EUR")
+        euro_account = self.create_account(name="Euro", currency=euro)
+        self.user.settings.base_currency = euro
+        self.user.settings.save()
+        ExchangeRate.objects.create(
+            author=self.user,
+            from_currency=euro,
+            to_currency=self.currency,
+            rate=Decimal("2"),
+        )
+        self.create_income(amount=Decimal("100"))
+        self.create_expenditure(amount=Decimal("10"), account=euro_account)
+
+        response = self.client.get(reverse("analytics-overview"))
+
+        self.assertEqual(
+            response.json()["converted"],
+            {
+                "currency": {"code": "EUR", "name": "Euro"},
+                "income": "50.00",
+                "expenditures": "10.00",
+                "net": "40.00",
+                "savings_rate": "80.0",
+                "previous": {
+                    "income": "0.00",
+                    "expenditures": "0.00",
+                    "net": "0.00",
+                    "savings_rate": None,
+                },
+                "net_worth": "40.00",
+                "missing_rates": [],
+            },
         )

@@ -12,10 +12,16 @@ from contuga.contrib.transactions.models import Transaction
 
 from .. import constants
 from .aggregates import NOT_TRANSFER, sum_amount
-from .common_utils import get_date_limits
+from .common_utils import get_date_limits, summarize
+from .conversion import get_converted_totals
 from .reports import REPORTS
 
-CURRENCY_FIELDS = ("account__currency__code", "account__currency__name")
+# The pk comes last so that grouped rows stay ordered by code and name.
+CURRENCY_FIELDS = (
+    "account__currency__code",
+    "account__currency__name",
+    "account__currency__pk",
+)
 TREND_CATEGORIES = 5
 LARGEST_EXPENDITURES = 10
 
@@ -51,6 +57,17 @@ def generate_overview(user, start_date=None, end_date=None, report_unit=None):
     budget_month = end_date.replace(day=1)
     budgets = get_budgets(user, budget_month, end_date)
 
+    currencies = [
+        {
+            **summary,
+            **spending.get(key, empty_spending(start_date, end_date, report_unit)),
+            "tags": tags.get(key, []),
+            "largest_expenditures": largest.get(key, []),
+            "budgets": budgets.get(key, []),
+        }
+        for key, summary in totals.items()
+    ]
+
     return {
         "report_unit": report_unit,
         "budget_month": budget_month,
@@ -59,16 +76,8 @@ def generate_overview(user, start_date=None, end_date=None, report_unit=None):
             "start_date": previous_start_date,
             "end_date": previous_end_date,
         },
-        "currencies": [
-            {
-                **summary,
-                **spending.get(key, empty_spending(start_date, end_date, report_unit)),
-                "tags": tags.get(key, []),
-                "largest_expenditures": largest.get(key, []),
-                "budgets": budgets.get(key, []),
-            }
-            for key, summary in totals.items()
-        ],
+        "currencies": currencies,
+        "converted": get_converted_totals(user, currencies, end_date),
     }
 
 
@@ -101,6 +110,7 @@ def get_totals(transactions, current, previous):
     return {
         currency_key(row): {
             "currency": {
+                "pk": row["account__currency__pk"],
                 "code": row["account__currency__code"],
                 "name": row["account__currency__name"],
             },
@@ -108,19 +118,6 @@ def get_totals(transactions, current, previous):
             "previous": summarize(row["previous_income"], row["previous_expenditures"]),
         }
         for row in rows
-    }
-
-
-def summarize(income, expenditures):
-    net = income - expenditures
-
-    return {
-        "income": income,
-        "expenditures": expenditures,
-        "net": net,
-        "savings_rate": (
-            (net / income * 100).quantize(Decimal("0.1")) if income else None
-        ),
     }
 
 
@@ -280,7 +277,8 @@ def currency_key(row):
 def get_budgets(user, start_date, end_date):
     budgets = {}
     for budget in budget_utils.get_budget_status(user, start_date, end_date):
-        key = (budget["currency"]["code"], budget["currency"]["name"])
+        currency = budget["currency"]
+        key = (currency["code"], currency["name"], currency["pk"])
         budgets.setdefault(key, []).append(budget)
 
     return budgets

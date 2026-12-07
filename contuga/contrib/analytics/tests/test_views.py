@@ -9,6 +9,7 @@ from django.utils.html import json_script
 from django.utils.translation import gettext_lazy as _
 
 from contuga.contrib.budgets.models import Budget
+from contuga.contrib.currencies.models import ExchangeRate
 from contuga.mixins import TestMixin
 
 from .. import constants, utils, views
@@ -743,3 +744,62 @@ class OverviewCardsTestCase(TestCase):
                 (None, None),
             ],
         )
+
+
+class ConvertedOverviewViewTestCase(TestCase, TestMixin):
+    def setUp(self):
+        self.user = self.create_user(email="john.doe@example.com", password="password")
+        self.euro = self.create_currency(name="Euro", code="EUR")
+        self.dollar = self.create_currency(name="US Dollar", code="USD")
+        self.yen = self.create_currency(name="Yen", code="JPY")
+        self.euro_account = self.create_account(name="Euro", currency=self.euro)
+        self.dollar_account = self.create_account(name="Dollar", currency=self.dollar)
+        self.user.settings.base_currency = self.euro
+        self.user.settings.save()
+        ExchangeRate.objects.create(
+            author=self.user,
+            from_currency=self.dollar,
+            to_currency=self.euro,
+            rate=Decimal("0.5"),
+        )
+        self.client.force_login(self.user)
+
+    def test_all_currencies_section(self):
+        self.create_income(amount=Decimal("1000"), account=self.euro_account)
+        self.create_expenditure(amount=Decimal("100"), account=self.dollar_account)
+
+        response = self.client.get(reverse("analytics:list"))
+
+        cards = response.context["converted_cards"]
+        self.assertEqual(
+            [(card["label"], card["value"]) for card in cards],
+            [
+                ("Income", "1,000.00 EUR"),
+                ("Expenditures", "50.00 EUR"),
+                ("Net", "950.00 EUR"),
+                ("Savings rate", "95.0%"),
+                ("Net worth", "950.00 EUR"),
+            ],
+        )
+        self.assertContains(response, "All currencies in Euro")
+        self.assertNotContains(response, "missing-rates")
+
+    def test_currencies_without_a_rate_are_listed(self):
+        yen_account = self.create_account(name="Yen", currency=self.yen)
+        self.create_income(amount=Decimal("1000"), account=yen_account)
+
+        response = self.client.get(reverse("analytics:list"))
+
+        self.assertContains(response, "missing-rates")
+        self.assertContains(response, "JPY.")
+        self.assertContains(response, reverse("currencies:rate-create"))
+
+    def test_hidden_without_a_base_currency(self):
+        self.user.settings.base_currency = None
+        self.user.settings.save()
+        self.create_income(amount=Decimal("1000"), account=self.dollar_account)
+
+        response = self.client.get(reverse("analytics:list"))
+
+        self.assertNotIn("converted_cards", response.context)
+        self.assertNotContains(response, "All currencies in")

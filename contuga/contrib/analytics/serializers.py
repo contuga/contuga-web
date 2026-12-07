@@ -134,6 +134,20 @@ class CurrencyOverviewSerializer(SummarySerializer):
     )
 
 
+class ConvertedOverviewSerializer(SummarySerializer):
+    currency = CurrencySerializer(help_text="The base currency.")
+    previous = SummarySerializer()
+    net_worth = serializers.DecimalField(
+        max_digits=16,
+        decimal_places=2,
+        help_text="The balances of all active accounts at the end date.",
+    )
+    missing_rates = CurrencySerializer(
+        many=True,
+        help_text="Currencies without an exchange rate, left out of the totals.",
+    )
+
+
 class OverviewSerializer(serializers.Serializer):
     report_unit = serializers.ChoiceField(choices=REPORT_UNIT_CHOICES)
     budget_month = serializers.DateField(
@@ -142,3 +156,9 @@ class OverviewSerializer(serializers.Serializer):
     period = PeriodSerializer()
     previous_period = PeriodSerializer()
     currencies = CurrencyOverviewSerializer(many=True)
+    converted = ConvertedOverviewSerializer(
+        allow_null=True,
+        help_text="Totals in the base currency, using the exchange rates on the "
+        "end date for both periods. Empty without a base currency, or when "
+        "everything is in it.",
+    )

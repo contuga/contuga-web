@@ -46,7 +46,11 @@ class BudgetStatusTestCase(TestCase, TestMixin):
                 {
                     "pk": self.budget.pk,
                     "category": {"pk": self.food.pk, "name": "Food"},
-                    "currency": {"code": "EUR", "name": "Euro"},
+                    "currency": {
+                        "pk": self.currency.pk,
+                        "code": "EUR",
+                        "name": "Euro",
+                    },
                     "amount": Decimal("400"),
                     "spent": Decimal("150.50"),
                     "remaining": Decimal("249.50"),
@@ -113,6 +117,7 @@ class BudgetStatusTestCase(TestCase, TestMixin):
                     "spent": spent,
                     "category__pk": self.food.pk,
                     "category__name": "Food",
+                    "currency__pk": self.currency.pk,
                     "currency__code": "EUR",
                     "currency__name": "Euro",
                 }

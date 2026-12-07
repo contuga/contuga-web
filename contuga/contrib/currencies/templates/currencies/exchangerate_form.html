@@ -1,0 +1,29 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if object %}{% trans "Edit exchange rate" %}{% else %}{% trans "Add exchange rate" %}{% endif %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-6 col-xl-4">
+      <h1>{% if object %}{% trans "Edit exchange rate" %}{% else %}{% trans "Add exchange rate" %}{% endif %}</h1>
+      <form method="POST">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">
+            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+          </div>
+        {% endif %}
+        {% include 'contuga/forms/field.html' with field=form.from_currency %}
+        {% include 'contuga/forms/field.html' with field=form.to_currency %}
+        {% include 'contuga/forms/field.html' with field=form.rate %}
+        {% include 'contuga/forms/field.html' with field=form.date %}
+        <button type="submit" class="btn btn-primary">
+          {% trans "Save" context "verb" %}
+        </button>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

@@ -43,6 +43,27 @@
     </div>
     {% if overview %}
       <div class="container-fluid" id="overview" data-report-unit="{{ overview.report_unit }}">
+        {% if converted_cards %}
+          <section class="row overview-converted">
+            <div class="col-12 col-md-10 offset-md-1">
+              <h2>{% blocktrans with currency=overview.converted.currency.name %}All currencies in {{ currency }}{% endblocktrans %}</h2>
+              <p class="text-muted">
+                {{ overview.period.start_date|date:"SHORT_DATE_FORMAT" }} – {{ overview.period.end_date|date:"SHORT_DATE_FORMAT" }},
+                {% blocktrans with start=overview.previous_period.start_date|date:"SHORT_DATE_FORMAT" end=overview.previous_period.end_date|date:"SHORT_DATE_FORMAT" %}compared with {{ start }} – {{ end }}{% endblocktrans %}.
+                {% blocktrans with date=overview.period.end_date|date:"SHORT_DATE_FORMAT" %}Converted with your exchange rates on {{ date }}, for both periods.{% endblocktrans %}
+              </p>
+              {% include "analytics/includes/overview_cards.html" with cards=converted_cards %}
+              {% if overview.converted.missing_rates %}
+                <div class="alert alert-warning missing-rates" role="alert">
+                  <i class="fa fa-exclamation-triangle"></i>
+                  {% trans "Left out, because they have no exchange rate:" %}
+                  {% for currency in overview.converted.missing_rates %}{{ currency.code|default:currency.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+                  <a href="{% url 'currencies:rate-create' %}">{% trans "Add exchange rate" %}</a>
+                </div>
+              {% endif %}
+            </div>
+          </section>
+        {% endif %}
         {% for currency_overview in overview_cards %}
           <section class="row overview-currency">
             <div class="col-12 col-md-10 offset-md-1">
@@ -51,23 +72,7 @@
                 {{ overview.period.start_date|date:"SHORT_DATE_FORMAT" }} – {{ overview.period.end_date|date:"SHORT_DATE_FORMAT" }},
                 {% blocktrans with start=overview.previous_period.start_date|date:"SHORT_DATE_FORMAT" end=overview.previous_period.end_date|date:"SHORT_DATE_FORMAT" %}compared with {{ start }} – {{ end }}{% endblocktrans %}
               </p>
-              <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
-                {% for card in currency_overview.cards %}
-                  <div class="col">
-                    <div class="card h-100 overview-card">
-                      <div class="card-body">
-                        <div class="text-muted small">{{ card.label }}</div>
-                        <div class="fs-4 fw-semibold">
-                          {{ card.value|default:"–" }}
-                        </div>
-                        {% if card.change %}
-                          <div class="small text-{{ card.tone }}">{{ card.change }}</div>
-                        {% endif %}
-                      </div>
-                    </div>
-                  </div>
-                {% endfor %}
-              </div>
+              {% include "analytics/includes/overview_cards.html" with cards=currency_overview.cards %}
               {% with summary=currency_overview.summary index=forloop.counter0 %}
                 {% if summary.budgets %}
                   <div class="overview-budgets mb-4">

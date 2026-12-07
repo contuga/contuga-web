@@ -46,6 +46,7 @@ class SettingsListTestCase(APITestCase, TestMixin):
                     "default_incomes_category": None,
                     "default_expenditures_category": None,
                     "default_account": None,
+                    "base_currency": None,
                     "transactions_per_page": constants.DEFAULT_TRANSACTIONS_PER_PAGE,
                     "receipt_provider": "",
                     "receipt_fill_category": True,
@@ -102,6 +103,7 @@ class SettingsListTestCase(APITestCase, TestMixin):
                     "default_account": response.wsgi_request.build_absolute_uri(
                         reverse("account-detail", args=[account.pk])
                     ),
+                    "base_currency": None,
                     "transactions_per_page": transactions_per_page,
                     "receipt_provider": "",
                     "receipt_fill_category": True,

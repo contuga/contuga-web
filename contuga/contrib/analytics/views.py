@@ -125,6 +125,17 @@ def overview_cards(summary):
     }
 
 
+def converted_cards(converted):
+    currency = converted["currency"]["code"] or converted["currency"]["name"]
+    net_worth = {
+        "label": _("Net worth"),
+        "value": f"{format_number(converted['net_worth'], 2)} {currency}",
+        "change": None,
+        "tone": "secondary",
+    }
+    return overview_cards(converted)["cards"] + [net_worth]
+
+
 class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
     template_name = "analytics/analytics.html"
 
@@ -164,6 +175,8 @@ class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
             context["overview_cards"] = [
                 overview_cards(summary) for summary in overview["currencies"]
             ]
+            if overview["converted"]:
+                context["converted_cards"] = converted_cards(overview["converted"])
 
         context["form"] = form
         context["page"] = Page.objects.filter(

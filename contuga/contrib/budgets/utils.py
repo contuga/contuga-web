@@ -39,6 +39,7 @@ def get_budget_status(user, start_date, end_date):
             "amount",
             "category__pk",
             "category__name",
+            "currency__pk",
             "currency__code",
             "currency__name",
         )
@@ -63,7 +64,11 @@ def budget_status(row):
     return {
         "pk": row["pk"],
         "category": {"pk": row["category__pk"], "name": row["category__name"]},
-        "currency": {"code": row["currency__code"], "name": row["currency__name"]},
+        "currency": {
+            "pk": row["currency__pk"],
+            "code": row["currency__code"],
+            "name": row["currency__name"],
+        },
         "amount": amount,
         "spent": spent,
         "remaining": amount - spent,

@@ -72,11 +72,14 @@ class OverviewTestCase(TestCase, TestMixin):
         # Between the previous period's end and the period's start.
         self.create_income(amount=Decimal("5000"), date=date(2025, 6, 20))
 
-        with self.assertNumQueries(5):
+        with self.assertNumQueries(6):
             result = self.generate()
 
         summary = result["currencies"][0]
-        self.assertEqual(summary["currency"], {"code": "EUR", "name": "Euro"})
+        self.assertEqual(
+            summary["currency"],
+            {"pk": self.currency.pk, "code": "EUR", "name": "Euro"},
+        )
         self.assertEqual(
             {key: summary[key] for key in ("income", "expenditures", "net")},
             {

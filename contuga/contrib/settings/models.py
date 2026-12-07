@@ -45,6 +45,18 @@ class Settings(models.Model):
         blank=True,
         null=True,
     )
+    base_currency = models.ForeignKey(
+        "currencies.Currency",
+        related_name="base_currency_usages",
+        on_delete=models.SET_NULL,
+        verbose_name=_("Base currency"),
+        blank=True,
+        null=True,
+        help_text=_(
+            "Statistics convert totals from your other currencies into this one, "
+            "using your exchange rates."
+        ),
+    )
     transactions_per_page = models.IntegerField(
         _("Transactions per page"),
         default=constants.DEFAULT_TRANSACTIONS_PER_PAGE,

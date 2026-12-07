@@ -36,6 +36,7 @@ class SettingsDetailTestCase(APITestCase, TestMixin):
             "default_incomes_category": None,
             "default_expenditures_category": None,
             "default_account": None,
+            "base_currency": None,
             "transactions_per_page": constants.DEFAULT_TRANSACTIONS_PER_PAGE,
             "receipt_provider": "",
             "receipt_fill_category": True,
@@ -81,6 +82,7 @@ class SettingsDetailTestCase(APITestCase, TestMixin):
             "default_account": response.wsgi_request.build_absolute_uri(
                 reverse("account-detail", args=[account.pk])
             ),
+            "base_currency": None,
             "transactions_per_page": transactions_per_page,
             "receipt_provider": "",
             "receipt_fill_category": True,
@@ -150,6 +152,7 @@ class SettingsDetailTestCase(APITestCase, TestMixin):
             "default_account": response.wsgi_request.build_absolute_uri(
                 reverse("account-detail", args=[account.pk])
             ),
+            "base_currency": None,
             "transactions_per_page": transactions_per_page,
             "receipt_provider": "",
             "receipt_fill_category": True,
@@ -260,6 +263,7 @@ class SettingsDetailTestCase(APITestCase, TestMixin):
             "default_account": response.wsgi_request.build_absolute_uri(
                 reverse("account-detail", args=[account.pk])
             ),
+            "base_currency": None,
             "transactions_per_page": transactions_per_page,
             "receipt_provider": "",
             "receipt_fill_category": True,
@@ -311,3 +315,33 @@ class SettingsDetailTestCase(APITestCase, TestMixin):
         expected_response = {"detail": "No Settings matches the given query."}
 
         self.assertDictEqual(response.json(), expected_response)
+
+    def test_patch_base_currency(self):
+        currency = self.create_currency(name="Euro", code="EUR")
+        url = reverse("settings-detail", args=[self.settings.pk])
+        currency_url = "http://testserver" + reverse(
+            "currency-detail", args=[currency.pk]
+        )
+
+        response = self.client.patch(url, {"base_currency": currency_url})
+
+        self.assertEqual(response.status_code, 200, response.json())
+        self.assertEqual(response.json()["base_currency"], currency_url)
+        self.settings.refresh_from_db()
+        self.assertEqual(self.settings.base_currency, currency)
+
+    def test_base_currency_must_be_the_users(self):
+        other_user = self.create_user(email="richard.roe@example.com")
+        currency = self.create_currency(author=other_user)
+        url = reverse("settings-detail", args=[self.settings.pk])
+
+        response = self.client.patch(
+            url,
+            {
+                "base_currency": "http://testserver"
+                + reverse("currency-detail", args=[currency.pk])
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(list(response.json()), ["base_currency"])

@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from dateutil.relativedelta import relativedelta
 from django.utils import timezone
 
@@ -143,3 +145,16 @@ def calculate_balance(report, next_report, account_balance, end_date):
         return account_balance
     else:
         return next_report.get("balance", 0) - next_report.get("change", 0)
+
+
+def summarize(income, expenditures):
+    net = income - expenditures
+
+    return {
+        "income": income,
+        "expenditures": expenditures,
+        "net": net,
+        "savings_rate": (
+            (net / income * 100).quantize(Decimal("0.1")) if income else None
+        ),
+    }

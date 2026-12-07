@@ -25,6 +25,10 @@
             <td>{{ settings.default_account|default:not_selected_translation }}</td>
           </tr>
           <tr>
+            <th scope="row">{% trans "Base currency" %}</th>
+            <td>{{ settings.base_currency|default:not_selected_translation }}</td>
+          </tr>
+          <tr>
             <th scope="row">{% trans "Transactions per page" %}</th>
             <td>{{ settings.transactions_per_page }}</td>
           </tr>

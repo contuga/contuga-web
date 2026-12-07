@@ -165,3 +165,31 @@ class SettingsViewTests(TestCase, TestMixin):
             "transactions_per_page": self.settings.transactions_per_page,
         }
         self.assertDictEqual(settings_data, expected_data)
+
+    def test_base_currency_choices_are_the_users_currencies(self):
+        currency = self.create_currency(name="Euro", code="EUR")
+        other_user = self.create_user(email="richard.roe@example.com")
+        other_currency = self.create_currency(author=other_user)
+
+        response = self.client.get(reverse("settings:update"))
+
+        choices = response.context["form"].fields["base_currency"].queryset
+        self.assertIn(currency, choices)
+        self.assertNotIn(other_currency, choices)
+
+    def test_set_base_currency(self):
+        currency = self.create_currency(name="Euro", code="EUR")
+
+        response = self.client.get(reverse("settings:update"))
+        data = {
+            name: value
+            for name, value in response.context["form"].initial.items()
+            if value is not None
+        }
+        data["base_currency"] = currency.pk
+
+        response = self.client.post(reverse("settings:update"), data)
+
+        self.assertEqual(response.status_code, 302, getattr(response, "context", None))
+        self.settings.refresh_from_db()
+        self.assertEqual(self.settings.base_currency, currency)

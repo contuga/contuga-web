@@ -44,6 +44,7 @@ class SettingsUpdateView(
         "default_incomes_category",
         "default_expenditures_category",
         "default_account",
+        "base_currency",
         "transactions_per_page",
         "receipt_provider",
         "receipt_fill_category",
@@ -85,6 +86,11 @@ class SettingsUpdateView(
         default_account_field = form.fields["default_account"]
         default_account_field.queryset = default_account_field.queryset.filter(
             is_active=True, owner=self.request.user
+        )
+
+        base_currency_field = form.fields["base_currency"]
+        base_currency_field.queryset = base_currency_field.queryset.filter(
+            author=self.request.user
         )
 
         return form
