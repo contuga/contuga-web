@@ -12,7 +12,7 @@
     </div>
     <div class="small mt-1 budget-status">
       {% if budget.status == "over" %}
-        <span class="text-danger"><i class="fa fa-exclamation-circle"></i> {% blocktrans with amount=budget.remaining|floatformat:"2g"|cut:"-" %}Over by {{ amount }} {{ currency }}{% endblocktrans %}</span>
+        <span class="text-danger"><i class="fa fa-exclamation-circle"></i> {% blocktrans with amount=budget.overspent|floatformat:"2g" %}Over by {{ amount }} {{ currency }}{% endblocktrans %}</span>
       {% elif budget.status == "nearly_spent" %}
         <span class="text-warning-emphasis"><i class="fa fa-exclamation-triangle"></i> {% blocktrans with amount=budget.remaining|floatformat:"2g" %}{{ amount }} {{ currency }} left{% endblocktrans %}</span>
       {% else %}

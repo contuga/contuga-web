@@ -1,0 +1,52 @@
+{% load i18n %}
+{% if converted_cards %}
+  <section class="row overview-converted">
+    <div class="col-12 col-md-10 offset-md-1">
+      <h2>{% blocktrans with currency=overview.converted.currency.name %}All currencies in {{ currency }}{% endblocktrans %}</h2>
+      <p class="text-muted">
+        {{ overview.period.start_date|date:"SHORT_DATE_FORMAT" }} – {{ overview.period.end_date|date:"SHORT_DATE_FORMAT" }},
+        {% blocktrans with start=overview.previous_period.start_date|date:"SHORT_DATE_FORMAT" end=overview.previous_period.end_date|date:"SHORT_DATE_FORMAT" %}compared with {{ start }} – {{ end }}{% endblocktrans %}.
+        {% blocktrans with date=overview.period.end_date|date:"SHORT_DATE_FORMAT" %}Converted with your exchange rates on {{ date }}, for both periods.{% endblocktrans %}
+      </p>
+      {% include "analytics/includes/overview_cards.html" with cards=converted_cards %}
+      {% if overview.converted.missing_rates %}
+        <div class="alert alert-warning missing-rates" role="alert">
+          <i class="fa fa-exclamation-triangle"></i>
+          {% trans "Left out, because they have no exchange rate:" %}
+          {% for currency in overview.converted.missing_rates %}{{ currency.code|default:currency.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+          <a href="{% url 'currencies:rate-create' %}">{% trans "Add exchange rate" %}</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+{% for currency_overview in overview_cards %}
+  {% with summary=currency_overview.summary %}
+    <section class="row overview-currency">
+      <div class="col-12 col-md-10 offset-md-1">
+        <h2>{% trans "Overview" %} - {{ currency_overview.currency.name }}</h2>
+        <p class="text-muted">
+          {{ overview.period.start_date|date:"SHORT_DATE_FORMAT" }} – {{ overview.period.end_date|date:"SHORT_DATE_FORMAT" }},
+          {% blocktrans with start=overview.previous_period.start_date|date:"SHORT_DATE_FORMAT" end=overview.previous_period.end_date|date:"SHORT_DATE_FORMAT" %}compared with {{ start }} – {{ end }}{% endblocktrans %}
+        </p>
+        {% include "analytics/includes/overview_cards.html" with cards=currency_overview.cards %}
+        {% if summary.budgets %}
+          <div class="overview-budgets mb-4">
+            <h3 class="h5">
+              {% blocktrans with month=overview.budget_month|date:"F Y" %}Budgets for {{ month }}{% endblocktrans %}
+              <a href="{% url 'budgets:list' %}" class="small ms-2">{% trans "Manage" %}</a>
+            </h3>
+            <div class="row g-3">
+              {% for budget in summary.budgets %}
+                <div class="col-12 col-md-6 col-lg-4">
+                  <div class="fw-semibold mb-1">{{ budget.category.name }}</div>
+                  {% include "budgets/includes/budget_progress.html" %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  {% endwith %}
+{% endfor %}

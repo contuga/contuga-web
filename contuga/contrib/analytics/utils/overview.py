@@ -22,11 +22,22 @@ CURRENCY_FIELDS = (
     "account__currency__name",
     "account__currency__pk",
 )
+SPENDING = "spending"
+TAGS = "tags"
+LARGEST = "largest"
+BUDGETS = "budgets"
+CONVERTED = "converted"
+SECTIONS = frozenset({SPENDING, TAGS, LARGEST, BUDGETS, CONVERTED})
+
 TREND_CATEGORIES = 5
 LARGEST_EXPENDITURES = 10
 
 
-def generate_overview(user, start_date=None, end_date=None, report_unit=None):
+def generate_overview(
+    user, start_date=None, end_date=None, report_unit=None, sections=SECTIONS
+):
+    """The totals per currency always run. sections picks which of the rest
+    to compute; the others come back empty."""
     report_unit = report_unit or constants.MONTHS
     start_date, end_date = get_date_limits(
         start_date, end_date, report_unit, REPORTS[report_unit]
@@ -47,15 +58,20 @@ def generate_overview(user, start_date=None, end_date=None, report_unit=None):
     expenditures = transactions.filter(
         type=EXPENDITURE, date__gte=start_date, date__lte=end_date
     )
-    spending = get_category_spending(
-        expenditures,
-        periods=get_periods(start_date, end_date, report_unit),
-        truncClass=REPORTS[report_unit]["truncClass"],
-    )
-    tags = get_tag_spending(expenditures)
-    largest = get_largest_expenditures(expenditures)
+    spending, tags, largest, budgets = {}, {}, {}, {}
+    if SPENDING in sections:
+        spending = get_category_spending(
+            expenditures,
+            periods=get_periods(start_date, end_date, report_unit),
+            truncClass=REPORTS[report_unit]["truncClass"],
+        )
+    if TAGS in sections:
+        tags = get_tag_spending(expenditures)
+    if LARGEST in sections:
+        largest = get_largest_expenditures(expenditures)
     budget_month = end_date.replace(day=1)
-    budgets = get_budgets(user, budget_month, end_date)
+    if BUDGETS in sections:
+        budgets = get_budgets(user, budget_month, end_date)
 
     currencies = [
         {
@@ -77,7 +93,11 @@ def generate_overview(user, start_date=None, end_date=None, report_unit=None):
             "end_date": previous_end_date,
         },
         "currencies": currencies,
-        "converted": get_converted_totals(user, currencies, end_date),
+        "converted": (
+            get_converted_totals(user, currencies, end_date)
+            if CONVERTED in sections
+            else None
+        ),
     }
 
 

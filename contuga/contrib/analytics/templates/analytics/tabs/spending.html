@@ -1,0 +1,33 @@
+{% load i18n %}
+{% for currency_overview in overview_cards %}
+  <section class="row overview-currency">
+    <div class="col-12 col-md-10 offset-md-1">
+      <h2>{{ currency_overview.currency.name }}</h2>
+      {% with summary=currency_overview.summary index=forloop.counter0 %}
+        <div class="row g-4">
+          <div class="col-12 col-lg-6">
+            <h3 class="h5">{% trans "Expenditures by category" %}</h3>
+            <div class="ranked-chart" data-currency-index="{{ index }}" data-items="categories">
+              <canvas></canvas>
+            </div>
+          </div>
+          <div class="col-12 col-lg-6">
+            <h3 class="h5">{% trans "Expenditures by category over time" %}</h3>
+            <div class="category-trends-chart" data-currency-index="{{ index }}" style="height: 320px">
+              <canvas></canvas>
+            </div>
+          </div>
+          {% if summary.tags %}
+            <div class="col-12 col-lg-6">
+              <h3 class="h5">{% trans "Expenditures by tag" %}</h3>
+              <p class="small text-muted mb-2">{% trans "A transaction with several tags counts towards each of them." %}</p>
+              <div class="ranked-chart" data-currency-index="{{ index }}" data-items="tags">
+                <canvas></canvas>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      {% endwith %}
+    </div>
+  </section>
+{% endfor %}

@@ -1,0 +1,38 @@
+{% load i18n %}
+{% for currency_overview in overview_cards %}
+  {% with summary=currency_overview.summary %}
+    <section class="row overview-currency">
+      <div class="col-12 col-md-10 offset-md-1">
+        <h2>{{ currency_overview.currency.name }}</h2>
+        {% if summary.largest_expenditures %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle largest-expenditures">
+              <thead>
+                <tr>
+                  <th scope="col">{% trans "Date" %}</th>
+                  <th scope="col">{% trans "Description" %}</th>
+                  <th scope="col">{% trans "Category" %}</th>
+                  <th scope="col">{% trans "Account" %}</th>
+                  <th scope="col" class="text-end">{% trans "Amount" %}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for expenditure in summary.largest_expenditures %}
+                  <tr>
+                    <td>{{ expenditure.date|date:"SHORT_DATE_FORMAT" }}</td>
+                    <td><a href="{% url 'transactions:detail' expenditure.pk %}">{{ expenditure.description|default:_("Transaction") }}</a></td>
+                    <td>{{ expenditure.category|default:_("Uncategorised") }}</td>
+                    <td>{{ expenditure.account }}</td>
+                    <td class="text-end">{{ expenditure.amount|floatformat:"2g" }} {{ currency_overview.currency.code|default:currency_overview.currency.name }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted">{% trans "No expenditures in this period." %}</p>
+        {% endif %}
+      </div>
+    </section>
+  {% endwith %}
+{% endfor %}

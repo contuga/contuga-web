@@ -7,6 +7,7 @@ from contuga.contrib.budgets.models import Budget
 from contuga.mixins import TestMixin
 
 from .. import constants
+from ..utils import overview
 from ..utils.overview import (
     generate_overview,
     get_previous_period,
@@ -98,6 +99,32 @@ class OverviewTestCase(TestCase, TestMixin):
                 "savings_rate": Decimal("-25.0"),
             },
         )
+
+    def test_sections_only_run_their_own_queries(self):
+        food = self.create_category(name="Food")
+        self.create_expenditure(
+            amount=Decimal("30"), category=food, date=date(2025, 9, 1)
+        )
+        cases = [
+            # The totals always run, plus one query per section.
+            (frozenset(), 1),
+            (frozenset({overview.SPENDING}), 2),
+            (frozenset({overview.SPENDING, overview.TAGS}), 3),
+            (frozenset({overview.LARGEST}), 2),
+            (frozenset({overview.BUDGETS}), 2),
+            # The settings lookup, then balances and rates with a base currency.
+            (frozenset({overview.CONVERTED}), 2),
+        ]
+
+        for sections, queries in cases:
+            with self.subTest(sorted(sections)), self.assertNumQueries(queries):
+                result = self.generate(sections=sections)
+
+        summary = self.generate(sections=frozenset())["currencies"][0]
+        self.assertEqual(summary["expenditures"], Decimal("30"))
+        self.assertEqual(summary["categories"], [])
+        self.assertEqual(summary["largest_expenditures"], [])
+        self.assertIsNone(result["converted"])
 
     def test_savings_rate_is_empty_without_income(self):
         self.create_expenditure(amount=Decimal("250"), date=date(2025, 9, 1))

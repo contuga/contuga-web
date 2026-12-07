@@ -29,7 +29,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         self.create_expenditure(amount=Decimal("100"))
 
         url = reverse("analytics:list")
-        response = self.client.get(url, follow=True)
+        response = self.client.get(
+            url, {"tab": "accounts", "tab": "accounts"}, follow=True
+        )
 
         # Assert status code is correct
         self.assertEqual(response.status_code, 200)
@@ -54,7 +56,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         self.create_expenditure(amount=Decimal("100"))
 
         url = reverse("analytics:list")
-        response = self.client.get(url, {"report_unit": constants.MONTHS}, follow=True)
+        response = self.client.get(
+            url, {"tab": "accounts", "report_unit": constants.MONTHS}, follow=True
+        )
 
         # Assert status code is correct
         self.assertEqual(response.status_code, 200)
@@ -87,7 +91,7 @@ class AnalyticsTestCase(TestCase, TestMixin):
 
         url = reverse("analytics:list")
         response = self.client.get(
-            url, {"report_unit": "INVALID_REPORT_UNIT"}, follow=True
+            url, {"tab": "accounts", "report_unit": "INVALID_REPORT_UNIT"}, follow=True
         )
 
         # Assert status code is correct
@@ -112,7 +116,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         url = reverse("analytics:list")
         today = timezone.now().astimezone().date()
         date_string = today.strftime("%m/%d/%Y")
-        response = self.client.get(url, {"start_date": date_string}, follow=True)
+        response = self.client.get(
+            url, {"tab": "accounts", "start_date": date_string}, follow=True
+        )
 
         # Assert status code is correct
         self.assertEqual(response.status_code, 200)
@@ -145,7 +151,7 @@ class AnalyticsTestCase(TestCase, TestMixin):
 
         url = reverse("analytics:list")
         response = self.client.get(
-            url, {"start_date": "INVALID_START_DATE"}, follow=True
+            url, {"tab": "accounts", "start_date": "INVALID_START_DATE"}, follow=True
         )
 
         # Assert status code is correct
@@ -172,7 +178,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
 
         url = reverse("analytics:list")
         response = self.client.get(
-            url, {"start_date": date(year=2018, month=12, day=31)}, follow=True
+            url,
+            {"tab": "accounts", "start_date": date(year=2018, month=12, day=31)},
+            follow=True,
         )
 
         # Assert status code is correct
@@ -209,7 +217,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
 
         url = reverse("analytics:list")
         date_string = one_month_ago.strftime("%m/%d/%Y")
-        response = self.client.get(url, {"end_date": date_string}, follow=True)
+        response = self.client.get(
+            url, {"tab": "accounts", "end_date": date_string}, follow=True
+        )
 
         # Assert status code is correct
         self.assertEqual(response.status_code, 200)
@@ -243,7 +253,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
 
         url = reverse("analytics:list")
         response = self.client.get(
-            url, {"end_date": date(year=2018, month=12, day=31)}, follow=True
+            url,
+            {"tab": "accounts", "end_date": date(year=2018, month=12, day=31)},
+            follow=True,
         )
 
         # Assert status code is correct
@@ -273,7 +285,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
 
         date_string = tomorow.strftime("%m/%d/%Y")
         url = reverse("analytics:list")
-        response = self.client.get(url, {"end_date": date_string}, follow=True)
+        response = self.client.get(
+            url, {"tab": "accounts", "end_date": date_string}, follow=True
+        )
 
         # Assert status code is correct
         self.assertEqual(response.status_code, 200)
@@ -305,6 +319,7 @@ class AnalyticsTestCase(TestCase, TestMixin):
         response = self.client.get(
             reverse("analytics:list"),
             {
+                "tab": "accounts",
                 "report_unit": constants.MONTHS,
                 "start_date": start_date.strftime("%m/%d/%Y"),
                 "end_date": end_date.strftime("%m/%d/%Y"),
@@ -343,7 +358,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         url = reverse("analytics:list")
         date_string = one_month_ago.strftime("%m/%d/%Y")
         response = self.client.get(
-            url, {"start_date": date_string, "end_date": date_string}, follow=True
+            url,
+            {"tab": "accounts", "start_date": date_string, "end_date": date_string},
+            follow=True,
         )
 
         # Assert status code is correct
@@ -381,7 +398,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         self.create_expenditure(amount=Decimal("100"), category=category)
 
         url = reverse("analytics:list")
-        response = self.client.get(url, {"category": category.pk}, follow=True)
+        response = self.client.get(
+            url, {"tab": "accounts", "category": category.pk}, follow=True
+        )
 
         # Assert status code is correct
         self.assertEqual(response.status_code, 200)
@@ -413,7 +432,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         self.create_expenditure(amount=Decimal("100"))
 
         url = reverse("analytics:list")
-        response = self.client.get(url, {"report_unit": constants.DAYS}, follow=True)
+        response = self.client.get(
+            url, {"tab": "accounts", "report_unit": constants.DAYS}, follow=True
+        )
 
         # Assert status code is correct
         self.assertEqual(response.status_code, 200)
@@ -448,7 +469,13 @@ class AnalyticsTestCase(TestCase, TestMixin):
         today = timezone.now().astimezone().date()
         date_string = today.strftime("%m/%d/%Y")
         response = self.client.get(
-            url, {"report_unit": constants.DAYS, "start_date": date_string}, follow=True
+            url,
+            {
+                "tab": "accounts",
+                "report_unit": constants.DAYS,
+                "start_date": date_string,
+            },
+            follow=True,
         )
 
         # Assert status code is correct
@@ -490,7 +517,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
         url = reverse("analytics:list")
         date_string = yesterday.strftime("%m/%d/%Y")
         response = self.client.get(
-            url, {"report_unit": constants.DAYS, "end_date": date_string}, follow=True
+            url,
+            {"tab": "accounts", "report_unit": constants.DAYS, "end_date": date_string},
+            follow=True,
         )
 
         # Assert status code is correct
@@ -536,6 +565,7 @@ class AnalyticsTestCase(TestCase, TestMixin):
         response = self.client.get(
             url,
             {
+                "tab": "accounts",
                 "report_unit": constants.DAYS,
                 "start_date": date_string,
                 "end_date": date_string,
@@ -579,7 +609,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
 
         url = reverse("analytics:list")
         response = self.client.get(
-            url, {"category": category.pk, "report_unit": constants.DAYS}, follow=True
+            url,
+            {"tab": "accounts", "category": category.pk, "report_unit": constants.DAYS},
+            follow=True,
         )
 
         # Assert status code is correct
@@ -614,7 +646,7 @@ class AnalyticsTestCase(TestCase, TestMixin):
         account = self.create_account(name=name)
         self.create_income(amount=Decimal("310"), account=account)
 
-        response = self.client.get(reverse("analytics:list"))
+        response = self.client.get(reverse("analytics:list"), {"tab": "accounts"})
 
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, name)
@@ -626,7 +658,9 @@ class AnalyticsTestCase(TestCase, TestMixin):
 
         response = self.client.get(reverse("analytics:list"))
 
-        expected_overview = utils.generate_overview(self.user)
+        expected_overview = utils.generate_overview(
+            self.user, sections=views.TAB_SECTIONS[views.OVERVIEW_TAB]
+        )
         expected_overview["currencies"][0]["total_balance"] = None
         self.assertEqual(response.context["overview"], expected_overview)
         cards = response.context["overview_cards"][0]["cards"]
@@ -658,14 +692,27 @@ class AnalyticsTestCase(TestCase, TestMixin):
         self.assertContains(response, f"Budgets for {month}")
         self.assertContains(response, f"Over by 20.00 {self.currency.code}")
 
-    def test_overview_is_hidden_for_a_category_report(self):
+    def test_the_category_filter_only_changes_the_accounts_tab(self):
         category = self.create_category()
         self.create_expenditure(amount=Decimal("250"), category=category)
 
         response = self.client.get(reverse("analytics:list"), {"category": category.pk})
 
+        self.assertIn("overview", response.context)
+        self.assertContains(response, "category-filter-note")
+
+        response = self.client.get(
+            reverse("analytics:list"), {"category": category.pk, "tab": "accounts"}
+        )
+
         self.assertNotIn("overview", response.context)
-        self.assertNotContains(response, 'id="overview-data"')
+        self.assertNotContains(response, "category-filter-note")
+        self.assertEqual(
+            response.context["reports"],
+            utils.generate_reports(
+                user=self.user, grouping=constants.CATEGORIES, category=category
+            ),
+        )
 
     def test_overview_is_hidden_without_transactions(self):
         response = self.client.get(reverse("analytics:list"))
@@ -678,12 +725,14 @@ class AnalyticsTestCase(TestCase, TestMixin):
 
         # override() restores the language that LocaleMiddleware switches to.
         with translation.override("bg"):
-            response = self.client.get(reverse("analytics:list"))
+            overview = self.client.get(reverse("analytics:list"))
+            spending = self.client.get(reverse("analytics:list"), {"tab": "spending"})
 
-        self.assertContains(response, "Обобщение")
-        self.assertContains(response, "Норма на спестяване")
-        self.assertContains(response, "Разходи по категории")
-        self.assertContains(response, "Без категория")
+        self.assertContains(overview, "Обобщение")
+        self.assertContains(overview, "Норма на спестяване")
+        self.assertContains(spending, "Разходи по категории")
+        self.assertContains(spending, ">Разходи</a>")
+        self.assertContains(spending, "Без категория")
 
 
 class OverviewCardsTestCase(TestCase):
@@ -803,3 +852,75 @@ class ConvertedOverviewViewTestCase(TestCase, TestMixin):
 
         self.assertNotIn("converted_cards", response.context)
         self.assertNotContains(response, "All currencies in")
+
+
+class AnalyticsTabsTestCase(TestCase, TestMixin):
+    def setUp(self):
+        self.user = self.create_user(email="john.doe@example.com", password="password")
+        self.currency = self.create_currency()
+        self.account = self.create_account()
+        self.category = self.create_category(name="Food")
+        self.create_income(amount=Decimal("1000"))
+        self.create_expenditure(
+            amount=Decimal("250"), category=self.category, description="Groceries"
+        )
+        self.client.force_login(self.user)
+
+    def get(self, **params):
+        return self.client.get(reverse("analytics:list"), params)
+
+    def test_each_tab_shows_its_own_content(self):
+        # The class names also appear in the chart script, so look for markup.
+        spending_chart = 'data-items="categories"'
+        cases = {
+            "overview": ("overview-card", spending_chart),
+            "spending": (spending_chart, "overview-card"),
+            "accounts": ('id="chartContainer"', spending_chart),
+            "largest": ("Groceries", spending_chart),
+        }
+
+        for tab, (shown, hidden) in cases.items():
+            with self.subTest(tab):
+                response = self.get(tab=tab)
+
+                self.assertEqual(response.context["tab"], tab)
+                self.assertContains(response, shown)
+                self.assertNotContains(response, hidden)
+
+    def test_only_the_accounts_tab_runs_the_account_reports(self):
+        for tab in ("overview", "spending", "largest"):
+            with self.subTest(tab):
+                self.assertNotIn("reports", self.get(tab=tab).context)
+
+        self.assertIn("reports", self.get(tab="accounts").context)
+
+    def test_unknown_tab_falls_back_to_the_overview(self):
+        response = self.get(tab="unknown")
+
+        self.assertEqual(response.context["tab"], "overview")
+
+    def test_tab_links_keep_the_filters(self):
+        response = self.get(report_unit=constants.DAYS, tab="spending")
+
+        tabs = response.context["tabs"]
+        self.assertEqual(
+            [(tab["label"], tab["active"]) for tab in tabs],
+            [
+                ("Overview", False),
+                ("Spending", True),
+                ("Accounts", False),
+                ("Largest expenditures", False),
+            ],
+        )
+        self.assertEqual(tabs[2]["url"], "?report_unit=days&tab=accounts")
+        self.assertContains(
+            response, '<input type="hidden" name="tab" value="spending">'
+        )
+
+    def test_no_data(self):
+        self.account.is_active = False
+        self.account.save()
+
+        for tab in ("overview", "spending", "accounts", "largest"):
+            with self.subTest(tab):
+                self.assertContains(self.get(tab=tab), "No data")

@@ -13,6 +13,7 @@ from contuga.contrib.pages import constants as page_constants
 from contuga.contrib.pages.models import Page
 
 from . import api_parameters, constants, utils
+from .utils import overview as overview_utils
 from .forms import ReportsFilterForm
 from .serializers import OverviewSerializer, ReportsListSerializer
 
@@ -30,9 +31,10 @@ def generate_filtered_reports(user, form):
     )
 
 
-def generate_filtered_overview(user, form):
+def generate_filtered_overview(user, form, sections=overview_utils.SECTIONS):
     return utils.generate_overview(
         user=user,
+        sections=sections,
         report_unit=form.cleaned_data.get("report_unit"),
         start_date=form.cleaned_data.get("start_date"),
         end_date=form.cleaned_data.get("end_date"),
@@ -136,13 +138,51 @@ def converted_cards(converted):
     return overview_cards(converted)["cards"] + [net_worth]
 
 
+OVERVIEW_TAB = "overview"
+SPENDING_TAB = "spending"
+ACCOUNTS_TAB = "accounts"
+LARGEST_TAB = "largest"
+
+TAB_SECTIONS = {
+    OVERVIEW_TAB: frozenset({overview_utils.BUDGETS, overview_utils.CONVERTED}),
+    SPENDING_TAB: frozenset({overview_utils.SPENDING, overview_utils.TAGS}),
+    ACCOUNTS_TAB: frozenset(),
+    LARGEST_TAB: frozenset({overview_utils.LARGEST}),
+}
+
+
 class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
     template_name = "analytics/analytics.html"
+
+    def get_tab(self):
+        tab = self.request.GET.get("tab")
+        return tab if tab in TAB_SECTIONS else OVERVIEW_TAB
+
+    def get_tabs(self, active):
+        labels = {
+            OVERVIEW_TAB: _("Overview"),
+            SPENDING_TAB: _("Spending"),
+            ACCOUNTS_TAB: _("Accounts"),
+            LARGEST_TAB: _("Largest expenditures"),
+        }
+        query = self.request.GET.copy()
+        tabs = []
+        for tab, label in labels.items():
+            query["tab"] = tab
+            tabs.append(
+                {
+                    "label": label,
+                    "url": f"?{query.urlencode()}",
+                    "active": tab == active,
+                }
+            )
+        return tabs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
         user = self.request.user
+        tab = self.get_tab()
 
         if self.request.GET:
             form_data = self.request.GET.copy()
@@ -152,19 +192,30 @@ class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
         else:
             form = ReportsFilterForm(user)
 
-        if form.is_valid():
-            reports = generate_filtered_reports(user, form)
-            category = form.cleaned_data.get("category")
-            overview = None if category else generate_filtered_overview(user, form)
-        else:
-            reports = utils.generate_reports(user=user)
-            overview = utils.generate_overview(user=user)
+        # Only the Accounts tab reports on a category.
+        valid = form.is_valid()
+        category = form.cleaned_data.get("category") if valid else None
+        reports = None
+        overview = None
+
+        if tab == ACCOUNTS_TAB:
+            if valid:
+                reports = generate_filtered_reports(user, form)
+            else:
+                reports = utils.generate_reports(user=user)
+
+        if not (tab == ACCOUNTS_TAB and category):
+            sections = TAB_SECTIONS[tab]
+            if valid:
+                overview = generate_filtered_overview(user, form, sections)
+            else:
+                overview = utils.generate_overview(user=user, sections=sections)
 
         if reports:
             context["reports"] = reports
 
         if overview and overview["currencies"]:
-            total_balances = utils.get_total_balances(reports)
+            total_balances = utils.get_total_balances(reports or [])
             for summary in overview["currencies"]:
                 currency = summary["currency"]
                 summary["total_balance"] = total_balances.get(
@@ -178,6 +229,8 @@ class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
             if overview["converted"]:
                 context["converted_cards"] = converted_cards(overview["converted"])
 
+        context["tab"] = tab
+        context["tabs"] = self.get_tabs(tab)
         context["form"] = form
         context["page"] = Page.objects.filter(
             type=page_constants.ANALYTICS_TYPE

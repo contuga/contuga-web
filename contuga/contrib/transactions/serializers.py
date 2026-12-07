@@ -1,4 +1,6 @@
 from django.urls import reverse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .models import Transaction
@@ -12,6 +14,7 @@ class TransactionSerializer(serializers.HyperlinkedModelSerializer):
         exclude = ("receipt",)
         extra_kwargs = {"author": {"read_only": True}, "tags": {"required": False}}
 
+    @extend_schema_field(OpenApiTypes.URI)
     def get_receipt_url(self, obj):
         if not obj.receipt:
             return None

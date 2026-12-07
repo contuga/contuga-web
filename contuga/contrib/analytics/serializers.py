@@ -6,7 +6,7 @@ from contuga.contrib.budgets import utils as budget_utils
 from .constants import REPORT_UNIT_CHOICES
 
 
-class CurrencySerializer(serializers.Serializer):
+class ReportCurrencySerializer(serializers.Serializer):
     name = serializers.CharField(max_length=254)
     code = serializers.CharField(max_length=3)
 
@@ -23,7 +23,7 @@ class ReportItemSerializer(serializers.Serializer):
 class ReportsSerializer(serializers.Serializer):
     pk = serializers.UUIDField()
     name = serializers.CharField()
-    currency = CurrencySerializer()
+    currency = ReportCurrencySerializer()
     reports = ReportItemSerializer(many=True)
 
 
@@ -120,7 +120,7 @@ class BudgetStatusSerializer(serializers.Serializer):
 
 
 class CurrencyOverviewSerializer(SummarySerializer):
-    currency = CurrencySerializer()
+    currency = ReportCurrencySerializer()
     previous = SummarySerializer()
     categories = CategorySpendingSerializer(many=True)
     category_trends = CategoryTrendsSerializer()
@@ -135,14 +135,14 @@ class CurrencyOverviewSerializer(SummarySerializer):
 
 
 class ConvertedOverviewSerializer(SummarySerializer):
-    currency = CurrencySerializer(help_text="The base currency.")
+    currency = ReportCurrencySerializer(help_text="The base currency.")
     previous = SummarySerializer()
     net_worth = serializers.DecimalField(
         max_digits=16,
         decimal_places=2,
         help_text="The balances of all active accounts at the end date.",
     )
-    missing_rates = CurrencySerializer(
+    missing_rates = ReportCurrencySerializer(
         many=True,
         help_text="Currencies without an exchange rate, left out of the totals.",
     )

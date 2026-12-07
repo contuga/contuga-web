@@ -245,6 +245,9 @@ class AIProviderCredentialViewSet(viewsets.ModelViewSet):
         return permission_classes
 
     def get_queryset(self):
+        # drf-spectacular introspects views with an anonymous user.
+        if getattr(self, "swagger_fake_view", False):
+            return models.AIProviderCredential.objects.none()
         return models.AIProviderCredential.objects.filter(user=self.request.user)
 
     def perform_destroy(self, instance):

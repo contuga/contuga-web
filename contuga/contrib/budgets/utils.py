@@ -72,6 +72,7 @@ def budget_status(row):
         "amount": amount,
         "spent": spent,
         "remaining": amount - spent,
+        "overspent": max(spent - amount, Decimal("0")),
         "ratio": ratio,
         "status": status,
     }

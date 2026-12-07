@@ -18,6 +18,7 @@
       <section class="row form">
         <div class="col-12 col-md-11 offset-md-1">
           <form method="GET" id="filterForm">
+            <input type="hidden" name="tab" value="{{ tab }}">
             <div class="row">
               <div class="col-12 col-md-2">
                 {% include 'contuga/forms/field.html' with field=form.report_unit %}
@@ -41,140 +42,85 @@
         </div>
       </section>
     </div>
-    {% if overview %}
-      <div class="container-fluid" id="overview" data-report-unit="{{ overview.report_unit }}">
-        {% if converted_cards %}
-          <section class="row overview-converted">
-            <div class="col-12 col-md-10 offset-md-1">
-              <h2>{% blocktrans with currency=overview.converted.currency.name %}All currencies in {{ currency }}{% endblocktrans %}</h2>
-              <p class="text-muted">
-                {{ overview.period.start_date|date:"SHORT_DATE_FORMAT" }} – {{ overview.period.end_date|date:"SHORT_DATE_FORMAT" }},
-                {% blocktrans with start=overview.previous_period.start_date|date:"SHORT_DATE_FORMAT" end=overview.previous_period.end_date|date:"SHORT_DATE_FORMAT" %}compared with {{ start }} – {{ end }}{% endblocktrans %}.
-                {% blocktrans with date=overview.period.end_date|date:"SHORT_DATE_FORMAT" %}Converted with your exchange rates on {{ date }}, for both periods.{% endblocktrans %}
-              </p>
-              {% include "analytics/includes/overview_cards.html" with cards=converted_cards %}
-              {% if overview.converted.missing_rates %}
-                <div class="alert alert-warning missing-rates" role="alert">
-                  <i class="fa fa-exclamation-triangle"></i>
-                  {% trans "Left out, because they have no exchange rate:" %}
-                  {% for currency in overview.converted.missing_rates %}{{ currency.code|default:currency.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.
-                  <a href="{% url 'currencies:rate-create' %}">{% trans "Add exchange rate" %}</a>
-                </div>
-              {% endif %}
-            </div>
-          </section>
-        {% endif %}
-        {% for currency_overview in overview_cards %}
-          <section class="row overview-currency">
-            <div class="col-12 col-md-10 offset-md-1">
-              <h2>{% trans "Overview" %} - {{ currency_overview.currency.name }}</h2>
-              <p class="text-muted">
-                {{ overview.period.start_date|date:"SHORT_DATE_FORMAT" }} – {{ overview.period.end_date|date:"SHORT_DATE_FORMAT" }},
-                {% blocktrans with start=overview.previous_period.start_date|date:"SHORT_DATE_FORMAT" end=overview.previous_period.end_date|date:"SHORT_DATE_FORMAT" %}compared with {{ start }} – {{ end }}{% endblocktrans %}
-              </p>
-              {% include "analytics/includes/overview_cards.html" with cards=currency_overview.cards %}
-              {% with summary=currency_overview.summary index=forloop.counter0 %}
-                {% if summary.budgets %}
-                  <div class="overview-budgets mb-4">
-                    <h3 class="h5">
-                      {% blocktrans with month=overview.budget_month|date:"F Y" %}Budgets for {{ month }}{% endblocktrans %}
-                      <a href="{% url 'budgets:list' %}" class="small ms-2">{% trans "Manage" %}</a>
-                    </h3>
-                    <div class="row g-3">
-                      {% for budget in summary.budgets %}
-                        <div class="col-12 col-md-6 col-lg-4">
-                          <div class="fw-semibold mb-1">{{ budget.category.name }}</div>
-                          {% include "budgets/includes/budget_progress.html" %}
-                        </div>
-                      {% endfor %}
-                    </div>
-                  </div>
-                {% endif %}
-                <div class="row g-4">
-                  <div class="col-12 col-lg-6">
-                    <h3 class="h5">{% trans "Expenditures by category" %}</h3>
-                    <div class="ranked-chart" data-currency-index="{{ index }}" data-items="categories">
-                      <canvas></canvas>
-                    </div>
-                  </div>
-                  <div class="col-12 col-lg-6">
-                    <h3 class="h5">{% trans "Expenditures by category over time" %}</h3>
-                    <div class="category-trends-chart" data-currency-index="{{ index }}" style="height: 320px">
-                      <canvas></canvas>
-                    </div>
-                  </div>
-                  {% if summary.tags %}
-                    <div class="col-12 col-lg-6">
-                      <h3 class="h5">{% trans "Expenditures by tag" %}</h3>
-                      <p class="small text-muted mb-2">{% trans "A transaction with several tags counts towards each of them." %}</p>
-                      <div class="ranked-chart" data-currency-index="{{ index }}" data-items="tags">
-                        <canvas></canvas>
-                      </div>
-                    </div>
-                  {% endif %}
-                  {% if summary.total_balance %}
-                    <div class="col-12 col-lg-6">
-                      <h3 class="h5">{% trans "Total balance" %}</h3>
-                      <div class="total-balance-chart" data-currency-index="{{ index }}" style="height: 320px">
-                        <canvas></canvas>
-                      </div>
-                    </div>
-                  {% endif %}
-                  {% if summary.largest_expenditures %}
-                    <div class="col-12">
-                      <h3 class="h5">{% trans "Largest expenditures" %}</h3>
-                      <div class="table-responsive">
-                        <table class="table table-sm align-middle largest-expenditures">
-                          <thead>
-                            <tr>
-                              <th scope="col">{% trans "Date" %}</th>
-                              <th scope="col">{% trans "Description" %}</th>
-                              <th scope="col">{% trans "Category" %}</th>
-                              <th scope="col">{% trans "Account" %}</th>
-                              <th scope="col" class="text-end">{% trans "Amount" %}</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {% for expenditure in summary.largest_expenditures %}
-                              <tr>
-                                <td>{{ expenditure.date|date:"SHORT_DATE_FORMAT" }}</td>
-                                <td><a href="{% url 'transactions:detail' expenditure.pk %}">{{ expenditure.description|default:_("Transaction") }}</a></td>
-                                <td>{{ expenditure.category|default:_("Uncategorised") }}</td>
-                                <td>{{ expenditure.account }}</td>
-                                <td class="text-end">{{ expenditure.amount|floatformat:"2g" }} {{ currency_overview.currency.code|default:currency_overview.currency.name }}</td>
-                              </tr>
-                            {% endfor %}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  {% endif %}
-                </div>
-              {% endwith %}
-            </div>
-          </section>
-        {% endfor %}
-      </div>
-    {% endif %}
-    {% if reports %}
-      <div class="container-fluid" id="chartContainer">
-    {% else %}
     <div class="container-fluid">
-      <div class="row">
-        <div class="col-12 col-md-10 offset-md-1">
-          <div class="alert alert-primary" role="alert">
-            {% trans "No data" %}
+      <ul class="nav nav-tabs analytics-tabs justify-content-center" role="tablist">
+        {% for item in tabs %}
+          <li class="nav-item">
+            <a class="nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if tab != "accounts" and form.category.value %}
+        <p class="text-muted small text-center mt-2 category-filter-note">
+          {% trans "The category filter applies to the Accounts tab." %}
+        </p>
+      {% endif %}
+    </div>
+    {% if tab == "accounts" and reports or tab != "accounts" and overview %}
+      <div class="container-fluid" id="overview" data-report-unit="{{ overview.report_unit|default:form.report_unit.value }}">
+        {% if tab == "overview" %}
+          {% include "analytics/tabs/overview.html" %}
+        {% elif tab == "spending" %}
+          {% include "analytics/tabs/spending.html" %}
+        {% elif tab == "accounts" %}
+          {% include "analytics/tabs/accounts.html" %}
+        {% else %}
+          {% include "analytics/tabs/largest.html" %}
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-12 col-md-10 offset-md-1 py-4">
+            <div class="alert alert-primary" role="alert">
+              {% trans "No data" %}
+            </div>
           </div>
         </div>
       </div>
-    </div>
     {% endif %}
-
-    </div>
   </main>
 {% endblock %}
 
 {% block js %}
+  {% if overview or reports %}
+    <script type="text/javascript">
+      // Shared by the charts on every tab.
+      const brandColor = '#254c7c';
+
+      function amountLabel(value, currency) {
+        return `${value.toLocaleString()} ${currency}`;
+      }
+
+      function lineDataset(label, data) {
+        return {
+          label: label,
+          data: data,
+          borderColor: brandColor,
+          backgroundColor: brandColor,
+          borderWidth: 2,
+          pointRadius: 3,
+        };
+      }
+
+      function chartOptions(currency, options) {
+        return {
+          animation: false,
+          maintainAspectRatio: false,
+          ...options,
+          plugins: {
+            legend: {display: false},
+            tooltip: {
+              callbacks: {
+                label: (context) => `${context.dataset.label}: ${amountLabel(context.parsed.y, currency)}`,
+              },
+            },
+            ...(options.plugins || {}),
+          },
+        };
+      }
+    </script>
+  {% endif %}
   {% if overview %}
     {{ overview.currencies|json_script:"overview-data" }}
     <script type="text/javascript">
@@ -187,6 +133,7 @@
         const otherColor = '#9b9a95';
         const uncategorised = '{% trans "Uncategorised" %}';
         const other = '{% trans "Other" %}';
+        const noExpenditures = '{% trans "No expenditures in this period." %}';
 
         function currencyLabel(summary) {
           return summary.currency.code || summary.currency.name;
@@ -195,13 +142,6 @@
         function periodLabel(isoDate) {
           const [year, month, day] = isoDate.split('-').map(Number);
           return isDaily ? `${day}.${month}.${year}` : `${month}.${year}`;
-        }
-
-        function amountTooltip(currency) {
-          return function(tooltipItem, data) {
-            const label = data.datasets[tooltipItem.datasetIndex].label;
-            return `${label}: ${tooltipItem.yLabel.toLocaleString()} ${currency}`;
-          };
         }
 
         $('.ranked-chart').each(function() {
@@ -222,41 +162,42 @@
           }
 
           if (!items.length) {
-            $(this).replaceWith($('<p class="text-muted">').text('{% trans "No expenditures in this period." %}'));
+            $(this).replaceWith($('<p class="text-muted">').text(noExpenditures));
             return;
           }
 
           const total = items.reduce((sum, item) => sum + item.amount, 0);
           $(this).css('height', `${items.length * 32 + 40}px`);
 
-          new Chart($(this).find('canvas')[0].getContext('2d'), {
-            type: 'horizontalBar',
+          new Chart($(this).find('canvas')[0], {
+            type: 'bar',
             data: {
               labels: items.map((item) => item.name),
               datasets: [{
                 label: '{% trans "Expenditures" %}',
                 data: items.map((item) => item.amount),
-                backgroundColor: '#254c7c',
+                backgroundColor: brandColor,
                 barThickness: 18,
+                borderRadius: 4,
               }],
             },
-            options: {
-              animation: false,
-              maintainAspectRatio: false,
-              legend: {display: false},
+            options: chartOptions(currency, {
+              indexAxis: 'y',
               scales: {
-                xAxes: [{ticks: {beginAtZero: true}}],
-                yAxes: [{gridLines: {display: false}}],
+                x: {beginAtZero: true},
+                y: {grid: {display: false}},
               },
-              tooltips: {
-                callbacks: {
-                  label: function(tooltipItem) {
-                    const share = Math.round(tooltipItem.xLabel / total * 100);
-                    return `${tooltipItem.xLabel.toLocaleString()} ${currency} (${share}%)`;
-                  }
-                }
+              plugins: {
+                tooltip: {
+                  callbacks: {
+                    label: (context) => {
+                      const share = Math.round(context.parsed.x / total * 100);
+                      return `${amountLabel(context.parsed.x, currency)} (${share}%)`;
+                    },
+                  },
+                },
               },
-            }
+            }),
           });
         });
 
@@ -265,7 +206,7 @@
           const trends = summary.category_trends;
 
           if (!trends.categories.length) {
-            $(this).replaceWith($('<p class="text-muted">').text('{% trans "No expenditures in this period." %}'));
+            $(this).replaceWith($('<p class="text-muted">').text(noExpenditures));
             return;
           }
 
@@ -283,41 +224,33 @@
             });
           }
 
-          new Chart($(this).find('canvas')[0].getContext('2d'), {
+          new Chart($(this).find('canvas')[0], {
             type: 'bar',
             data: {labels: trends.periods.map(periodLabel), datasets: datasets},
-            options: {
-              animation: false,
-              maintainAspectRatio: false,
+            options: chartOptions(currencyLabel(summary), {
               scales: {
-                xAxes: [{stacked: true, gridLines: {display: false}}],
-                yAxes: [{stacked: true, ticks: {beginAtZero: true}}],
+                x: {stacked: true, grid: {display: false}},
+                y: {stacked: true, beginAtZero: true},
               },
-              tooltips: {callbacks: {label: amountTooltip(currencyLabel(summary))}},
-            }
+              plugins: {legend: {display: true}},
+            }),
           });
         });
 
         $('.total-balance-chart').each(function() {
           const summary = currencies[$(this).data('currency-index')];
 
-          new Chart($(this).find('canvas')[0].getContext('2d'), {
+          new Chart($(this).find('canvas')[0], {
             type: 'line',
             data: {
               labels: summary.category_trends.periods.map(periodLabel),
-              datasets: [{
-                label: '{% trans "Total balance" %}',
-                data: summary.total_balance.map(Number),
-                backgroundColor: '#254c7c',
-              }],
+              datasets: [
+                lineDataset('{% trans "Total balance" %}', summary.total_balance.map(Number)),
+              ],
             },
-            options: {
-              animation: false,
-              maintainAspectRatio: false,
-              legend: {display: false},
-              scales: {yAxes: [{ticks: {beginAtZero: true}}]},
-              tooltips: {callbacks: {label: amountTooltip(currencyLabel(summary))}},
-            }
+            options: chartOptions(currencyLabel(summary), {
+              scales: {y: {beginAtZero: true}},
+            }),
           });
         });
       });
@@ -338,10 +271,10 @@
           const $title = $('<div class="row"><div class="col"><h2></h2></div></div>');
           $title.find('h2').text(`${report.name} - ${report.currency.name}`);
 
-          const $barChart = $('<div class="col-md-5"><canvas></canvas></div>');
+          const $barChart = $('<div class="col-md-5 account-chart"><canvas></canvas></div>');
           $barChart.find('canvas').attr('id', barChartId);
 
-          const $lineChart = $('<div class="col-md-5"><canvas></canvas></div>');
+          const $lineChart = $('<div class="col-md-5 account-chart"><canvas></canvas></div>');
           $lineChart.find('canvas').attr('id', lineChartId);
 
           const $row = $('<div class="row">').append($barChart, $lineChart);
@@ -357,62 +290,48 @@
               return `${it.month}.${it.year}`;
             }
           });
-          const datasets = [
-              {
-                  label: '{% trans "Income" %}',
-                  data: report.reports.map((it) => it.income),
-                  backgroundColor: '#28a745'
-              },
-              {
-                  label: '{% trans "Expenditures" %}',
-                  data: report.reports.map((it) => it.expenditures),
-                  backgroundColor: '#dc3545'
-              }
-          ];
 
-          createChart('bar', barChartId, labels, datasets, currency);
-
-          {% if not form.category.value %}
-            const lineDatasets = [
-                {
-                    label: '{% trans "Balance" %}',
-                    data: report.reports.map((it) => it.balance),
-                    backgroundColor: '#254c7c'
-                }
-            ];
-
-            createChart('line', lineChartId, labels, lineDatasets, currency);
-          {% endif %}
-        }
-
-        function createChart(type, element, labels, datasets, currency) {
-          const canvas = document.getElementById(element).getContext('2d');
-          const myChart = new Chart(canvas, {
-            type: type,
+          new Chart(document.getElementById(barChartId), {
+            type: 'bar',
             data: {
               labels: labels,
-              datasets: datasets,
+              datasets: [
+                {
+                  label: '{% trans "Income" %}',
+                  data: report.reports.map((it) => Number(it.income)),
+                  backgroundColor: '#28a745',
+                },
+                {
+                  label: '{% trans "Expenditures" %}',
+                  data: report.reports.map((it) => Number(it.expenditures)),
+                  backgroundColor: '#dc3545',
+                },
+              ],
             },
-            options: {
-              animation: false,
-              scales: {
-                yAxes: [{
-                  ticks: {
-                    beginAtZero: true
-                  }
-                }]
-              },
-              tooltips: {
-                enabled: true,
-                mode: 'single',
-                callbacks: {
-                  label: function(tooltipItems, data) {
-                      return `${tooltipItems.yLabel.toLocaleString()} ${currency}`;
-                  }
-                }
-              },
-            }
+            options: chartOptions(currency, {
+              // These containers have no fixed height, so keep the aspect ratio.
+              maintainAspectRatio: true,
+              scales: {y: {beginAtZero: true}},
+              plugins: {legend: {display: true}},
+            }),
           });
+
+          {% if not form.category.value %}
+            new Chart(document.getElementById(lineChartId), {
+              type: 'line',
+              data: {
+                labels: labels,
+                datasets: [
+                  lineDataset('{% trans "Balance" %}', report.reports.map((it) => Number(it.balance))),
+                ],
+              },
+              options: chartOptions(currency, {
+                maintainAspectRatio: true,
+                scales: {y: {beginAtZero: true}},
+                plugins: {legend: {display: true}},
+              }),
+            });
+          {% endif %}
         }
       });
     </script>

@@ -54,6 +54,7 @@ class BudgetStatusTestCase(TestCase, TestMixin):
                     "amount": Decimal("400"),
                     "spent": Decimal("150.50"),
                     "remaining": Decimal("249.50"),
+                    "overspent": Decimal("0"),
                     "ratio": Decimal("37.6"),
                     "status": utils.ON_TRACK,
                 }
@@ -121,7 +122,11 @@ class BudgetStatusTestCase(TestCase, TestMixin):
                     "currency__code": "EUR",
                     "currency__name": "Euro",
                 }
-                self.assertEqual(utils.budget_status(row)["status"], expected)
+                status = utils.budget_status(row)
+                self.assertEqual(status["status"], expected)
+                self.assertEqual(
+                    status["overspent"], max(spent - Decimal("400"), Decimal("0"))
+                )
 
     def test_other_users_budgets_are_left_out(self):
         other_user = self.create_user(

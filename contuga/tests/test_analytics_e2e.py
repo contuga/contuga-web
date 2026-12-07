@@ -39,11 +39,23 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         return self.selenium.execute_script("""
             return Object.values(Chart.instances).map((chart) => ({
                 id: chart.canvas.id,
-                type: chart.config.type,
+                type: (
+                    chart.config.type === "bar" && chart.options.indexAxis === "y"
+                        ? "horizontalBar"
+                        : chart.config.type
+                ),
                 labels: chart.data.labels,
                 data: chart.data.datasets.map((dataset) => dataset.data),
             }));
             """)
+
+    def open_tab(self, label):
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(
+                By.XPATH,
+                f'//ul[contains(@class, "analytics-tabs")]//a[text()="{label}"]',
+            )
+        )
 
     def test_charts_render_account_names_as_text(self):
         name = "</script><b>Savings</b>"
@@ -53,7 +65,9 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
 
         self.selenium.get(self.live_server_url)
         self.login()
-        self.selenium.get(f"{self.live_server_url}{reverse('analytics:list')}")
+        self.selenium.get(
+            f"{self.live_server_url}{reverse('analytics:list')}?tab=accounts"
+        )
 
         heading = self.selenium.find_element(By.CSS_SELECTOR, "#chartContainer h2")
         self.assertEqual(heading.text, f"{name} - {self.currency.name}")
@@ -79,7 +93,9 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
 
         self.selenium.get(self.live_server_url)
         self.login()
-        self.selenium.get(f"{self.live_server_url}{reverse('analytics:list')}")
+        self.selenium.get(
+            f"{self.live_server_url}{reverse('analytics:list')}?tab=accounts"
+        )
 
         self.selenium.find_element(By.CSS_SELECTOR, "#chartContainer canvas")
         line_chart = next(
@@ -113,7 +129,12 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
             ],
         )
 
+        self.open_tab("Spending")
         self.selenium.find_element(By.CSS_SELECTOR, "#overview .ranked-chart canvas")
+        # A stale static bundle would still load Chart.js 2.
+        self.assertTrue(
+            self.selenium.execute_script("return Chart.version").startswith("4.")
+        )
         category_chart = next(
             chart
             for chart in self.get_charts()
@@ -144,9 +165,8 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.login()
         self.selenium.get(f"{self.live_server_url}{reverse('analytics:list')}")
 
-        self.selenium.find_element(
-            By.CSS_SELECTOR, "#overview .total-balance-chart canvas"
-        )
+        self.open_tab("Spending")
+        self.selenium.find_element(By.CSS_SELECTOR, "#overview .ranked-chart canvas")
         charts = self.get_charts()
 
         trends = next(
@@ -168,11 +188,26 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         )
         self.assertEqual(Decimal(str(tag_chart["data"][0][0])), Decimal("50"))
 
+        # Applying the filters stays on the current tab.
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(
+                By.CSS_SELECTOR, '#filterForm button[type="submit"]'
+            )
+        )
+        self.assertIn("tab=spending", self.selenium.current_url)
+
+        self.open_tab("Accounts")
+        self.selenium.find_element(
+            By.CSS_SELECTOR, "#overview .total-balance-chart canvas"
+        )
         total_balance = next(
-            chart for chart in charts if chart["id"] == "" and chart["type"] == "line"
+            chart
+            for chart in self.get_charts()
+            if chart["id"] == "" and chart["type"] == "line"
         )
         self.assertEqual(Decimal(str(total_balance["data"][0][-1])), Decimal("450"))
 
+        self.open_tab("Largest expenditures")
         rows = self.selenium.find_elements(
             By.CSS_SELECTOR, "#overview .largest-expenditures tbody tr"
         )

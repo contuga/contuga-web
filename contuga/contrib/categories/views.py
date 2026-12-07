@@ -77,6 +77,9 @@ class CategoryViewSet(viewsets.ModelViewSet):
         return permission_classes
 
     def get_queryset(self):
+        # drf-spectacular introspects views with an anonymous user.
+        if getattr(self, "swagger_fake_view", False):
+            return models.Category.objects.none()
         return models.Category.objects.filter(author=self.request.user)
 
     def perform_create(self, serializer):

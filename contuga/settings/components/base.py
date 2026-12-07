@@ -146,6 +146,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
     "PAGE_SIZE": 100,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Name path parameters "pk" rather than "id" in the schema: the models'
+    # primary keys are called uuid, so "id" can't be resolved to a type.
+    "SCHEMA_COERCE_PATH_PK": False,
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework.authentication.SessionAuthentication",
         "rest_framework.authentication.TokenAuthentication",
@@ -157,4 +160,7 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Simple web-based expense manager application API.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {
+        "ReceiptProviderEnum": "contuga.contrib.receipts.constants.PROVIDER_CHOICES",
+    },
 }

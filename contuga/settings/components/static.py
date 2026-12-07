@@ -65,7 +65,7 @@ PIPELINE = {
             "source_filenames": (
                 "vendor/jquery/dist/jquery.js",
                 "vendor/bootstrap/dist/js/bootstrap.bundle.js",
-                "vendor/chart.js/dist/Chart.bundle.js",
+                "vendor/chart.js/dist/chart.umd.js",
                 "vendor/daterangepicker/moment.min.js",
                 "vendor/daterangepicker/daterangepicker.js",
                 "vendor/tagify/dist/tagify.min.js",
