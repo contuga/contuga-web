@@ -10,6 +10,7 @@ urlpatterns = [
     path("<uuid:pk>/delete/", views.CurrencyDeleteView.as_view(), name="delete"),
     path("rates/", views.ExchangeRateListView.as_view(), name="rates"),
     path("rates/new/", views.ExchangeRateCreateView.as_view(), name="rate-create"),
+    path("rates/fetch/", views.ExchangeRateFetchView.as_view(), name="rate-fetch"),
     path(
         "rates/<uuid:pk>/update/",
         views.ExchangeRateUpdateView.as_view(),

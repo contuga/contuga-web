@@ -1,13 +1,18 @@
+from django.contrib import messages
 from django.contrib.auth import mixins
 from django.http import HttpResponseRedirect
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
+from django.utils import formats
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views import generic
 from rest_framework import permissions, viewsets
 
 from contuga import views
 from contuga.mixins import OnlyAuthoredByCurrentUserMixin
 
-from . import filters, forms, models, serializers
+from . import bnb, filters, forms, models, serializers
 
 
 class CurrencyCreateView(mixins.LoginRequiredMixin, generic.CreateView):
@@ -115,6 +120,56 @@ class ExchangeRateDeleteView(
 ):
     model = models.ExchangeRate
     success_url = reverse_lazy("currencies:rates")
+
+
+class ExchangeRateFetchView(mixins.LoginRequiredMixin, generic.View):
+    http_method_names = ("post",)
+
+    def post(self, request):
+        if request.user.settings.base_currency is None:
+            messages.error(request, _("Choose a base currency in your settings."))
+            return redirect("currencies:rates")
+
+        try:
+            published = bnb.fetch()
+        except bnb.BNBError:
+            messages.error(
+                request,
+                _(
+                    "Couldn't get the rates from the Bulgarian National Bank. Try again later."
+                ),
+            )
+            return redirect("currencies:rates")
+
+        if published is None:
+            messages.warning(
+                request,
+                _(
+                    "The Bulgarian National Bank hasn't published rates for today. "
+                    "It doesn't on weekends and holidays, and publishes around 15:00 "
+                    "Sofia time."
+                ),
+            )
+            return redirect("currencies:rates")
+
+        created = bnb.store(published, user=request.user).created
+        date = formats.date_format(published.date, "SHORT_DATE_FORMAT")
+        if created:
+            messages.success(
+                request,
+                ngettext(
+                    "Saved %(count)d exchange rate for %(date)s.",
+                    "Saved %(count)d exchange rates for %(date)s.",
+                    len(created),
+                )
+                % {"count": len(created), "date": date},
+            )
+        else:
+            messages.info(
+                request,
+                _("You already have all the rates for %(date)s.") % {"date": date},
+            )
+        return redirect("currencies:rates")
 
 
 class ExchangeRateViewSet(viewsets.ModelViewSet):

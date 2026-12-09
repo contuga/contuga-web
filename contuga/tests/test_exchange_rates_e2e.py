@@ -1,4 +1,5 @@
 from decimal import Decimal
+from unittest import mock
 
 from django.contrib.staticfiles.testing import LiveServerTestCase
 from django.urls import reverse
@@ -7,6 +8,7 @@ from selenium.webdriver.firefox.webdriver import WebDriver
 from selenium.webdriver.support.ui import Select
 
 from contuga.contrib.currencies.models import ExchangeRate
+from contuga.contrib.currencies.tests.test_bnb import EURO_CSV
 from contuga.mixins import TestMixin
 from contuga.tests.mixins.e2e_test_mixin import (
     EndToEndTestMixin,
@@ -90,4 +92,21 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         )
         self.assertEqual(
             self.selenium.find_elements(By.CSS_SELECTOR, ".missing-rates"), []
+        )
+
+    @mock.patch("contuga.contrib.currencies.bnb.download", return_value=EURO_CSV)
+    def test_update_rates_from_bnb(self, download):
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.selenium.get(f"{self.live_server_url}{reverse('currencies:rates')}")
+
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(By.CSS_SELECTOR, "#fetchRatesForm button")
+        )
+
+        body = self.selenium.find_element(By.TAG_NAME, "body").text
+        self.assertIn("Saved 1 exchange rate for 12/08/2026.", body)
+        self.assertIn(
+            "1 USD = 0.9219988936 EUR",
+            self.selenium.find_element(By.ID, "exchangeRates").text,
         )

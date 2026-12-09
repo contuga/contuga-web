@@ -27,6 +27,21 @@ Start the development server using `poetry run python manage.py runserver` and n
 If you need admin access you can create a privileged user by executing `poetry run python manage.py createsuperuser`.
 If you need to execute something else within the project's environment, prefix the command with `poetry run`.
 
+### Exchange rates
+
+Statistics convert totals into each user's base currency with their exchange rates. Rates can be entered by hand, fetched from the Exchange rates page, or fetched for every user with a base currency from the Bulgarian National Bank:
+
+```
+poetry run ./manage.py fetch_exchange_rates            # today
+poetry run ./manage.py fetch_exchange_rates --date 2026-12-08
+```
+
+BNB publishes rates on working days, around 15:00 Sofia time. To fetch them daily, schedule the command with cron, for example:
+
+```
+30 15 * * 1-5 cd /path/to/contuga-web && poetry run ./manage.py fetch_exchange_rates
+```
+
 ### Running using Docker
 
 The project can also be started from a Docker container either by running it manually or using the existing docker-compose manifest. The latter is preconfigured to use PostgreSQL database and nGINX as HTTP server. If you choose not to use docker-compose, you will have to configure these services manually.

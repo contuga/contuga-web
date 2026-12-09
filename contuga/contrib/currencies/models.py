@@ -60,9 +60,10 @@ class ExchangeRate(TimestampModel):
     )
     rate = models.DecimalField(
         _("Rate"),
-        max_digits=16,
-        decimal_places=6,
-        validators=[validators.MinValueValidator(Decimal("0.000001"))],
+        # Ten decimals keep weak currencies precise: 1 IDR = 0.0000501127 EUR.
+        max_digits=20,
+        decimal_places=10,
+        validators=[validators.MinValueValidator(Decimal("0.0000000001"))],
         help_text=_("How much one unit of the first currency is worth in the second."),
     )
     date = models.DateField(_("Date"), default=timezone.localdate)
@@ -87,5 +88,5 @@ class ExchangeRate(TimestampModel):
 
     @property
     def display_rate(self):
-        """The rate without trailing zeros: 0.5 rather than 0.500000."""
+        """The rate without trailing zeros: 0.5 rather than 0.5000000000."""
         return format(self.rate.normalize(), "f")

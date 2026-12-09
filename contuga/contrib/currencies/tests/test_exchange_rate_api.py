@@ -45,7 +45,7 @@ class ExchangeRateAPITestCase(APITestCase, TestMixin):
         response = self.client.get(reverse("exchange-rate-list"))
 
         self.assertEqual(response.json()["count"], 1)
-        self.assertEqual(response.json()["results"][0]["rate"], "0.920000")
+        self.assertEqual(response.json()["results"][0]["rate"], "0.9200000000")
 
         url = reverse("exchange-rate-detail", args=[rate.pk])
         response = self.client.patch(url, {"rate": "0.930000"})
