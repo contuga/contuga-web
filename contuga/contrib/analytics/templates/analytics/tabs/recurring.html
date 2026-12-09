@@ -1,0 +1,53 @@
+{% load i18n %}
+<section class="row recurring-payments">
+  <div class="col-12 col-md-10 offset-md-1">
+    <h2>{% trans "Recurring payments" %}</h2>
+    <p class="text-muted">
+      {% blocktrans with start=recurring.start_date|date:"SHORT_DATE_FORMAT" end=recurring.end_date|date:"SHORT_DATE_FORMAT" %}Expenditures that repeat weekly, monthly, quarterly or yearly with a similar amount, found from {{ start }} to {{ end }}. The start date filter doesn't apply here.{% endblocktrans %}
+    </p>
+    <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+      {% for total in recurring.totals %}
+        <div class="col">
+          <div class="card h-100 overview-card recurring-total">
+            <div class="card-body">
+              <div class="text-muted small">{% trans "Per month" %}</div>
+              <div class="fs-4 fw-semibold">
+                {{ total.monthly_amount|floatformat:"2g" }} {{ total.currency.code|default:total.currency.name }}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle recurring-table">
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Description" %}</th>
+            <th scope="col">{% trans "Category" %}</th>
+            <th scope="col">{% trans "Frequency" %}</th>
+            <th scope="col" class="text-end">{% trans "Amount" %}</th>
+            <th scope="col" class="text-end">{% trans "Per month" %}</th>
+            <th scope="col">{% trans "Last payment" %}</th>
+            <th scope="col">{% trans "Next expected" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for payment in recurring.payments %}
+            {% with currency=payment.currency.code|default:payment.currency.name %}
+              <tr>
+                <td><a href="{% url 'transactions:detail' payment.last_transaction %}">{{ payment.description }}</a></td>
+                <td>{{ payment.category|default:_("Uncategorised") }}</td>
+                <td>{{ payment.frequency_label }}</td>
+                <td class="text-end">{{ payment.amount|floatformat:"2g" }} {{ currency }}</td>
+                <td class="text-end">{{ payment.monthly_amount|floatformat:"2g" }} {{ currency }}</td>
+                <td>{{ payment.last_date|date:"SHORT_DATE_FORMAT" }}</td>
+                <td>{{ payment.next_date|date:"SHORT_DATE_FORMAT" }}</td>
+              </tr>
+            {% endwith %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from unittest import mock
 
+from dateutil.relativedelta import relativedelta
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -910,6 +911,7 @@ class AnalyticsTabsTestCase(TestCase, TestMixin):
                 ("Spending", True),
                 ("Accounts", False),
                 ("Largest expenditures", False),
+                ("Recurring", False),
             ],
         )
         self.assertEqual(tabs[2]["url"], "?report_unit=days&tab=accounts")
@@ -921,6 +923,54 @@ class AnalyticsTabsTestCase(TestCase, TestMixin):
         self.account.is_active = False
         self.account.save()
 
-        for tab in ("overview", "spending", "accounts", "largest"):
+        for tab in ("overview", "spending", "accounts", "largest", "recurring"):
             with self.subTest(tab):
                 self.assertContains(self.get(tab=tab), "No data")
+
+    def test_recurring_tab(self):
+        last = timezone.localdate() - timedelta(days=2)
+        transactions = [
+            self.create_expenditure(
+                amount=Decimal("9.99"),
+                description="Music",
+                date=last - relativedelta(months=months),
+            )
+            for months in (3, 2, 1, 0)
+        ]
+
+        with self.assertNumQueries(5):
+            response = self.get(tab="recurring")
+
+        self.assertNotIn("overview", response.context)
+        payments = response.context["recurring"]["payments"]
+        self.assertEqual(
+            [(p["description"], p["frequency_label"]) for p in payments],
+            [("Music", "Monthly")],
+        )
+        self.assertContains(response, "recurring-table")
+        self.assertContains(response, "9.99 BGN")
+        self.assertContains(
+            response, reverse("transactions:detail", args=[transactions[-1].pk])
+        )
+
+    def test_recurring_tab_in_bulgarian(self):
+        last = timezone.localdate() - timedelta(days=2)
+        for months in (3, 2, 1, 0):
+            self.create_expenditure(
+                amount=Decimal("9.99"),
+                description="Music",
+                date=last - relativedelta(months=months),
+            )
+
+        # override() restores the language that LocaleMiddleware switches to.
+        with translation.override("bg"):
+            response = self.get(tab="recurring")
+
+        self.assertContains(response, "Повтарящи се плащания")
+        self.assertContains(response, "Месечно")
+
+    def test_recurring_tab_uses_the_end_date(self):
+        response = self.get(tab="recurring", end_date="11/30/2025")
+
+        self.assertEqual(response.context["recurring"]["end_date"], date(2025, 11, 30))
+        self.assertContains(response, "No data")

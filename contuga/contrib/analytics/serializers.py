@@ -4,6 +4,7 @@ from rest_framework import serializers
 from contuga.contrib.budgets import utils as budget_utils
 
 from .constants import REPORT_UNIT_CHOICES
+from .utils import recurring
 
 
 class ReportCurrencySerializer(serializers.Serializer):
@@ -162,3 +163,39 @@ class OverviewSerializer(serializers.Serializer):
         "end date for both periods. Empty without a base currency, or when "
         "everything is in it.",
     )
+
+
+class RecurringPaymentSerializer(serializers.Serializer):
+    description = serializers.CharField(help_text="The latest payment's description.")
+    category = serializers.CharField(
+        allow_null=True, help_text="The most common category."
+    )
+    currency = ReportCurrencySerializer()
+    frequency = serializers.ChoiceField(
+        choices=[
+            recurring.WEEKLY,
+            recurring.MONTHLY,
+            recurring.QUARTERLY,
+            recurring.YEARLY,
+        ]
+    )
+    amount = serializers.DecimalField(
+        max_digits=14, decimal_places=2, help_text="The median payment."
+    )
+    monthly_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+    occurrences = serializers.IntegerField()
+    last_date = serializers.DateField()
+    next_date = serializers.DateField(help_text="One period after the last payment.")
+    last_transaction = serializers.UUIDField()
+
+
+class RecurringTotalSerializer(serializers.Serializer):
+    currency = ReportCurrencySerializer()
+    monthly_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
+class RecurringPaymentsSerializer(serializers.Serializer):
+    start_date = serializers.DateField()
+    end_date = serializers.DateField()
+    payments = RecurringPaymentSerializer(many=True)
+    totals = RecurringTotalSerializer(many=True)

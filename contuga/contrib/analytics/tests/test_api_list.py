@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from unittest import mock
 
@@ -862,4 +862,75 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
                 "net_worth": "40.00",
                 "missing_rates": [],
             },
+        )
+
+    def test_recurring_requires_authentication(self):
+        response = APIClient().get(reverse("analytics-recurring"))
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_recurring(self):
+        end_date = date(2025, 12, 15)
+        transactions = [
+            self.create_expenditure(
+                amount=Decimal("15.99"),
+                description="Netflix",
+                date=date(2025, month, 3),
+            )
+            for month in (9, 10, 11, 12)
+        ]
+
+        response = self.client.get(
+            reverse("analytics-recurring"), {"end_date": end_date.strftime("%m/%d/%Y")}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertDictEqual(
+            response.json(),
+            {
+                "start_date": "2024-11-15",
+                "end_date": "2025-12-15",
+                "payments": [
+                    {
+                        "description": "Netflix",
+                        "category": None,
+                        "currency": {
+                            "code": self.currency.code,
+                            "name": self.currency.name,
+                        },
+                        "frequency": "monthly",
+                        "amount": "15.99",
+                        "monthly_amount": "15.99",
+                        "occurrences": 4,
+                        "last_date": "2025-12-03",
+                        "next_date": "2026-01-03",
+                        "last_transaction": str(transactions[-1].pk),
+                    }
+                ],
+                "totals": [
+                    {
+                        "currency": {
+                            "code": self.currency.code,
+                            "name": self.currency.name,
+                        },
+                        "monthly_amount": "15.99",
+                    }
+                ],
+            },
+        )
+
+    def test_recurring_rejects_invalid_filters(self):
+        response = self.client.get(
+            reverse("analytics-recurring"), {"end_date": "invalid"}
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(list(response.json()), ["end_date"])
+
+    def test_schema_documents_recurring(self):
+        response = self.client.get(reverse("schema"), {"format": "json"})
+
+        operation = response.json()["paths"][reverse("analytics-recurring")]["get"]
+        self.assertEqual(
+            [parameter["name"] for parameter in operation["parameters"]], ["end_date"]
         )

@@ -56,7 +56,7 @@
         </p>
       {% endif %}
     </div>
-    {% if tab == "accounts" and reports or tab != "accounts" and overview %}
+    {% if has_data %}
       <div class="container-fluid" id="overview" data-report-unit="{{ overview.report_unit|default:form.report_unit.value }}">
         {% if tab == "overview" %}
           {% include "analytics/tabs/overview.html" %}
@@ -64,6 +64,8 @@
           {% include "analytics/tabs/spending.html" %}
         {% elif tab == "accounts" %}
           {% include "analytics/tabs/accounts.html" %}
+        {% elif tab == "recurring" %}
+          {% include "analytics/tabs/recurring.html" %}
         {% else %}
           {% include "analytics/tabs/largest.html" %}
         {% endif %}

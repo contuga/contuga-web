@@ -1,7 +1,10 @@
+from datetime import timedelta
 from decimal import Decimal
 
+from dateutil.relativedelta import relativedelta
 from django.contrib.staticfiles.testing import LiveServerTestCase
 from django.urls import reverse
+from django.utils import timezone
 from selenium.webdriver.common.by import By
 from selenium.webdriver.firefox.webdriver import WebDriver
 
@@ -216,3 +219,38 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.assertIn("700.00 USD", rows[0].text)
         rows[0].find_element(By.LINK_TEXT, "Rent").click()
         self.assertTrue(self.selenium.current_url.endswith(rent.get_absolute_url()))
+
+    def test_recurring_payments(self):
+        account = self.create_account(name="Wallet", currency=self.currency)
+        last = timezone.localdate() - timedelta(days=2)
+        payments = [
+            self.create_expenditure(
+                amount=Decimal("9.99"),
+                account=account,
+                description="Music streaming",
+                date=last - relativedelta(months=months),
+            )
+            for months in (3, 2, 1, 0)
+        ]
+        self.create_expenditure(
+            amount=Decimal("42"), account=account, description="Shoes"
+        )
+
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.selenium.get(f"{self.live_server_url}{reverse('analytics:list')}")
+        self.open_tab("Recurring")
+
+        total = self.selenium.find_element(By.CSS_SELECTOR, ".recurring-total")
+        self.assertIn("9.99 USD", total.text)
+        rows = self.selenium.find_elements(By.CSS_SELECTOR, ".recurring-table tbody tr")
+        self.assertEqual(len(rows), 1)
+        self.assertIn("Music streaming", rows[0].text)
+        self.assertIn("Monthly", rows[0].text)
+
+        self.click_and_wait_for_next_page(
+            rows[0].find_element(By.LINK_TEXT, "Music streaming")
+        )
+        self.assertTrue(
+            self.selenium.current_url.endswith(payments[-1].get_absolute_url())
+        )

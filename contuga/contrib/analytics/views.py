@@ -13,9 +13,14 @@ from contuga.contrib.pages import constants as page_constants
 from contuga.contrib.pages.models import Page
 
 from . import api_parameters, constants, utils
-from .utils import overview as overview_utils
 from .forms import ReportsFilterForm
-from .serializers import OverviewSerializer, ReportsListSerializer
+from .serializers import (
+    OverviewSerializer,
+    RecurringPaymentsSerializer,
+    ReportsListSerializer,
+)
+from .utils import overview as overview_utils
+from .utils import recurring
 
 
 def generate_filtered_reports(user, form):
@@ -142,13 +147,29 @@ OVERVIEW_TAB = "overview"
 SPENDING_TAB = "spending"
 ACCOUNTS_TAB = "accounts"
 LARGEST_TAB = "largest"
+RECURRING_TAB = "recurring"
 
 TAB_SECTIONS = {
     OVERVIEW_TAB: frozenset({overview_utils.BUDGETS, overview_utils.CONVERTED}),
     SPENDING_TAB: frozenset({overview_utils.SPENDING, overview_utils.TAGS}),
     ACCOUNTS_TAB: frozenset(),
     LARGEST_TAB: frozenset({overview_utils.LARGEST}),
+    # Recurring payments come from their own query, not the overview.
+    RECURRING_TAB: None,
 }
+
+
+def recurring_payments(user, end_date):
+    frequencies = {
+        recurring.WEEKLY: _("Weekly"),
+        recurring.MONTHLY: _("Monthly"),
+        recurring.QUARTERLY: _("Quarterly"),
+        recurring.YEARLY: _("Yearly"),
+    }
+    result = recurring.find_recurring_payments(user, end_date)
+    for payment in result["payments"]:
+        payment["frequency_label"] = frequencies[payment["frequency"]]
+    return result
 
 
 class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
@@ -164,6 +185,7 @@ class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
             SPENDING_TAB: _("Spending"),
             ACCOUNTS_TAB: _("Accounts"),
             LARGEST_TAB: _("Largest expenditures"),
+            RECURRING_TAB: _("Recurring"),
         }
         query = self.request.GET.copy()
         tabs = []
@@ -204,7 +226,10 @@ class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
             else:
                 reports = utils.generate_reports(user=user)
 
-        if not (tab == ACCOUNTS_TAB and category):
+        if tab == RECURRING_TAB:
+            end_date = form.cleaned_data.get("end_date") if valid else None
+            context["recurring"] = recurring_payments(user, end_date)
+        elif not (tab == ACCOUNTS_TAB and category):
             sections = TAB_SECTIONS[tab]
             if valid:
                 overview = generate_filtered_overview(user, form, sections)
@@ -229,6 +254,12 @@ class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
             if overview["converted"]:
                 context["converted_cards"] = converted_cards(overview["converted"])
 
+        if tab == RECURRING_TAB:
+            context["has_data"] = bool(context["recurring"]["payments"])
+        elif tab == ACCOUNTS_TAB:
+            context["has_data"] = bool(reports)
+        else:
+            context["has_data"] = "overview" in context
         context["tab"] = tab
         context["tabs"] = self.get_tabs(tab)
         context["form"] = form
@@ -296,3 +327,22 @@ class AnalyticsViewSet(viewsets.ViewSet):
         overview = generate_filtered_overview(request.user, form)
 
         return Response(OverviewSerializer(overview).data)
+
+    @extend_schema(
+        parameters=[api_parameters.END_DATE],
+        responses=RecurringPaymentsSerializer,
+    )
+    @action(detail=False)
+    def recurring(self, request):
+        """Payments that repeat weekly, monthly, quarterly or yearly with a
+        similar amount, found in the 13 months up to the end date."""
+        form = ReportsFilterForm(request.user, request.query_params)
+
+        if not form.is_valid():
+            return Response(form.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        payments = recurring.find_recurring_payments(
+            request.user, form.cleaned_data.get("end_date")
+        )
+
+        return Response(RecurringPaymentsSerializer(payments).data)
