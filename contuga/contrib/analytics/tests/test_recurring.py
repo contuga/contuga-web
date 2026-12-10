@@ -112,12 +112,44 @@ class RecurringPaymentsTestCase(TestCase, TestMixin):
         # Every six months isn't one of the frequencies.
         self.assertNotIn("Domain", payments)
 
-    def test_yearly_payment_seen_twice_over_the_lookback(self):
-        self.pay("Insurance", "240", [date(2024, 11, 20), date(2025, 11, 20)])
+    def test_yearly_payment_needs_only_two_payments(self):
+        # Three can't fit in the 13-month window; the 2023 one falls outside.
         self.pay("Insurance", "240", [date(2023, 11, 20)])
+        self.pay("Insurance", "240", [date(2024, 11, 20), date(2025, 11, 20)])
 
-        # Only two payments fall in the 13-month window.
-        self.assertEqual(self.find()["payments"], [])
+        payments = self.find()["payments"]
+
+        self.assertEqual(
+            [
+                (p["frequency"], p["occurrences"], p["monthly_amount"], p["next_date"])
+                for p in payments
+            ],
+            [(recurring.YEARLY, 2, Decimal("20.00"), date(2026, 11, 20))],
+        )
+
+    def test_two_payments_are_not_enough_for_other_patterns(self):
+        cases = {
+            "two monthly": ("Phone", ["20", "20"], self.monthly(2)),
+            "yearly amounts too different": (
+                "Insurance",
+                ["100", "300"],
+                [date(2024, 11, 20), date(2025, 11, 20)],
+            ),
+            "ten months apart": (
+                "Club",
+                ["50", "50"],
+                [date(2025, 2, 1), date(2025, 12, 1)],
+            ),
+        }
+
+        for case, (description, amounts, dates) in cases.items():
+            with self.subTest(case):
+                for amount, day in zip(amounts, dates):
+                    self.create_expenditure(
+                        amount=Decimal(amount), description=description, date=day
+                    )
+
+                self.assertEqual(self.find()["payments"], [])
 
     def test_ordered_by_monthly_cost(self):
         self.pay("Music", "9.99", self.monthly(4))

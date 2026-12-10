@@ -27,6 +27,8 @@ FREQUENCIES = (
 # Long enough to see a yearly payment twice.
 LOOKBACK = relativedelta(months=13)
 MIN_OCCURRENCES = 3
+# The lookback can't hold three yearly payments, so two are enough for those.
+MIN_YEARLY_OCCURRENCES = 2
 AMOUNT_TOLERANCE = Decimal("0.2")
 CENT = Decimal("0.01")
 
@@ -99,7 +101,7 @@ def normalize(description):
 
 
 def detect_payment(rows, end_date):
-    if len(rows) < MIN_OCCURRENCES:
+    if len(rows) < MIN_YEARLY_OCCURRENCES:
         return None
 
     dates = [row["date"] for row in rows]
@@ -110,6 +112,9 @@ def detect_payment(rows, end_date):
     if frequency is None:
         return None
     name, shortest, longest, period, periods_per_month = frequency
+
+    if name != YEARLY and len(rows) < MIN_OCCURRENCES:
+        return None
 
     if not _mostly(shortest <= interval <= longest for interval in intervals):
         return None
