@@ -74,7 +74,7 @@ class UrlSafetyTests(SimpleTestCase):
             "10.0.0.5",
             "192.168.1.1",
             "::ffff:127.0.0.1",
-            "0.0.0.0",
+            "0.0.0.0",  # nosec B104: an address that must be rejected
             "224.0.0.1",
             "fe80::1",
             "100.64.0.1",  # carrier-grade NAT: not "private", not global

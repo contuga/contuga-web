@@ -62,7 +62,8 @@ def download(day):
     request = Request(f"{URL}?{urlencode(params)}", headers={"User-Agent": "contuga"})
 
     try:
-        with urlopen(request, timeout=TIMEOUT) as response:
+        # Always the https BNB URL above; only the date parameters change.
+        with urlopen(request, timeout=TIMEOUT) as response:  # nosec B310
             content_type = response.headers.get("Content-Type", "")
             body = response.read()
     except OSError as error:
