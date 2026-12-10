@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     path("", views.TransactionListView.as_view(), name="list"),
+    path("export/", views.TransactionExportView.as_view(), name="export"),
     path("<uuid:pk>/", views.TransactionDetailView.as_view(), name="detail"),
     path(
         "transfer/",

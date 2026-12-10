@@ -12,17 +12,17 @@
           <i class="fa fa-plus"></i>
           <span class="d-none d-sm-inline">{% trans "Add new" context "feminine" %}</span>
         </button>
-        <button class="btn btn-dark btn-action" type="button" data-bs-toggle="collapse" data-bs-target="#exportFormContainer">
+        {# Exports exactly what the current filters show. #}
+        <a class="btn btn-dark btn-action" id="exportLink" href="{% url 'transactions:export' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
           <i class="fa fa-download"></i>
-          <span class="d-none d-sm-inline">{% trans "Export" %}</span>
-        </button>
+          <span class="d-none d-sm-inline">{% trans "Export CSV" %}</span>
+        </a>
         <button class="btn btn-dark btn-action" type="button" data-bs-toggle="collapse" data-bs-target="#filterFormContainer">
           <i class="fa fa-filter"></i>
           <span class="d-none d-sm-inline">{% trans "Filters" %}</span>
         </button>
       </div>
       {% include "transactions/includes/transaction_create_form.html" with form=create_form %}
-      {% include "transactions/includes/transaction_export_form.html" %}
       {% include "transactions/includes/transaction_filter_form.html" %}
     </div>
   </div>

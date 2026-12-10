@@ -5,12 +5,17 @@ from django.contrib.auth import mixins
 from django.db import transaction
 from django.db.models import Count, DecimalField, F, Q, Sum, Value
 from django.db.models.functions import Coalesce
-from django.http import FileResponse, Http404, HttpResponseRedirect, JsonResponse
+from django.http import (
+    FileResponse,
+    Http404,
+    HttpResponseRedirect,
+    JsonResponse,
+    StreamingHttpResponse,
+)
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views import generic
-from import_export.mixins import ExportViewFormMixin
 from rest_framework import permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser
@@ -23,7 +28,7 @@ from contuga.contrib.receipts import parsing
 from contuga.contrib.receipts.storage import RECEIPT_EXTENSIONS, receipt_extension
 from contuga.mixins import OnlyAuthoredByCurrentUserMixin, SettingsMixin
 
-from . import constants, filters, forms, models, resources, serializers
+from . import constants, export, filters, forms, models, serializers
 from .mixins import BaseTransactionFormViewMixin, GroupedCategoriesMixin
 
 
@@ -65,12 +70,9 @@ class TransactionListView(
     SettingsMixin,
     mixins.LoginRequiredMixin,
     views.FilteredListView,
-    ExportViewFormMixin,
 ):
     model = models.Transaction
     filterset_class = filters.TransactionFilterSet
-    resource_class = resources.TransactionResource
-    success_url = reverse_lazy("transactions:list")
 
     def get_queryset(self):
         return (
@@ -369,6 +371,35 @@ class ReceiptParseView(mixins.LoginRequiredMixin, generic.View):
             status, body = parsing.error_payload(e)
             return JsonResponse(body, status=status)
         return JsonResponse(data)
+
+
+class TransactionExportView(
+    OnlyAuthoredByCurrentUserMixin, mixins.LoginRequiredMixin, views.FilteredListView
+):
+    """The transactions matching the list's filters, as a CSV file."""
+
+    model = models.Transaction
+    filterset_class = filters.TransactionFilterSet
+
+    def get(self, request, *args, **kwargs):
+        transactions = (
+            self.get_queryset()
+            .select_related(
+                "category",
+                "account__currency",
+                "income_counterpart",
+                "expenditure_counterpart",
+            )
+            .prefetch_related("tags")
+            .order_by("date", "created_at")
+        )
+        filename = f"transactions-{timezone.localdate().isoformat()}.csv"
+
+        return StreamingHttpResponse(
+            export.csv_rows(transactions),
+            content_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
 
 
 class TransactionViewSet(OnlyAuthoredByCurrentUserMixin, viewsets.ModelViewSet):
