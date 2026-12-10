@@ -1,0 +1,120 @@
+from decimal import Decimal
+
+from django.contrib.staticfiles.testing import LiveServerTestCase
+from django.urls import reverse
+from selenium.webdriver.common.by import By
+from selenium.webdriver.firefox.webdriver import WebDriver
+from selenium.webdriver.support import expected_conditions
+from selenium.webdriver.support.wait import WebDriverWait
+
+from contuga.contrib.budgets.models import Budget
+from contuga.mixins import TestMixin
+from contuga.tests.mixins.e2e_test_mixin import (
+    EndToEndTestMixin,
+    SingleThreadedLiveServerThread,
+)
+
+
+class PhoneLayoutTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
+    """The newer pages at a phone-sized width. 500px is the narrowest window
+    Firefox allows, well below Bootstrap's md breakpoint (768px)."""
+
+    server_thread_class = SingleThreadedLiveServerThread
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.selenium = WebDriver()
+        cls.selenium.implicitly_wait(10)
+        cls.selenium.set_window_size(500, 900)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.selenium.quit()
+        super().tearDownClass()
+
+    def setUp(self):
+        self.user_email = "john.doe@example.com"
+        self.user_password = "password"
+        self.user = self.create_user(email=self.user_email, password=self.user_password)
+        self.currency = self.create_currency(name="Euro", code="EUR")
+        self.user.settings.base_currency = self.currency
+        self.user.settings.save()
+        account = self.create_account(name="Everyday wallet", currency=self.currency)
+        category = self.create_category(
+            name="Groceries and household", author=self.user
+        )
+        Budget.objects.create(
+            author=self.user,
+            category=category,
+            currency=self.currency,
+            amount=Decimal("400"),
+        )
+        self.create_income(amount=Decimal("3200"), account=account)
+        self.create_expenditure(
+            amount=Decimal("350"),
+            account=account,
+            category=category,
+            description="Supermarket weekly shopping",
+        )
+
+    def visit(self, url):
+        self.selenium.get(f"{self.live_server_url}{url}")
+
+    def assert_no_sideways_scrolling(self):
+        scroll_width, viewport_width = self.selenium.execute_script(
+            "return [document.documentElement.scrollWidth, window.innerWidth]"
+        )
+        self.assertLessEqual(scroll_width, viewport_width)
+
+    def test_pages_fit_the_screen(self):
+        self.selenium.get(self.live_server_url)
+        self.login()
+        statistics = reverse("analytics:list")
+        pages = [
+            statistics,
+            f"{statistics}?tab=spending",
+            f"{statistics}?tab=accounts",
+            f"{statistics}?tab=largest",
+            f"{statistics}?tab=recurring",
+            reverse("budgets:list"),
+            reverse("budgets:create"),
+            reverse("currencies:rates"),
+            reverse("currencies:rate-create"),
+            reverse("settings:detail"),
+        ]
+
+        for page in pages:
+            with self.subTest(page):
+                self.visit(page)
+                self.assert_no_sideways_scrolling()
+
+    def test_statistics_filters_fold_away_and_tabs_scroll(self):
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.visit(f"{reverse('analytics:list')}?tab=recurring")
+
+        form = self.selenium.find_element(By.ID, "filterForm")
+        self.assertFalse(form.is_displayed())
+        self.selenium.find_element(By.ID, "filtersToggle").click()
+        WebDriverWait(self.selenium, 5).until(expected_conditions.visibility_of(form))
+
+        tabs = self.selenium.find_element(By.CSS_SELECTOR, ".analytics-tabs")
+        self.assertEqual(
+            tabs.find_element(By.CSS_SELECTOR, ".active").text, "Recurring"
+        )
+        layout = self.selenium.execute_script("""
+            const tabs = document.querySelector('.analytics-tabs');
+            const box = tabs.getBoundingClientRect();
+            const active = tabs.querySelector('.active').getBoundingClientRect();
+            return {
+                rows: new Set([...tabs.children].map((item) => item.offsetTop)).size,
+                scrolls: tabs.scrollWidth > tabs.clientWidth,
+                activeVisible: active.left >= box.left - 1 && active.right <= box.right + 1,
+                pageScrollY: window.scrollY,
+            };
+            """)
+        self.assertEqual(
+            layout,
+            {"rows": 1, "scrolls": True, "activeVisible": True, "pageScrollY": 0},
+        )

@@ -17,6 +17,11 @@
     <div class="container-fluid">
       <section class="row form">
         <div class="col-12 col-md-11 offset-md-1">
+          {# Phones fold the filters away so the statistics come first. #}
+          <button class="btn btn-outline-primary d-md-none mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#statisticsFilters" aria-expanded="false" aria-controls="statisticsFilters" id="filtersToggle">
+            <i class="fa fa-filter"></i> {% trans "Filters" %}{% if form.is_bound and form.has_changed %} <span class="badge bg-primary">{% trans "on" %}</span>{% endif %}
+          </button>
+          <div class="collapse d-md-block{% if form.errors %} show{% endif %}" id="statisticsFilters">
           <form method="GET" id="filterForm">
             <input type="hidden" name="tab" value="{{ tab }}">
             <div class="row">
@@ -39,14 +44,16 @@
               </div>
             </div>
           </form>
+          </div>
         </div>
       </section>
     </div>
     <div class="container-fluid">
-      <ul class="nav nav-tabs analytics-tabs justify-content-center" role="tablist">
+      {# One row that scrolls sideways on phones instead of wrapping. #}
+      <ul class="nav nav-tabs analytics-tabs flex-nowrap overflow-auto justify-content-md-center" role="tablist">
         {% for item in tabs %}
           <li class="nav-item">
-            <a class="nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+            <a class="nav-link text-nowrap{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
           </li>
         {% endfor %}
       </ul>
@@ -85,6 +92,17 @@
 {% endblock %}
 
 {% block js %}
+  <script type="text/javascript">
+    // On phones the tab bar scrolls sideways; centre the current tab in it
+    // without scrolling the page.
+    (function() {
+      const tabs = document.querySelector('.analytics-tabs');
+      const active = tabs && tabs.querySelector('.active');
+      if (active) {
+        tabs.scrollLeft = active.offsetLeft - (tabs.clientWidth - active.offsetWidth) / 2;
+      }
+    })();
+  </script>
   {% if overview or reports %}
     <script type="text/javascript">
       // Shared by the charts on every tab.

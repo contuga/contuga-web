@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 21:53+0200\n"
+"POT-Creation-Date: 2026-12-10 07:37+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Hristo Gatsinski <gatsinski@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -61,7 +61,7 @@ msgstr "Активна"
 #: contuga/contrib/accounts/models.py:35
 #: contuga/contrib/accounts/templates/accounts/account_list.html:57
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:14
-#: contuga/contrib/analytics/templates/analytics/analytics.html:327
+#: contuga/contrib/analytics/templates/analytics/analytics.html:345
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_statistics.html:20
 #: contuga/tests/test_accounts_e2e.py:196
 msgid "Balance"
@@ -268,6 +268,7 @@ msgid "Save"
 msgstr "Запиши"
 
 #: contuga/contrib/accounts/templates/accounts/account_list.html:13
+#: contuga/contrib/analytics/templates/analytics/analytics.html:22
 #: contuga/contrib/categories/templates/categories/category_list.html:13
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:13
 #: contuga/contrib/tags/templates/tags/tag_list.html:13
@@ -276,8 +277,8 @@ msgid "Filters"
 msgstr "Филтри"
 
 #: contuga/contrib/accounts/templates/accounts/account_list.html:27
-#: contuga/contrib/analytics/templates/analytics/analytics.html:37
-#: contuga/contrib/analytics/templates/analytics/analytics.html:362
+#: contuga/contrib/analytics/templates/analytics/analytics.html:42
+#: contuga/contrib/analytics/templates/analytics/analytics.html:380
 #: contuga/contrib/categories/templates/categories/category_list.html:24
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:27
 #: contuga/contrib/tags/templates/tags/tag_list.html:24
@@ -399,42 +400,46 @@ msgstr "Статистика"
 msgid "Monthly reports to help you analyze your financial performance."
 msgstr "Месечни отчети за лесно анализиране на финансовото представяне."
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:55
+#: contuga/contrib/analytics/templates/analytics/analytics.html:22
+msgid "on"
+msgstr "вкл."
+
+#: contuga/contrib/analytics/templates/analytics/analytics.html:62
 msgid "The category filter applies to the Accounts tab."
 msgstr "Филтърът по категория важи за раздела „Сметки“."
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:78
+#: contuga/contrib/analytics/templates/analytics/analytics.html:85
 msgid "No data"
 msgstr "Няма данни"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:136
+#: contuga/contrib/analytics/templates/analytics/analytics.html:154
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:24
 #: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:40
 msgid "Uncategorised"
 msgstr "Без категория"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:137
+#: contuga/contrib/analytics/templates/analytics/analytics.html:155
 #: contuga/settings/components/base.py:142
 msgid "Other"
 msgstr "Други"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:138
+#: contuga/contrib/analytics/templates/analytics/analytics.html:156
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:33
 msgid "No expenditures in this period."
 msgstr "Няма разходи за този период."
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:179
-#: contuga/contrib/analytics/templates/analytics/analytics.html:307
+#: contuga/contrib/analytics/templates/analytics/analytics.html:197
+#: contuga/contrib/analytics/templates/analytics/analytics.html:325
 #: contuga/contrib/analytics/views.py:111
 msgid "Expenditures"
 msgstr "Разход"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:250
+#: contuga/contrib/analytics/templates/analytics/analytics.html:268
 #: contuga/contrib/analytics/templates/analytics/tabs/accounts.html:6
 msgid "Total balance"
 msgstr "Общ баланс"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:302
+#: contuga/contrib/analytics/templates/analytics/analytics.html:320
 #: contuga/contrib/analytics/views.py:104
 #: contuga/contrib/categories/constants.py:8
 #: contuga/contrib/categories/forms.py:20
@@ -447,157 +452,157 @@ msgstr "Общ баланс"
 msgid "Income"
 msgstr "Приход"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:349
+#: contuga/contrib/analytics/templates/analytics/analytics.html:367
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:44
 msgid "Today"
 msgstr "Днес"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:350
+#: contuga/contrib/analytics/templates/analytics/analytics.html:368
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:45
 msgid "Yesterday"
 msgstr "Вчера"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:351
+#: contuga/contrib/analytics/templates/analytics/analytics.html:369
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:46
 msgid "Last 7 Days"
 msgstr "Последните 7 дни"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:352
+#: contuga/contrib/analytics/templates/analytics/analytics.html:370
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:47
 msgid "Last 30 Days"
 msgstr "Последните 30 дни"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:353
+#: contuga/contrib/analytics/templates/analytics/analytics.html:371
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:48
 msgid "This Month"
 msgstr "Този месец"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:354
+#: contuga/contrib/analytics/templates/analytics/analytics.html:372
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:49
 msgid "Last Month"
 msgstr "Последния месец"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:363
+#: contuga/contrib/analytics/templates/analytics/analytics.html:381
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:58
 msgid "Clear"
 msgstr "Изчисти"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:364
+#: contuga/contrib/analytics/templates/analytics/analytics.html:382
 #: contuga/contrib/currencies/models.py:53
 #: contuga/contrib/transactions/forms.py:181
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:59
 msgid "From"
 msgstr "От"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:365
+#: contuga/contrib/analytics/templates/analytics/analytics.html:383
 #: contuga/contrib/currencies/models.py:59
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:60
 msgid "To"
 msgstr "До"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:366
+#: contuga/contrib/analytics/templates/analytics/analytics.html:384
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:61
 msgid "Custom"
 msgstr "По избор"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:368
+#: contuga/contrib/analytics/templates/analytics/analytics.html:386
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:63
 msgctxt "Day of the week"
 msgid "Su"
 msgstr "Нд"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:369
+#: contuga/contrib/analytics/templates/analytics/analytics.html:387
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:64
 msgctxt "Day of the week"
 msgid "Mo"
 msgstr "Пн"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:370
+#: contuga/contrib/analytics/templates/analytics/analytics.html:388
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:65
 msgctxt "Day of the week"
 msgid "Tu"
 msgstr "Вт"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:371
+#: contuga/contrib/analytics/templates/analytics/analytics.html:389
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:66
 msgctxt "Day of the week"
 msgid "We"
 msgstr "Ср"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:372
+#: contuga/contrib/analytics/templates/analytics/analytics.html:390
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:67
 msgctxt "Day of the week"
 msgid "Th"
 msgstr "Чт"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:373
+#: contuga/contrib/analytics/templates/analytics/analytics.html:391
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:68
 msgctxt "Day of the week"
 msgid "Fr"
 msgstr "Пт"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:374
+#: contuga/contrib/analytics/templates/analytics/analytics.html:392
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:69
 msgctxt "Day of the week"
 msgid "Sa"
 msgstr "Ст"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:377
+#: contuga/contrib/analytics/templates/analytics/analytics.html:395
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:72
 msgid "January"
 msgstr "Януари"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:378
+#: contuga/contrib/analytics/templates/analytics/analytics.html:396
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:73
 msgid "February"
 msgstr "Февруари"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:379
+#: contuga/contrib/analytics/templates/analytics/analytics.html:397
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:74
 msgid "March"
 msgstr "Март"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:380
+#: contuga/contrib/analytics/templates/analytics/analytics.html:398
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:75
 msgid "April"
 msgstr "Април"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:381
+#: contuga/contrib/analytics/templates/analytics/analytics.html:399
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:76
 msgid "May"
 msgstr "Май"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:382
+#: contuga/contrib/analytics/templates/analytics/analytics.html:400
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:77
 msgid "June"
 msgstr "Юни"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:383
+#: contuga/contrib/analytics/templates/analytics/analytics.html:401
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:78
 msgid "July"
 msgstr "Юли"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:384
+#: contuga/contrib/analytics/templates/analytics/analytics.html:402
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:79
 msgid "August"
 msgstr "Август"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:385
+#: contuga/contrib/analytics/templates/analytics/analytics.html:403
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:80
 msgid "September"
 msgstr "Септември"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:386
+#: contuga/contrib/analytics/templates/analytics/analytics.html:404
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:81
 msgid "October"
 msgstr "Октомври"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:387
+#: contuga/contrib/analytics/templates/analytics/analytics.html:405
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:82
 msgid "November"
 msgstr "Ноември"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:388
+#: contuga/contrib/analytics/templates/analytics/analytics.html:406
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:83
 msgid "December"
 msgstr "Декември"
@@ -951,7 +956,9 @@ msgstr ""
 msgid ""
 "Update from BNB adds today's rates from the Bulgarian National Bank for your "
 "currencies."
-msgstr "„Обновяване от БНБ“ добавя днешните курсове на Българската народна банка за вашите валути."
+msgstr ""
+"„Обновяване от БНБ“ добавя днешните курсове на Българската народна банка за "
+"вашите валути."
 
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:32
 #: contuga/contrib/currencies/views.py:130
@@ -965,13 +972,17 @@ msgstr "Все още няма обменни курсове."
 #: contuga/contrib/currencies/views.py:139
 msgid ""
 "Couldn't get the rates from the Bulgarian National Bank. Try again later."
-msgstr "Курсовете от Българската народна банка не можаха да бъдат изтеглени. Опитайте отново по-късно."
+msgstr ""
+"Курсовете от Българската народна банка не можаха да бъдат изтеглени. "
+"Опитайте отново по-късно."
 
 #: contuga/contrib/currencies/views.py:148
 msgid ""
 "The Bulgarian National Bank hasn't published rates for today. It doesn't on "
 "weekends and holidays, and publishes around 15:00 Sofia time."
-msgstr "Българската народна банка не е публикувала курсове за днес. Тя не публикува в почивни и празнични дни, а в работни дни — около 15:00 ч. българско време."
+msgstr ""
+"Българската народна банка не е публикувала курсове за днес. Тя не публикува "
+"в почивни и празнични дни, а в работни дни — около 15:00 ч. българско време."
 
 #: contuga/contrib/currencies/views.py:161
 #, python-format

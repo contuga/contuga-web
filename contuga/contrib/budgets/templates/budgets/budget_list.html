@@ -6,7 +6,7 @@
 {% block content %}
 <main class="container list-page">
   <div class="row">
-    <div class="col-12 d-flex justify-content-between align-items-center">
+    <div class="col-12 d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
       <h1>{% trans "Budgets" %}</h1>
       <a class="btn btn-primary" href="{% url 'budgets:create' %}">
         <i class="fa fa-plus"></i> {% trans "Add budget" %}

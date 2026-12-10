@@ -24,11 +24,11 @@
         <thead>
           <tr>
             <th scope="col">{% trans "Description" %}</th>
-            <th scope="col">{% trans "Category" %}</th>
+            <th scope="col" class="d-none d-md-table-cell">{% trans "Category" %}</th>
             <th scope="col">{% trans "Frequency" %}</th>
             <th scope="col" class="text-end">{% trans "Amount" %}</th>
             <th scope="col" class="text-end">{% trans "Per month" %}</th>
-            <th scope="col">{% trans "Last payment" %}</th>
+            <th scope="col" class="d-none d-md-table-cell">{% trans "Last payment" %}</th>
             <th scope="col">{% trans "Next expected" %}</th>
           </tr>
         </thead>
@@ -37,11 +37,11 @@
             {% with currency=payment.currency.code|default:payment.currency.name %}
               <tr>
                 <td><a href="{% url 'transactions:detail' payment.last_transaction %}">{{ payment.description }}</a></td>
-                <td>{{ payment.category|default:_("Uncategorised") }}</td>
+                <td class="d-none d-md-table-cell">{{ payment.category|default:_("Uncategorised") }}</td>
                 <td>{{ payment.frequency_label }}</td>
-                <td class="text-end">{{ payment.amount|floatformat:"2g" }} {{ currency }}</td>
-                <td class="text-end">{{ payment.monthly_amount|floatformat:"2g" }} {{ currency }}</td>
-                <td>{{ payment.last_date|date:"SHORT_DATE_FORMAT" }}</td>
+                <td class="text-end text-nowrap">{{ payment.amount|floatformat:"2g" }} {{ currency }}</td>
+                <td class="text-end text-nowrap">{{ payment.monthly_amount|floatformat:"2g" }} {{ currency }}</td>
+                <td class="d-none d-md-table-cell">{{ payment.last_date|date:"SHORT_DATE_FORMAT" }}</td>
                 <td>{{ payment.next_date|date:"SHORT_DATE_FORMAT" }}</td>
               </tr>
             {% endwith %}
