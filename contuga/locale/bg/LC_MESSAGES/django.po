@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 18:06+0200\n"
+"POT-Creation-Date: 2026-12-10 18:12+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Hristo Gatsinski <gatsinski@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -84,7 +84,7 @@ msgstr "Сметка"
 #: contuga/contrib/analytics/constants.py:13
 #: contuga/contrib/analytics/views.py:186
 #: contuga/templates/base/includes/footer.html:41
-#: contuga/templates/base/includes/navigation.html:38
+#: contuga/templates/base/includes/navigation.html:41
 msgid "Accounts"
 msgstr "Сметки"
 
@@ -210,7 +210,7 @@ msgstr "Категория"
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:65
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_list.html:24
 #: contuga/templates/base/includes/footer.html:84
-#: contuga/templates/base/includes/navigation.html:68
+#: contuga/templates/base/includes/navigation.html:71
 #: contuga/tests/mixins/transaction_detail_page_mixin.py:72
 msgid "Tags"
 msgstr "Тагове"
@@ -354,7 +354,7 @@ msgstr "Месеци"
 #: contuga/contrib/categories/templates/categories/category_list.html:4
 #: contuga/contrib/categories/templates/categories/category_list.html:35
 #: contuga/templates/base/includes/footer.html:60
-#: contuga/templates/base/includes/navigation.html:51
+#: contuga/templates/base/includes/navigation.html:54
 msgid "Categories"
 msgstr "Категории"
 
@@ -392,7 +392,7 @@ msgstr "Началната дата не може да бъде след кра�
 
 #: contuga/contrib/analytics/templates/analytics/analytics.html:10
 #: contuga/templates/base/includes/footer.html:122
-#: contuga/templates/base/includes/navigation.html:98
+#: contuga/templates/base/includes/navigation.html:101
 msgid "Statistics"
 msgstr "Статистика"
 
@@ -419,7 +419,7 @@ msgid "Uncategorised"
 msgstr "Без категория"
 
 #: contuga/contrib/analytics/templates/analytics/analytics.html:156
-#: contuga/settings/components/base.py:142
+#: contuga/settings/components/base.py:143
 msgid "Other"
 msgstr "Други"
 
@@ -436,6 +436,8 @@ msgstr "Разход"
 
 #: contuga/contrib/analytics/templates/analytics/analytics.html:271
 #: contuga/contrib/analytics/views.py:138
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:36
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:141
 msgid "Net worth"
 msgstr "Нетна стойност"
 
@@ -613,11 +615,13 @@ msgid "December"
 msgstr "Декември"
 
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:23
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:108
 #: contuga/contrib/transactions/models.py:82
 msgid "Transaction"
 msgstr "Трансакция"
 
 #: contuga/contrib/analytics/templates/analytics/tabs/overview.html:5
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:22
 #, python-format
 msgid "All currencies in %(currency)s"
 msgstr "Всички валути в %(currency)s"
@@ -645,9 +649,12 @@ msgstr "Нетна стойност във времето"
 msgid ""
 "Active accounts at the end of each period, converted with the rates at that "
 "time."
-msgstr "Активните сметки в края на всеки период, превърнати с курсовете към онзи момент."
+msgstr ""
+"Активните сметки в края на всеки период, превърнати с курсовете към онзи "
+"момент."
 
 #: contuga/contrib/analytics/templates/analytics/tabs/overview.html:23
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:47
 msgid "Left out, because they have no exchange rate:"
 msgstr "Не са включени, защото нямат обменен курс:"
 
@@ -664,11 +671,13 @@ msgid "Overview"
 msgstr "Обобщение"
 
 #: contuga/contrib/analytics/templates/analytics/tabs/overview.html:44
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:68
 #, python-format
 msgid "Budgets for %(month)s"
 msgstr "Бюджети за %(month)s"
 
 #: contuga/contrib/analytics/templates/analytics/tabs/overview.html:45
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:69
 msgid "Manage"
 msgstr "Управление"
 
@@ -777,7 +786,7 @@ msgstr "Бюджет"
 #: contuga/contrib/budgets/templates/budgets/budget_list.html:4
 #: contuga/contrib/budgets/templates/budgets/budget_list.html:10
 #: contuga/templates/base/includes/footer.html:76
-#: contuga/templates/base/includes/navigation.html:62
+#: contuga/templates/base/includes/navigation.html:65
 msgid "Budgets"
 msgstr "Бюджети"
 
@@ -793,6 +802,7 @@ msgstr "Редактиране на бюджет"
 #: contuga/contrib/budgets/templates/budgets/budget_form.html:4
 #: contuga/contrib/budgets/templates/budgets/budget_form.html:10
 #: contuga/contrib/budgets/templates/budgets/budget_list.html:12
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:79
 msgid "Add budget"
 msgstr "Добавяне на бюджет"
 
@@ -902,7 +912,7 @@ msgstr "Номинал"
 #: contuga/contrib/currencies/models.py:28
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:4
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:38
-#: contuga/templates/base/includes/navigation.html:81
+#: contuga/templates/base/includes/navigation.html:84
 msgid "Currencies"
 msgstr "Валути"
 
@@ -924,7 +934,7 @@ msgstr "Обменен курс"
 #: contuga/contrib/currencies/models.py:74
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:4
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:10
-#: contuga/templates/base/includes/navigation.html:92
+#: contuga/templates/base/includes/navigation.html:95
 msgid "Exchange rates"
 msgstr "Обменни курсове"
 
@@ -1010,6 +1020,71 @@ msgstr[1] "Записани са %(count)d обменни курса за %(date
 #, python-format
 msgid "You already have all the rates for %(date)s."
 msgstr "Вече имате всички курсове за %(date)s."
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:4
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:11
+#: contuga/templates/base/includes/navigation.html:21
+msgid "Dashboard"
+msgstr "Табло"
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:13
+#, python-format
+msgid ""
+"This month so far: %(start)s – %(end)s, compared with the same days of last "
+"month."
+msgstr "Този месец досега: %(start)s – %(end)s, в сравнение със същите дни от миналия месец."
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:20
+msgid "This month"
+msgstr "Този месец"
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:29
+msgid "No transactions this month or last month yet."
+msgstr "Все още няма трансакции този или миналия месец."
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:32
+msgid "See all statistics"
+msgstr "Цялата статистика"
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:56
+msgid "No balances yet."
+msgstr "Все още няма наличности."
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:60
+msgid "Choose a base currency"
+msgstr "Изберете основна валута"
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:61
+msgid "to see your net worth in one currency, over time."
+msgstr "и ще видите нетната си стойност в една валута и във времето."
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:78
+msgid "No budgets yet."
+msgstr "Все още няма бюджети."
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:85
+msgid "Due in the next 7 days"
+msgstr "Предстоящи през следващите 7 дни"
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:96
+msgid "No recurring payments due."
+msgstr "Няма предстоящи повтарящи се плащания."
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:99
+msgid "All recurring payments"
+msgstr "Всички повтарящи се плащания"
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:103
+msgid "Recent transactions"
+msgstr "Последни трансакции"
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:116
+msgid "No transactions yet."
+msgstr "Все още няма трансакции."
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:119
+msgid "All transactions"
+msgstr "Всички трансакции"
 
 #: contuga/contrib/pages/constants.py:6
 msgid "Left"
@@ -1542,7 +1617,7 @@ msgstr "Добавете API ключ за този доставчик, пред
 #: contuga/contrib/settings/templates/settings/settings_detail.html:4
 #: contuga/contrib/settings/templates/settings/settings_detail.html:10
 #: contuga/templates/base/includes/footer.html:109
-#: contuga/templates/base/includes/navigation.html:112
+#: contuga/templates/base/includes/navigation.html:115
 msgid "Settings"
 msgstr "Настройки"
 
@@ -1725,7 +1800,7 @@ msgstr "Разходна трансакция"
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_list.html:5
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:4
 #: contuga/templates/base/includes/footer.html:17
-#: contuga/templates/base/includes/navigation.html:22
+#: contuga/templates/base/includes/navigation.html:25
 msgid "Transactions"
 msgstr "Трансакции"
 
@@ -1840,10 +1915,10 @@ msgid "Add transaction"
 msgstr "Добави трансакция"
 
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:13
-#: contuga/templates/base/includes/navigation.html:29
-#: contuga/templates/base/includes/navigation.html:45
-#: contuga/templates/base/includes/navigation.html:58
-#: contuga/templates/base/includes/navigation.html:88
+#: contuga/templates/base/includes/navigation.html:32
+#: contuga/templates/base/includes/navigation.html:48
+#: contuga/templates/base/includes/navigation.html:61
+#: contuga/templates/base/includes/navigation.html:91
 msgctxt "feminine"
 msgid "Add new"
 msgstr "Добави нова"
@@ -1931,7 +2006,7 @@ msgstr "Активирай акаунта"
 #: contuga/contrib/users/templates/users/login.html:25
 #: contuga/contrib/users/templates/users/registration_form.html:19
 #: contuga/templates/base/includes/footer.html:131
-#: contuga/templates/base/includes/navigation.html:146
+#: contuga/templates/base/includes/navigation.html:149
 msgid "Login"
 msgstr "Вход"
 
@@ -1942,7 +2017,7 @@ msgstr "Все още нямате акаунт?"
 #: contuga/contrib/users/templates/users/login.html:23
 #: contuga/contrib/users/templates/users/registration_form.html:22
 #: contuga/templates/base/includes/footer.html:138
-#: contuga/templates/base/includes/navigation.html:151
+#: contuga/templates/base/includes/navigation.html:154
 msgid "Register"
 msgstr "Регистрация"
 
@@ -2129,23 +2204,23 @@ msgstr ""
 "Открит е цикъл на препращане. Проверете дали LOGIN_REDIRECT_URL не води към "
 "регистрационната форма."
 
-#: contuga/settings/components/base.py:137
+#: contuga/settings/components/base.py:138
 msgid "Food and drinks"
 msgstr "Храни и напитки"
 
-#: contuga/settings/components/base.py:138
+#: contuga/settings/components/base.py:139
 msgid "Entertainment"
 msgstr "Забавления"
 
-#: contuga/settings/components/base.py:139
+#: contuga/settings/components/base.py:140
 msgid "Bills"
 msgstr "Сметки"
 
-#: contuga/settings/components/base.py:140
+#: contuga/settings/components/base.py:141
 msgid "Transport"
 msgstr "Транспорт"
 
-#: contuga/settings/components/base.py:141
+#: contuga/settings/components/base.py:142
 msgid "Drugs and pharmaceuticals"
 msgstr "Лекарства и козметика"
 
@@ -2176,7 +2251,7 @@ msgid "Add new transaction"
 msgstr "Добави трансакция"
 
 #: contuga/templates/base/includes/footer.html:33
-#: contuga/templates/base/includes/navigation.html:32
+#: contuga/templates/base/includes/navigation.html:35
 msgid "Add new transfer"
 msgstr "Добави нов превод"
 
@@ -2205,34 +2280,34 @@ msgid "Add new tag"
 msgstr "Добави нов таг"
 
 #: contuga/templates/base/includes/footer.html:103
-#: contuga/templates/base/includes/navigation.html:109
+#: contuga/templates/base/includes/navigation.html:112
 msgid "Profile"
 msgstr "Профил"
 
 #: contuga/templates/base/includes/footer.html:114
-#: contuga/templates/base/includes/navigation.html:115
+#: contuga/templates/base/includes/navigation.html:118
 msgid "Change password"
 msgstr "Промени парола"
 
 #: contuga/templates/base/includes/footer.html:145
-#: contuga/templates/base/includes/navigation.html:156
+#: contuga/templates/base/includes/navigation.html:159
 msgid "Reset password"
 msgstr "Забравена парола"
 
-#: contuga/templates/base/includes/navigation.html:26
-#: contuga/templates/base/includes/navigation.html:42
-#: contuga/templates/base/includes/navigation.html:55
-#: contuga/templates/base/includes/navigation.html:72
-#: contuga/templates/base/includes/navigation.html:85
+#: contuga/templates/base/includes/navigation.html:29
+#: contuga/templates/base/includes/navigation.html:45
+#: contuga/templates/base/includes/navigation.html:58
+#: contuga/templates/base/includes/navigation.html:75
+#: contuga/templates/base/includes/navigation.html:88
 msgid "View all"
 msgstr "Виж всички"
 
-#: contuga/templates/base/includes/navigation.html:75
+#: contuga/templates/base/includes/navigation.html:78
 msgctxt "masculine"
 msgid "Add new"
 msgstr "Добави нов"
 
-#: contuga/templates/base/includes/navigation.html:136
+#: contuga/templates/base/includes/navigation.html:139
 msgid "Logout"
 msgstr "Изход"
 

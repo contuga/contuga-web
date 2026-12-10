@@ -1,0 +1,166 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Dashboard" %}{% endblock %}
+
+{% block content %}
+<main class="container dashboard">
+  {# Not <section>: the site styles those as full-width alternating bands. #}
+  <div class="row">
+    <div class="col-12 mb-3">
+      <h1>{% trans "Dashboard" %}</h1>
+      <p class="text-muted mb-0">
+        {% blocktrans with start=month.period.start_date|date:"SHORT_DATE_FORMAT" end=today|date:"SHORT_DATE_FORMAT" %}This month so far: {{ start }} – {{ end }}, compared with the same days of last month.{% endblocktrans %}
+      </p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-7 dashboard-month">
+      <h2 class="h4">{% trans "This month" %}</h2>
+      {% if converted_month_cards %}
+        <h3 class="h6 text-muted">{% blocktrans with currency=month.converted.currency.name %}All currencies in {{ currency }}{% endblocktrans %}</h3>
+        {% include "analytics/includes/overview_cards.html" with cards=converted_month_cards.cards columns=2 %}
+      {% else %}
+        {% for currency_month in month_cards %}
+          <h3 class="h6 text-muted">{{ currency_month.currency.name }}</h3>
+          {% include "analytics/includes/overview_cards.html" with cards=currency_month.cards columns=2 %}
+        {% empty %}
+          <p class="text-muted">{% trans "No transactions this month or last month yet." %}</p>
+        {% endfor %}
+      {% endif %}
+      <a href="{% url 'analytics:list' %}">{% trans "See all statistics" %}</a>
+    </div>
+
+    <div class="col-12 col-lg-5 dashboard-net-worth">
+      <h2 class="h4">{% trans "Net worth" %}</h2>
+      {% if net_worth %}
+        <div class="fs-3 fw-semibold">
+          {{ net_worth.net_worth|floatformat:"2g" }} {{ net_worth.currency.code|default:net_worth.currency.name }}
+        </div>
+        <div class="net-worth-sparkline" style="height: 120px">
+          <canvas></canvas>
+        </div>
+        {% if net_worth.missing_rates %}
+          <p class="small text-warning-emphasis mt-2">
+            <i class="fa fa-exclamation-triangle"></i>
+            {% trans "Left out, because they have no exchange rate:" %}
+            {% for currency in net_worth.missing_rates %}{{ currency.code|default:currency.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+          </p>
+        {% endif %}
+      {% else %}
+        <ul class="list-unstyled mb-1">
+          {% for row in balances %}
+            <li class="fs-5">{{ row.balance|floatformat:"2g" }} {{ row.currency.code|default:row.currency.name }}</li>
+          {% empty %}
+            <li class="text-muted">{% trans "No balances yet." %}</li>
+          {% endfor %}
+        </ul>
+        <p class="small text-muted">
+          <a href="{% url 'settings:update' %}">{% trans "Choose a base currency" %}</a>
+          {% trans "to see your net worth in one currency, over time." %}
+        </p>
+      {% endif %}
+    </div>
+
+    <div class="col-12 col-lg-7 dashboard-budgets">
+      <h2 class="h4">
+        {% blocktrans with month=today|date:"F Y" %}Budgets for {{ month }}{% endblocktrans %}
+        <a href="{% url 'budgets:list' %}" class="small ms-2">{% trans "Manage" %}</a>
+      </h2>
+      {% for budget in budgets %}
+        <div class="mb-3">
+          <div class="fw-semibold mb-1">{{ budget.category.name }}</div>
+          {% include "budgets/includes/budget_progress.html" %}
+        </div>
+      {% empty %}
+        <p class="text-muted">
+          {% trans "No budgets yet." %}
+          <a href="{% url 'budgets:create' %}">{% trans "Add budget" %}</a>
+        </p>
+      {% endfor %}
+    </div>
+
+    <div class="col-12 col-lg-5 dashboard-due">
+      <h2 class="h4">{% trans "Due in the next 7 days" %}</h2>
+      <ul class="list-group">
+        {% for payment in due %}
+          <li class="list-group-item d-flex justify-content-between align-items-start">
+            <div>
+              <div>{{ payment.description }}</div>
+              <small class="text-muted">{{ payment.next_date|date:"SHORT_DATE_FORMAT" }}</small>
+            </div>
+            <span class="text-nowrap">{{ payment.amount|floatformat:"2g" }} {{ payment.currency.code|default:payment.currency.name }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">{% trans "No recurring payments due." %}</li>
+        {% endfor %}
+      </ul>
+      <a href="{% url 'analytics:list' %}?tab=recurring" class="d-inline-block mt-2">{% trans "All recurring payments" %}</a>
+    </div>
+
+    <div class="col-12 dashboard-recent">
+      <h2 class="h4">{% trans "Recent transactions" %}</h2>
+      <ul class="list-group">
+        {% for transaction in recent %}
+          <li class="list-group-item d-flex justify-content-between align-items-start">
+            <div>
+              <a href="{{ transaction.get_absolute_url }}">{{ transaction.description|default:transaction.category|default:_("Transaction") }}</a>
+              <div><small class="text-muted">{{ transaction.date|date:"SHORT_DATE_FORMAT" }} · {{ transaction.account }}</small></div>
+            </div>
+            <span class="text-nowrap {% if transaction.is_income %}text-success{% endif %}">
+              {% if transaction.is_income %}+{% else %}−{% endif %}{{ transaction.amount|floatformat:"2g" }} {{ transaction.account.currency.code|default:transaction.account.currency.name }}
+            </span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">{% trans "No transactions yet." %}</li>
+        {% endfor %}
+      </ul>
+      <a href="{% url 'transactions:list' %}" class="d-inline-block mt-2">{% trans "All transactions" %}</a>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block js %}
+  {% if net_worth %}
+    {{ net_worth.net_worth_history|json_script:"net-worth-history" }}
+    <script type="text/javascript">
+      jQuery(function($) {
+        const history = JSON.parse(document.getElementById('net-worth-history').textContent);
+        const currency = '{{ net_worth.currency.code|default:net_worth.currency.name|escapejs }}';
+
+        new Chart($('.net-worth-sparkline canvas')[0], {
+          type: 'line',
+          data: {
+            labels: history.map((point) => {
+              const [year, month] = point.period.split('-').map(Number);
+              return `${month}.${year}`;
+            }),
+            datasets: [{
+              label: '{% trans "Net worth" %}',
+              data: history.map((point) => Number(point.amount)),
+              borderColor: '#254c7c',
+              backgroundColor: '#254c7c',
+              borderWidth: 2,
+              pointRadius: 2,
+            }],
+          },
+          options: {
+            animation: false,
+            maintainAspectRatio: false,
+            scales: {x: {display: false}, y: {display: false}},
+            plugins: {
+              legend: {display: false},
+              tooltip: {
+                callbacks: {
+                  label: (context) => `${context.parsed.y.toLocaleString()} ${currency}`,
+                },
+              },
+            },
+          },
+        });
+      });
+    </script>
+  {% endif %}
+{% endblock %}

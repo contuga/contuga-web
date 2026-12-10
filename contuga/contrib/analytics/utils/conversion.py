@@ -17,14 +17,19 @@ CURRENCY_FIELDS = (
 )
 
 
-def get_converted_totals(user, currencies, periods, end_date, truncClass):
+def get_converted_totals(
+    user, currencies, periods, end_date, truncClass, only_with_other_currencies=True
+):
     """The overview's per-currency totals and the user's net worth, converted
     into the base currency, plus the net worth at the end of each period.
 
     The totals use the rates on end_date for both periods, so the comparison
     doesn't move with exchange rates. Each point of the history uses the rates
     at its own end. Before a currency's first rate, its earliest rate is used.
-    Currencies without any rate are left out and listed in missing_rates."""
+    Currencies without any rate are left out and listed in missing_rates.
+
+    By default there's nothing to convert when everything is in the base
+    currency, so it returns None then."""
     base = Settings.objects.select_related("base_currency").get(user=user)
     base = base.base_currency
     if base is None:
@@ -36,7 +41,7 @@ def get_converted_totals(user, currencies, periods, end_date, truncClass):
     ]
     balances = get_balance_history(user, periods, end_date, truncClass)
     involved = {summary["currency"]["pk"] for summary in currencies} | set(balances)
-    if involved <= {base.pk}:
+    if only_with_other_currencies and involved <= {base.pk}:
         return None
 
     rates = get_rate_history(user, base, period_ends, before_first_rate=True)

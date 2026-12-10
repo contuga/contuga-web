@@ -75,6 +75,7 @@ class PhoneLayoutTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
             f"{statistics}?tab=accounts",
             f"{statistics}?tab=largest",
             f"{statistics}?tab=recurring",
+            reverse("dashboard:index"),
             reverse("budgets:list"),
             reverse("budgets:create"),
             reverse("currencies:rates"),

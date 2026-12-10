@@ -56,6 +56,7 @@ urlpatterns = i18n_patterns(
     path("categories/", include(("contuga.contrib.categories.urls", "categories"))),
     path("tags/", include(("contuga.contrib.tags.urls", "tags"))),
     path("budgets/", include(("contuga.contrib.budgets.urls", "budgets"))),
+    path("dashboard/", include(("contuga.contrib.dashboard.urls", "dashboard"))),
     path(
         "transactions/", include(("contuga.contrib.transactions.urls", "transactions"))
     ),
