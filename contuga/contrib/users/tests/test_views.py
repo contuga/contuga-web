@@ -1,3 +1,5 @@
+from unittest import mock
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail, signing
@@ -18,7 +20,10 @@ class UsersTestCase(TestCase, TestMixin):
 
         self.assertEqual(response.status_code, 200)
 
-    def test_registration(self):
+    # The activation key is signed with the current second. Pin it, or the key
+    # signed for the email and the one rebuilt here can be a second apart.
+    @mock.patch("django.core.signing.TimestampSigner.timestamp", return_value="1xbjMx")
+    def test_registration(self, timestamp):
         data = {
             "email": "john.doe@example.com",
             "password1": "Secret123+",
