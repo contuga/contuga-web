@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Poetry
+        run: pipx install poetry
+      - name: Install dependencies
+        run: poetry install --with dev --no-root
+      - run: poetry run black --check contuga manage.py
+      - run: poetry run isort --check-only contuga manage.py
+      - run: poetry run flake8 contuga manage.py
+      - run: poetry run bandit -r contuga -ll -q
+
+  test:
+    runs-on: ubuntu-24.04
+    env:
+      DJANGO_ENV: test
+      MOZ_HEADLESS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Install system packages
+        # sassc compiles the stylesheets; gettext compiles the translations.
+        run: sudo apt-get update && sudo apt-get install -y sassc gettext
+      - name: Install Poetry
+        run: pipx install poetry
+      - name: Install dependencies
+        run: |
+          npm ci
+          poetry install --with dev --no-root
+      - name: Compile translations and static files
+        run: |
+          poetry run ./manage.py compilemessages
+          poetry run ./manage.py collectstatic --no-input
+      - name: Run tests
+        # The browser tests use the Firefox and geckodriver on the runner.
+        run: poetry run ./manage.py test --parallel auto
