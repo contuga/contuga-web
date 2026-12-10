@@ -8,8 +8,8 @@ jobs:
   lint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install Poetry
@@ -27,16 +27,19 @@ jobs:
       DJANGO_ENV: test
       MOZ_HEADLESS: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: lts/*
       - name: Install system packages
-        # sassc compiles the stylesheets; gettext compiles the translations.
-        run: sudo apt-get update && sudo apt-get install -y sassc gettext
+        # As in the Dockerfile: sassc, cssmin and uglify-js build the static
+        # bundles, and gettext compiles the translations.
+        run: |
+          sudo apt-get update && sudo apt-get install -y sassc cssmin gettext
+          npm install -g uglify-js
       - name: Install Poetry
         run: pipx install poetry
       - name: Install dependencies
