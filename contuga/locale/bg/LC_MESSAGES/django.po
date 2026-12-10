@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 18:12+0200\n"
+"POT-Creation-Date: 2026-12-10 18:15+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Hristo Gatsinski <gatsinski@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -819,6 +819,18 @@ msgstr ""
 "Все още няма бюджети. Добавете месечен лимит за категория, за да следите "
 "разходите си спрямо него."
 
+#: contuga/contrib/budgets/templates/budgets/includes/budget_history.html:6
+#, python-format
+msgid "%(month)s: %(spent)s of %(amount)s %(currency)s (%(ratio)s%%)"
+msgstr "%(month)s: %(spent)s от %(amount)s %(currency)s (%(ratio)s%%)"
+
+#: contuga/contrib/budgets/templates/budgets/includes/budget_history.html:15
+#, python-format
+msgid "Kept %(kept)s of the last %(finished)s month"
+msgid_plural "Kept %(kept)s of the last %(finished)s months"
+msgstr[0] "Спазен в %(kept)s от последния %(finished)s месец"
+msgstr[1] "Спазен в %(kept)s от последните %(finished)s месеца"
+
 #: contuga/contrib/budgets/templates/budgets/includes/budget_progress.html:6
 #, python-format
 msgid "%(spent)s of %(amount)s %(currency)s"
@@ -1032,7 +1044,9 @@ msgstr "Табло"
 msgid ""
 "This month so far: %(start)s – %(end)s, compared with the same days of last "
 "month."
-msgstr "Този месец досега: %(start)s – %(end)s, в сравнение със същите дни от миналия месец."
+msgstr ""
+"Този месец досега: %(start)s – %(end)s, в сравнение със същите дни от "
+"миналия месец."
 
 #: contuga/contrib/dashboard/templates/dashboard/dashboard.html:20
 msgid "This month"

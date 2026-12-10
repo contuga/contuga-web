@@ -70,3 +70,6 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.assertIn("10.00 EUR left", card.text)
         progress = card.find_element(By.CSS_SELECTOR, ".budget-progress")
         self.assertEqual(progress.get_attribute("data-status"), "nearly_spent")
+        months = card.find_elements(By.CSS_SELECTOR, ".budget-month")
+        self.assertEqual(len(months), 6)
+        self.assertIn("Kept 5 of the last 5 months", card.text)

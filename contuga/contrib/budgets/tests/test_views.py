@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from dateutil.relativedelta import relativedelta
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -42,14 +43,31 @@ class BudgetViewsTestCase(TestCase, TestMixin):
         self.assertEqual(response.status_code, 200)
         today = timezone.localdate()
         self.assertEqual(response.context["month"], today.replace(day=1))
-        self.assertEqual(
-            response.context["budgets"],
-            utils.get_budget_status(self.user, today.replace(day=1), today),
-        )
+        expected = utils.get_budget_status(self.user, today.replace(day=1), today)
+        history = utils.get_budget_history(self.user, today=today)
+        for status in expected:
+            status["history"] = history[status["pk"]]
+        self.assertEqual(response.context["budgets"], expected)
         self.assertContains(response, "350.00 of 400.00 EUR")
         self.assertContains(response, "50.00 EUR left")
         self.assertContains(response, 'data-status="nearly_spent"')
         self.assertContains(response, reverse("budgets:update", args=[budget.pk]))
+
+    def test_list_shows_the_last_months(self):
+        self.create_budget(amount="100")
+        last_month = timezone.localdate().replace(day=1) - relativedelta(months=1)
+        self.create_expenditure(
+            amount=Decimal("130"), category=self.category, date=last_month
+        )
+
+        response = self.client.get(reverse("budgets:list"))
+
+        self.assertContains(response, 'class="budget-month', count=6)
+        self.assertContains(response, 'data-status="over"', count=1)
+        self.assertContains(response, "Kept 4 of the last 5 months")
+        self.assertContains(
+            response, f'{last_month.strftime("%B %Y")}: 130.00 of 100.00 EUR (130.0%)'
+        )
 
     def test_list_shows_overspending(self):
         self.create_budget(amount="100")

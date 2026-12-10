@@ -1,0 +1,17 @@
+{% load i18n %}
+<div class="budget-history mt-3">
+  <div class="d-flex gap-1 align-items-center">
+    {% for entry in history.months %}
+      {% with currency=budget.currency.code|default:budget.currency.name %}
+        {% blocktrans asvar label with month=entry.month|date:"F Y" spent=entry.spent|floatformat:"2g" amount=budget.amount|floatformat:"2g" ratio=entry.ratio|floatformat:"1g" %}{{ month }}: {{ spent }} of {{ amount }} {{ currency }} ({{ ratio }}%){% endblocktrans %}
+        <span class="budget-month d-inline-block rounded-circle {% if entry.status == 'over' %}bg-danger{% else %}bg-success{% endif %}{% if forloop.last %} opacity-50{% endif %}"
+              style="width: 0.85rem; height: 0.85rem"
+              role="img" aria-label="{{ label }}" title="{{ label }}"
+              data-status="{{ entry.status }}"></span>
+      {% endwith %}
+    {% endfor %}
+  </div>
+  <div class="small text-muted mt-1">
+    {% blocktrans count finished=history.finished with kept=history.kept %}Kept {{ kept }} of the last {{ finished }} month{% plural %}Kept {{ kept }} of the last {{ finished }} months{% endblocktrans %}
+  </div>
+</div>

@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient, APITestCase
 
@@ -121,3 +122,46 @@ class BudgetAPITestCase(APITestCase, TestMixin):
 
         operation = response.json()["paths"][reverse("budget-list")]["post"]
         self.assertIn("requestBody", operation)
+
+    def test_history(self):
+        budget = Budget.objects.create(
+            author=self.user,
+            category=self.category,
+            currency=self.currency,
+            amount=Decimal("100"),
+        )
+        account = self.create_account(currency=self.currency)
+        self.create_expenditure(
+            amount=Decimal("120"), category=self.category, account=account
+        )
+
+        response = self.client.get(reverse("budget-history", args=[budget.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(len(data["months"]), 6)
+        self.assertEqual(
+            data["months"][-1],
+            {
+                "month": timezone.localdate().replace(day=1).isoformat(),
+                "spent": "120.00",
+                "ratio": "120.0",
+                "status": "over",
+            },
+        )
+        self.assertEqual((data["kept"], data["finished"]), (5, 5))
+
+    def test_history_of_another_users_budget(self):
+        other_user = self.create_user(
+            email="richard.roe@example.com", password="password"
+        )
+        budget = Budget.objects.create(
+            author=other_user,
+            category=self.create_category(name="Theirs", author=other_user),
+            currency=self.create_currency(author=other_user),
+            amount=Decimal("10"),
+        )
+
+        response = self.client.get(reverse("budget-history", args=[budget.pk]))
+
+        self.assertEqual(response.status_code, 404)

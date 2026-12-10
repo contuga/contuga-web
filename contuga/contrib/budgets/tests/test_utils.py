@@ -140,3 +140,96 @@ class BudgetStatusTestCase(TestCase, TestMixin):
         )
 
         self.assertEqual([budget["pk"] for budget in self.status()], [self.budget.pk])
+
+
+class BudgetHistoryTestCase(TestCase, TestMixin):
+    today = date(2025, 12, 10)
+
+    def setUp(self):
+        self.user = self.create_user(email="john.doe@example.com", password="password")
+        self.currency = self.create_currency(name="Euro", code="EUR")
+        self.account = self.create_account(currency=self.currency)
+        self.food = self.create_category(name="Food")
+        self.budget = Budget.objects.create(
+            author=self.user,
+            category=self.food,
+            currency=self.currency,
+            amount=Decimal("100"),
+        )
+
+    def history(self):
+        return utils.get_budget_history(self.user, today=self.today)
+
+    def spend(self, amount, day, **kwargs):
+        self.create_expenditure(
+            amount=Decimal(amount),
+            category=kwargs.pop("category", self.food),
+            date=day,
+            **kwargs,
+        )
+
+    def test_each_of_the_last_six_months(self):
+        self.spend("80", date(2025, 7, 3))
+        self.spend("30", date(2025, 9, 1))
+        self.spend("90", date(2025, 9, 30))
+        self.spend("10", date(2025, 12, 10))
+        # Before the six months.
+        self.spend("500", date(2025, 6, 30))
+
+        with self.assertNumQueries(2):
+            history = self.history()[self.budget.pk]
+
+        self.assertEqual(
+            [(m["month"], m["spent"], m["status"]) for m in history["months"]],
+            [
+                (date(2025, 7, 1), Decimal("80"), utils.NEARLY_SPENT),
+                (date(2025, 8, 1), Decimal("0"), utils.ON_TRACK),
+                (date(2025, 9, 1), Decimal("120"), utils.OVER),
+                (date(2025, 10, 1), Decimal("0"), utils.ON_TRACK),
+                (date(2025, 11, 1), Decimal("0"), utils.ON_TRACK),
+                (date(2025, 12, 1), Decimal("10"), utils.ON_TRACK),
+            ],
+        )
+        self.assertEqual(history["months"][2]["ratio"], Decimal("120.0"))
+        # The running month isn't counted.
+        self.assertEqual((history["kept"], history["finished"]), (4, 5))
+
+    def test_running_month_over_isnt_counted(self):
+        self.spend("150", date(2025, 12, 1))
+
+        history = self.history()[self.budget.pk]
+
+        self.assertEqual(history["months"][-1]["status"], utils.OVER)
+        self.assertEqual(history["kept"], 5)
+
+    def test_same_rules_as_the_current_status(self):
+        dollar = self.create_currency(name="US Dollar", code="USD")
+        dollars = self.create_account(name="Dollars", currency=dollar)
+        inactive = self.create_account(
+            name="Old", currency=self.currency, is_active=False
+        )
+        savings = self.create_account(name="Savings", currency=self.currency)
+        self.spend("1", date(2025, 11, 5), category=self.create_category(name="Rent"))
+        self.spend("2", date(2025, 11, 5), account=dollars)
+        self.spend("4", date(2025, 11, 5), account=inactive)
+        self.create_income(
+            amount=Decimal("8"), category=self.food, date=date(2025, 11, 5)
+        )
+        income = create_transfer(
+            self.account, savings, Decimal("16"), date(2025, 11, 5)
+        )
+        income.expenditure_counterpart.category = self.food
+        income.expenditure_counterpart.save()
+        other_user = self.create_user(email="richard.roe@example.com")
+        other_account = self.create_account(owner=other_user, currency=self.currency)
+        self.spend("32", date(2025, 11, 5), account=other_account, author=other_user)
+
+        november = self.history()[self.budget.pk]["months"][4]
+
+        self.assertEqual(november["spent"], Decimal("0"))
+        self.assertEqual(
+            november["spent"],
+            utils.get_budget_status(self.user, date(2025, 11, 1), date(2025, 11, 30))[
+                0
+            ]["spent"],
+        )

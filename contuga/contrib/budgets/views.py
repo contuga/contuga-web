@@ -2,7 +2,10 @@ from django.contrib.auth import mixins
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views import generic
+from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
 from contuga.mixins import OnlyAuthoredByCurrentUserMixin
 
@@ -25,9 +28,13 @@ class BudgetListView(mixins.LoginRequiredMixin, generic.TemplateView):
         context = super().get_context_data(**kwargs)
         today = timezone.localdate()
         context["month"] = today.replace(day=1)
-        context["budgets"] = utils.get_budget_status(
+        budgets = utils.get_budget_status(
             self.request.user, today.replace(day=1), today
         )
+        history = utils.get_budget_history(self.request.user, today=today)
+        for budget in budgets:
+            budget["history"] = history[budget["pk"]]
+        context["budgets"] = budgets
         return context
 
 
@@ -66,3 +73,11 @@ class BudgetViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
+
+    @extend_schema(responses=serializers.BudgetHistorySerializer)
+    @action(detail=True)
+    def history(self, request, pk=None):
+        """What was spent against the budget in each of the last six months."""
+        budget = self.get_object()
+        history = utils.get_budget_history(request.user)[budget.pk]
+        return Response(serializers.BudgetHistorySerializer(history).data)

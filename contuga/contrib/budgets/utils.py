@@ -1,9 +1,13 @@
 from decimal import Decimal
 
+from dateutil.relativedelta import relativedelta
 from django.db.models import F, Q
+from django.db.models.functions import TruncMonth
+from django.utils import timezone
 
-from contuga.contrib.analytics.utils.aggregates import sum_amount
+from contuga.contrib.analytics.utils.aggregates import NOT_TRANSFER, sum_amount
 from contuga.contrib.transactions.constants import EXPENDITURE
+from contuga.contrib.transactions.models import Transaction
 
 from .models import Budget
 
@@ -12,6 +16,7 @@ NEARLY_SPENT = "nearly_spent"
 OVER = "over"
 
 NEARLY_SPENT_FROM = Decimal("0.8")
+HISTORY_MONTHS = 6
 
 
 def get_budget_status(user, start_date, end_date):
@@ -52,14 +57,6 @@ def get_budget_status(user, start_date, end_date):
 
 def budget_status(row):
     amount, spent = row["amount"], row["spent"]
-    ratio = (spent / amount * 100).quantize(Decimal("0.1"))
-
-    if spent > amount:
-        status = OVER
-    elif spent >= amount * NEARLY_SPENT_FROM:
-        status = NEARLY_SPENT
-    else:
-        status = ON_TRACK
 
     return {
         "pk": row["pk"],
@@ -73,6 +70,73 @@ def budget_status(row):
         "spent": spent,
         "remaining": amount - spent,
         "overspent": max(spent - amount, Decimal("0")),
-        "ratio": ratio,
-        "status": status,
+        "ratio": ratio(spent, amount),
+        "status": classify(spent, amount),
     }
+
+
+def ratio(spent, amount):
+    return (spent / amount * 100).quantize(Decimal("0.1"))
+
+
+def classify(spent, amount):
+    if spent > amount:
+        return OVER
+    if spent >= amount * NEARLY_SPENT_FROM:
+        return NEARLY_SPENT
+    return ON_TRACK
+
+
+def get_budget_history(user, months=HISTORY_MONTHS, today=None):
+    """{budget_pk: {"months": [...], "kept": n, "finished": m}}: what was
+    spent against each budget in each of the last months, oldest first, the
+    current month last and still running. Past months are measured against
+    today's amount, as budget amounts aren't kept per month. "kept" counts
+    the finished months that weren't over."""
+    today = today or timezone.localdate()
+    first_month = today.replace(day=1) - relativedelta(months=months - 1)
+    month_starts = [
+        first_month + relativedelta(months=index) for index in range(months)
+    ]
+
+    spending = {
+        (row["category"], row["account__currency"], row["month"]): row["spent"]
+        for row in Transaction.objects.filter(
+            NOT_TRANSFER,
+            author=user,
+            type=EXPENDITURE,
+            account__is_active=True,
+            date__gte=first_month,
+            date__lte=today,
+        )
+        .annotate(month=TruncMonth("date"))
+        .values("category", "account__currency", "month")
+        .annotate(spent=sum_amount(Q()))
+        .order_by()
+    }
+
+    history = {}
+    for budget in Budget.objects.filter(author=user).values(
+        "pk", "amount", "category", "currency"
+    ):
+        entries = []
+        for month in month_starts:
+            spent = spending.get(
+                (budget["category"], budget["currency"], month), Decimal("0")
+            )
+            entries.append(
+                {
+                    "month": month,
+                    "spent": spent,
+                    "ratio": ratio(spent, budget["amount"]),
+                    "status": classify(spent, budget["amount"]),
+                }
+            )
+        finished = entries[:-1]
+        history[budget["pk"]] = {
+            "months": entries,
+            "kept": sum(entry["status"] != OVER for entry in finished),
+            "finished": len(finished),
+        }
+
+    return history
