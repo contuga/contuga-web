@@ -42,7 +42,10 @@ Statistics convert totals into each user's base currency with their exchange rat
 ```
 poetry run ./manage.py fetch_exchange_rates            # today
 poetry run ./manage.py fetch_exchange_rates --date 2026-12-08
+poetry run ./manage.py fetch_exchange_rates --from 2026-01-01 --to 2026-12-08
 ```
+
+`--from` and `--to` fill in past rates, for example so that net worth over time is converted with each month's own rate. Weekends are skipped, and the command pauses a second between days.
 
 BNB publishes rates on working days, around 15:00 Sofia time. To fetch them daily, schedule the command with cron, for example:
 

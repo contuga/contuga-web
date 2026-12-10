@@ -54,7 +54,7 @@ class FetchExchangeRatesCommandTestCase(TestCase, TestMixin):
 
         output = self.call("--date", "2026-12-06")
 
-        self.assertIn("BNB published no rates for that day.", output)
+        self.assertIn("2026-12-06: BNB published no rates.", output)
         self.assertFalse(ExchangeRate.objects.exists())
 
     def test_download_errors_fail_the_command(self, download):
@@ -62,3 +62,57 @@ class FetchExchangeRatesCommandTestCase(TestCase, TestMixin):
 
         with self.assertRaisesMessage(CommandError, "Couldn't reach BNB"):
             self.call()
+
+    @mock.patch(
+        "contuga.contrib.currencies.management.commands.fetch_exchange_rates.time.sleep"
+    )
+    def test_fetches_a_range_of_working_days(self, sleep, download):
+        download.side_effect = lambda day: EURO_CSV.replace(
+            "08.12.2026", day.strftime("%d.%m.%Y")
+        )
+
+        output = self.call("--from", "2026-12-04", "--to", "2026-12-08")
+
+        # Friday, Monday and Tuesday: the weekend is skipped.
+        self.assertEqual(
+            [call.args[0] for call in download.call_args_list],
+            [date(2026, 12, 4), date(2026, 12, 7), date(2026, 12, 8)],
+        )
+        self.assertEqual(sleep.call_count, 2)
+        self.assertEqual(
+            sorted(ExchangeRate.objects.values_list("date", flat=True)),
+            [date(2026, 12, 4), date(2026, 12, 7), date(2026, 12, 8)],
+        )
+        self.assertIn("Saved 1 exchange rates for 2026-12-08.", output)
+
+    @mock.patch(
+        "contuga.contrib.currencies.management.commands.fetch_exchange_rates.time.sleep"
+    )
+    def test_range_continues_past_failures(self, sleep, download):
+        def fetch(day):
+            if day == date(2026, 12, 7):
+                raise bnb.BNBError("Couldn't reach BNB: timed out")
+            return EURO_CSV.replace("08.12.2026", day.strftime("%d.%m.%Y"))
+
+        download.side_effect = fetch
+
+        with self.assertRaisesMessage(
+            CommandError, "Couldn't fetch 1 of 3 days: 2026-12-07"
+        ):
+            self.call("--from", "2026-12-04", "--to", "2026-12-08")
+
+        self.assertEqual(ExchangeRate.objects.count(), 2)
+
+    def test_invalid_options(self, download):
+        cases = {
+            ("--date", "2026-12-08", "--from", "2026-12-01"): "Use either --date",
+            ("--to", "2026-12-08"): "--to needs --from",
+            ("--from", "2026-12-09", "--to", "2026-12-08"): "--from has to be before",
+        }
+
+        for args, message in cases.items():
+            with self.subTest(args):
+                with self.assertRaisesMessage(CommandError, message):
+                    self.call(*args)
+
+        download.assert_not_called()
