@@ -7,7 +7,7 @@ from django.test import TestCase
 from contuga.mixins import TestMixin
 
 from ..models import ExchangeRate
-from ..rates import get_rates_to
+from ..rates import get_rate_history, get_rates_to
 
 
 class RatesTestCase(TestCase, TestMixin):
@@ -77,3 +77,66 @@ class RatesTestCase(TestCase, TestMixin):
     def test_rate_between_different_currencies(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             self.rate(self.euro, self.euro, "1", date(2025, 11, 1))
+
+
+class RateHistoryTestCase(TestCase, TestMixin):
+    def setUp(self):
+        self.user = self.create_user()
+        self.euro = self.create_currency(name="Euro", code="EUR")
+        self.dollar = self.create_currency(name="US Dollar", code="USD")
+        self.lev = self.create_currency(name="Lev", code="BGN")
+
+    def rate(self, from_currency, to_currency, rate, day):
+        ExchangeRate.objects.create(
+            author=self.user,
+            from_currency=from_currency,
+            to_currency=to_currency,
+            rate=Decimal(rate),
+            date=day,
+        )
+
+    def test_latest_rate_on_or_before_each_date(self):
+        self.rate(self.dollar, self.euro, "0.90", date(2025, 10, 5))
+        self.rate(self.dollar, self.euro, "0.95", date(2025, 11, 5))
+        self.rate(self.euro, self.lev, "2", date(2025, 11, 20))
+        dates = [date(2025, 9, 30), date(2025, 10, 31), date(2025, 11, 30)]
+
+        with self.assertNumQueries(1):
+            history = get_rate_history(self.user, self.euro, dates)
+
+        self.assertEqual(
+            history,
+            {
+                date(2025, 9, 30): {self.euro.pk: Decimal("1")},
+                date(2025, 10, 31): {
+                    self.euro.pk: Decimal("1"),
+                    self.dollar.pk: Decimal("0.90"),
+                },
+                date(2025, 11, 30): {
+                    self.euro.pk: Decimal("1"),
+                    self.dollar.pk: Decimal("0.95"),
+                    self.lev.pk: Decimal("0.5"),
+                },
+            },
+        )
+
+    def test_agrees_with_get_rates_to(self):
+        self.rate(self.dollar, self.euro, "0.90", date(2025, 10, 5))
+        self.rate(self.euro, self.dollar, "1.2", date(2025, 10, 5))
+        self.rate(self.lev, self.euro, "0.51", date(2025, 11, 1))
+        day = date(2025, 11, 30)
+
+        self.assertEqual(
+            get_rate_history(self.user, self.euro, [day])[day],
+            get_rates_to(self.user, self.euro, day),
+        )
+
+    def test_before_the_first_rate(self):
+        self.rate(self.dollar, self.euro, "0.95", date(2025, 11, 5))
+        self.rate(self.dollar, self.euro, "0.97", date(2025, 11, 20))
+        dates = [date(2025, 9, 30), date(2025, 11, 30)]
+
+        history = get_rate_history(self.user, self.euro, dates, before_first_rate=True)
+
+        self.assertEqual(history[date(2025, 9, 30)][self.dollar.pk], Decimal("0.95"))
+        self.assertEqual(history[date(2025, 11, 30)][self.dollar.pk], Decimal("0.97"))
