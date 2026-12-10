@@ -133,5 +133,5 @@ If you don't have a database yet, here are instructions how to set one up:
 1. Create a new database: `CREATE DATABASE database_name;`
 1. Create a new database user: `CREATE USER database_user WITH PASSWORD database_user_password;`
 1. Grant privileges or transfer ownership:
-   - To grand all privileges on the database: `GRANT ALL PRIVILEGES ON DATBASE database_name TO database_user;`
-   - To transfer full ownershop on the database: `ALTER DATABASE database_name OWNER TO database_user;`
+   - To grant all privileges on the database: `GRANT ALL PRIVILEGES ON DATABASE database_name TO database_user;`
+   - To transfer full ownership on the database: `ALTER DATABASE database_name OWNER TO database_user;`
