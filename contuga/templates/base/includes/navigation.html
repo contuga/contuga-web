@@ -103,6 +103,13 @@
           </li>
         </ul>
         <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link" id="notificationsLink" href="{% url 'notifications:list' %}" aria-label="{% trans 'Notifications' %}{% if unread_notifications %} ({{ unread_notifications }}){% endif %}">
+              <i class="fa fa-bell"></i>
+              <span class="d-xl-none">{% trans "Notifications" %}</span>
+              {% if unread_notifications %}<span class="badge rounded-pill bg-danger">{{ unread_notifications }}</span>{% endif %}
+            </a>
+          </li>
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#">
               {{ user }}

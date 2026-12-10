@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 18:21+0200\n"
+"POT-Creation-Date: 2026-12-10 23:05+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Hristo Gatsinski <gatsinski@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -131,7 +131,7 @@ msgstr "Детайли за сметка"
 #: contuga/contrib/currencies/templates/currencies/currency_detail.html:13
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:85
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:67
-#: contuga/contrib/settings/templates/settings/settings_detail.html:55
+#: contuga/contrib/settings/templates/settings/settings_detail.html:63
 #: contuga/contrib/tags/templates/tags/tag_detail.html:13
 #: contuga/contrib/tags/templates/tags/tag_list.html:74
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_list.html:81
@@ -271,7 +271,7 @@ msgstr "Добави сметка"
 #: contuga/contrib/categories/templates/categories/category_form.html:16
 #: contuga/contrib/currencies/templates/currencies/currency_form.html:16
 #: contuga/contrib/currencies/templates/currencies/exchangerate_form.html:23
-#: contuga/contrib/settings/templates/settings/settings_form.html:22
+#: contuga/contrib/settings/templates/settings/settings_form.html:24
 #: contuga/contrib/tags/templates/tags/tag_form.html:14
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_create_form.html:45
 #: contuga/contrib/transactions/templates/transactions/transaction_form.html:43
@@ -455,7 +455,7 @@ msgid "Uncategorised"
 msgstr "Без категория"
 
 #: contuga/contrib/analytics/templates/analytics/analytics.html:156
-#: contuga/settings/components/base.py:143
+#: contuga/settings/components/base.py:144
 msgid "Other"
 msgstr "Други"
 
@@ -1125,6 +1125,62 @@ msgstr "Все още няма трансакции."
 msgid "All transactions"
 msgstr "Всички трансакции"
 
+#: contuga/contrib/notifications/models.py:17
+msgid "Budget nearly spent"
+msgstr "Бюджетът е почти изчерпан"
+
+#: contuga/contrib/notifications/models.py:18
+msgid "Budget over"
+msgstr "Бюджетът е надвишен"
+
+#: contuga/contrib/notifications/models.py:19
+msgid "Payment due"
+msgstr "Предстоящо плащане"
+
+#: contuga/contrib/notifications/models.py:56
+#, python-format
+msgid "%(description)s: %(amount)s %(currency)s due on %(date)s."
+msgstr "%(description)s: %(amount)s %(currency)s на %(date)s."
+
+#: contuga/contrib/notifications/models.py:76
+#, python-format
+msgid ""
+"%(category)s is over budget for %(month)s: %(spent)s of %(amount)s "
+"%(currency)s (%(ratio)s%%)."
+msgstr "%(category)s надвишава бюджета за %(month)s: %(spent)s от %(amount)s %(currency)s (%(ratio)s%%)."
+
+#: contuga/contrib/notifications/models.py:83
+#, python-format
+msgid ""
+"%(category)s is nearly spent for %(month)s: %(spent)s of %(amount)s "
+"%(currency)s (%(ratio)s%%)."
+msgstr "%(category)s е почти изчерпан за %(month)s: %(spent)s от %(amount)s %(currency)s (%(ratio)s%%)."
+
+#: contuga/contrib/notifications/templates/notifications/notification_list.html:4
+#: contuga/contrib/notifications/templates/notifications/notification_list.html:11
+#: contuga/templates/base/includes/navigation.html:107
+#: contuga/templates/base/includes/navigation.html:109
+msgid "Notifications"
+msgstr "Известия"
+
+#: contuga/contrib/notifications/templates/notifications/notification_list.html:13
+msgid "Emails are on"
+msgstr "Имейлите са включени"
+
+#: contuga/contrib/notifications/templates/notifications/notification_list.html:13
+msgid "Get these by email"
+msgstr "Получавайте ги по имейл"
+
+#: contuga/contrib/notifications/templates/notifications/notification_list.html:24
+msgid "New"
+msgstr "Ново"
+
+#: contuga/contrib/notifications/templates/notifications/notification_list.html:28
+msgid ""
+"No notifications. You'll see one here when a budget is nearly spent or a "
+"recurring payment is due."
+msgstr "Няма известия. Тук ще видите известие, когато бюджет е почти изчерпан или предстои повтарящо се плащане."
+
 #: contuga/contrib/pages/constants.py:6
 msgid "Left"
 msgstr "Отляво"
@@ -1339,12 +1395,12 @@ msgid "The model's answer could not be read."
 msgstr "Отговорът на модела не може да бъде прочетен."
 
 #: contuga/contrib/receipts/forms.py:10
-#: contuga/contrib/settings/templates/settings/settings_detail.html:69
+#: contuga/contrib/settings/templates/settings/settings_detail.html:77
 msgid "API key"
 msgstr "API ключ"
 
 #: contuga/contrib/receipts/forms.py:16 contuga/contrib/receipts/models.py:24
-#: contuga/contrib/settings/templates/settings/settings_detail.html:70
+#: contuga/contrib/settings/templates/settings/settings_detail.html:78
 msgid "Model"
 msgstr "Модел"
 
@@ -1367,7 +1423,7 @@ msgid "Preset"
 msgstr "Готова настройка"
 
 #: contuga/contrib/receipts/forms.py:53 contuga/contrib/receipts/models.py:25
-#: contuga/contrib/settings/templates/settings/settings_detail.html:71
+#: contuga/contrib/settings/templates/settings/settings_detail.html:79
 msgid "Base URL"
 msgstr "Базов URL адрес"
 
@@ -1390,7 +1446,7 @@ msgid "User"
 msgstr "Потребител"
 
 #: contuga/contrib/receipts/models.py:21
-#: contuga/contrib/settings/templates/settings/settings_detail.html:68
+#: contuga/contrib/settings/templates/settings/settings_detail.html:76
 msgid "Provider"
 msgstr "Доставчик"
 
@@ -1399,7 +1455,7 @@ msgid "Encrypted API key"
 msgstr "Криптиран API ключ"
 
 #: contuga/contrib/receipts/models.py:27
-#: contuga/contrib/settings/templates/settings/settings_detail.html:72
+#: contuga/contrib/settings/templates/settings/settings_detail.html:80
 msgid "Last verified at"
 msgstr "Последно проверен на"
 
@@ -1557,27 +1613,27 @@ msgstr "Първо въведете базовия URL адрес."
 msgid "The API key works."
 msgstr "API ключът работи."
 
-#: contuga/contrib/settings/models.py:28
+#: contuga/contrib/settings/models.py:29
 #: contuga/contrib/settings/templates/settings/settings_detail.html:16
 msgid "Default category for incomes"
 msgstr "Категория по подразбиране за приходи"
 
-#: contuga/contrib/settings/models.py:36
+#: contuga/contrib/settings/models.py:37
 #: contuga/contrib/settings/templates/settings/settings_detail.html:20
 msgid "Default category for expenditures"
 msgstr "Категория по подразбиране за разходи"
 
-#: contuga/contrib/settings/models.py:44
+#: contuga/contrib/settings/models.py:45
 #: contuga/contrib/settings/templates/settings/settings_detail.html:24
 msgid "Default account"
 msgstr "Сметка по подразбиране"
 
-#: contuga/contrib/settings/models.py:52
+#: contuga/contrib/settings/models.py:53
 #: contuga/contrib/settings/templates/settings/settings_detail.html:28
 msgid "Base currency"
 msgstr "Основна валута"
 
-#: contuga/contrib/settings/models.py:56
+#: contuga/contrib/settings/models.py:57
 msgid ""
 "Statistics convert totals from your other currencies into this one, using "
 "your exchange rates."
@@ -1585,26 +1641,42 @@ msgstr ""
 "Статистиката превръща сумите в другите ви валути в тази, с вашите обменни "
 "курсове."
 
-#: contuga/contrib/settings/models.py:61
+#: contuga/contrib/settings/models.py:62
 #: contuga/contrib/settings/templates/settings/settings_detail.html:32
 msgid "Transactions per page"
 msgstr "Трансакции на страница"
 
-#: contuga/contrib/settings/models.py:67
+#: contuga/contrib/settings/models.py:68
 #: contuga/contrib/settings/templates/settings/settings_detail.html:36
+msgid "Email reminders"
+msgstr "Напомняния по имейл"
+
+#: contuga/contrib/settings/models.py:71
+msgid ""
+"Get an email when a budget is nearly spent or over, and before a recurring "
+"payment is due. You'll see these in the app either way."
+msgstr "Получавайте имейл, когато бюджет е почти изчерпан или надвишен, и преди повтарящо се плащане. В приложението ги виждате и без това."
+
+#: contuga/contrib/settings/models.py:76
+#: contuga/contrib/settings/templates/settings/settings_detail.html:40
+msgid "Email language"
+msgstr "Език на имейлите"
+
+#: contuga/contrib/settings/models.py:83
+#: contuga/contrib/settings/templates/settings/settings_detail.html:44
 msgid "Receipt scanning provider"
 msgstr "Доставчик за сканиране на касови бележки"
 
-#: contuga/contrib/settings/models.py:71
+#: contuga/contrib/settings/models.py:87
 msgid "Leave empty to disable receipt scanning."
 msgstr "Оставете празно, за да изключите сканирането на касови бележки."
 
-#: contuga/contrib/settings/models.py:74
-#: contuga/contrib/settings/templates/settings/settings_detail.html:40
+#: contuga/contrib/settings/models.py:90
+#: contuga/contrib/settings/templates/settings/settings_detail.html:48
 msgid "Fill in the category from receipts"
 msgstr "Попълвай категорията от касовите бележки"
 
-#: contuga/contrib/settings/models.py:77
+#: contuga/contrib/settings/models.py:93
 msgid ""
 "Send your expenditure categories to the provider so the category is "
 "suggested from the items on the receipt."
@@ -1612,12 +1684,12 @@ msgstr ""
 "Изпраща разходните ви категории на доставчика, за да се предложи категория "
 "според артикулите в касовата бележка."
 
-#: contuga/contrib/settings/models.py:82
-#: contuga/contrib/settings/templates/settings/settings_detail.html:44
+#: contuga/contrib/settings/models.py:98
+#: contuga/contrib/settings/templates/settings/settings_detail.html:52
 msgid "Fill in tags from receipts"
 msgstr "Попълвай таговете от касовите бележки"
 
-#: contuga/contrib/settings/models.py:85
+#: contuga/contrib/settings/models.py:101
 msgid ""
 "Suggest a tag for the shop and tags from your most-used existing tags. Their "
 "names are sent to the provider."
@@ -1625,12 +1697,12 @@ msgstr ""
 "Предлага таг за магазина и тагове измежду най-използваните ви съществуващи "
 "тагове. Имената им се изпращат на доставчика."
 
-#: contuga/contrib/settings/models.py:90
-#: contuga/contrib/settings/templates/settings/settings_detail.html:48
+#: contuga/contrib/settings/models.py:106
+#: contuga/contrib/settings/templates/settings/settings_detail.html:56
 msgid "Receipt scanning instructions"
 msgstr "Инструкции за сканирането на касови бележки"
 
-#: contuga/contrib/settings/models.py:96
+#: contuga/contrib/settings/models.py:112
 #, python-brace-format
 msgid ""
 "Optional preferences for the AI that reads your receipts, up to {max_length} "
@@ -1642,22 +1714,22 @@ msgstr ""
 "Хранене навън.“ „Пиши описанията на английски.“ „Пренебрегвай редовете за "
 "депозит и връщане на бутилки.“"
 
-#: contuga/contrib/settings/models.py:108
+#: contuga/contrib/settings/models.py:124
 msgid "User settings"
 msgstr "Потребителски настройки"
 
-#: contuga/contrib/settings/models.py:109
+#: contuga/contrib/settings/models.py:125
 msgid "All user settings"
 msgstr "Настройки на всички потребители"
 
-#: contuga/contrib/settings/models.py:124
+#: contuga/contrib/settings/models.py:140
 msgid "Add an API key for this provider before enabling it."
 msgstr "Добавете API ключ за този доставчик, преди да го включите."
 
 #: contuga/contrib/settings/templates/settings/settings_detail.html:4
 #: contuga/contrib/settings/templates/settings/settings_detail.html:10
 #: contuga/templates/base/includes/footer.html:109
-#: contuga/templates/base/includes/navigation.html:115
+#: contuga/templates/base/includes/navigation.html:122
 msgid "Settings"
 msgstr "Настройки"
 
@@ -1666,47 +1738,49 @@ msgid "Not selected"
 msgstr "Не е посочено"
 
 #: contuga/contrib/settings/templates/settings/settings_detail.html:37
-#: contuga/contrib/settings/templates/settings/settings_detail.html:61
-msgid "Disabled"
-msgstr "Изключено"
-
-#: contuga/contrib/settings/templates/settings/settings_detail.html:41
-#: contuga/contrib/settings/templates/settings/settings_detail.html:45
+#: contuga/contrib/settings/templates/settings/settings_detail.html:49
+#: contuga/contrib/settings/templates/settings/settings_detail.html:53
 #: contuga/contrib/transactions/export.py:46
 msgid "Yes"
 msgstr "Да"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:41
-#: contuga/contrib/settings/templates/settings/settings_detail.html:45
+#: contuga/contrib/settings/templates/settings/settings_detail.html:37
+#: contuga/contrib/settings/templates/settings/settings_detail.html:49
+#: contuga/contrib/settings/templates/settings/settings_detail.html:53
 #: contuga/contrib/transactions/export.py:46
 msgid "No"
 msgstr "Не"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:58
+#: contuga/contrib/settings/templates/settings/settings_detail.html:45
+#: contuga/contrib/settings/templates/settings/settings_detail.html:69
+msgid "Disabled"
+msgstr "Изключено"
+
+#: contuga/contrib/settings/templates/settings/settings_detail.html:66
 msgid "Receipt scanning"
 msgstr "Сканиране на касови бележки"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:60
+#: contuga/contrib/settings/templates/settings/settings_detail.html:68
 msgid "Active provider"
 msgstr "Активен доставчик"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:88
+#: contuga/contrib/settings/templates/settings/settings_detail.html:96
 msgid "Replace"
 msgstr "Замени"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:88
+#: contuga/contrib/settings/templates/settings/settings_detail.html:96
 msgid "Add"
 msgstr "Добави"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:93
+#: contuga/contrib/settings/templates/settings/settings_detail.html:101
 msgid "Test"
 msgstr "Провери"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:96
+#: contuga/contrib/settings/templates/settings/settings_detail.html:104
 msgid "Remove"
 msgstr "Премахни"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:107
+#: contuga/contrib/settings/templates/settings/settings_detail.html:115
 msgid ""
 "Receipt images are sent to the provider you choose. Gemini's free tier and "
 "some OpenAI-compatible hosts may use submitted data for training. A local "
@@ -1717,11 +1791,11 @@ msgstr ""
 "използват изпратените данни за обучение. С локален Ollama данните ви остават "
 "на вашия компютър."
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:110
+#: contuga/contrib/settings/templates/settings/settings_detail.html:118
 msgid "Get a Gemini key from"
 msgstr "Вземете ключ за Gemini от"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:112
+#: contuga/contrib/settings/templates/settings/settings_detail.html:120
 msgid "or a Claude key from the"
 msgstr "или ключ за Claude от"
 
@@ -1729,11 +1803,11 @@ msgstr "или ключ за Claude от"
 msgid "Change settings"
 msgstr "Промяна на настройките"
 
-#: contuga/contrib/settings/tests/test_api_list.py:144
+#: contuga/contrib/settings/tests/test_api_list.py:148
 msgid "Method \"POST\" not allowed."
 msgstr "Метод \"POST\" не е разрешен."
 
-#: contuga/contrib/settings/tests/test_update_views.py:141
+#: contuga/contrib/settings/tests/test_update_views.py:143
 #: contuga/contrib/transactions/tests/test_create_views.py:209
 #: contuga/contrib/transactions/tests/test_create_views.py:243
 #: contuga/contrib/transactions/tests/test_transfer_form.py:156
@@ -2018,7 +2092,7 @@ msgid "Successful activation"
 msgstr "Успешна активация"
 
 #: contuga/contrib/users/templates/users/activation_complete.html:10
-#: contuga/contrib/users/tests/test_views.py:82
+#: contuga/contrib/users/tests/test_views.py:87
 #: contuga/tests/test_registration_e2e.py:119
 msgid "Your activation was successful"
 msgstr "Активацията беше успешна."
@@ -2047,7 +2121,7 @@ msgstr "Активирай акаунта"
 #: contuga/contrib/users/templates/users/login.html:25
 #: contuga/contrib/users/templates/users/registration_form.html:19
 #: contuga/templates/base/includes/footer.html:131
-#: contuga/templates/base/includes/navigation.html:149
+#: contuga/templates/base/includes/navigation.html:156
 msgid "Login"
 msgstr "Вход"
 
@@ -2058,7 +2132,7 @@ msgstr "Все още нямате акаунт?"
 #: contuga/contrib/users/templates/users/login.html:23
 #: contuga/contrib/users/templates/users/registration_form.html:22
 #: contuga/templates/base/includes/footer.html:138
-#: contuga/templates/base/includes/navigation.html:154
+#: contuga/templates/base/includes/navigation.html:161
 msgid "Register"
 msgstr "Регистрация"
 
@@ -2198,7 +2272,7 @@ msgid "Successful registration"
 msgstr "Успешна регистрация"
 
 #: contuga/contrib/users/templates/users/registration_complete.html:10
-#: contuga/contrib/users/tests/test_views.py:46
+#: contuga/contrib/users/tests/test_views.py:51
 #: contuga/tests/test_registration_e2e.py:81
 msgid ""
 "Your registration is successful. An activation link has been sent to your "
@@ -2245,23 +2319,23 @@ msgstr ""
 "Открит е цикъл на препращане. Проверете дали LOGIN_REDIRECT_URL не води към "
 "регистрационната форма."
 
-#: contuga/settings/components/base.py:138
+#: contuga/settings/components/base.py:139
 msgid "Food and drinks"
 msgstr "Храни и напитки"
 
-#: contuga/settings/components/base.py:139
+#: contuga/settings/components/base.py:140
 msgid "Entertainment"
 msgstr "Забавления"
 
-#: contuga/settings/components/base.py:140
+#: contuga/settings/components/base.py:141
 msgid "Bills"
 msgstr "Сметки"
 
-#: contuga/settings/components/base.py:141
+#: contuga/settings/components/base.py:142
 msgid "Transport"
 msgstr "Транспорт"
 
-#: contuga/settings/components/base.py:142
+#: contuga/settings/components/base.py:143
 msgid "Drugs and pharmaceuticals"
 msgstr "Лекарства и козметика"
 
@@ -2321,17 +2395,17 @@ msgid "Add new tag"
 msgstr "Добави нов таг"
 
 #: contuga/templates/base/includes/footer.html:103
-#: contuga/templates/base/includes/navigation.html:112
+#: contuga/templates/base/includes/navigation.html:119
 msgid "Profile"
 msgstr "Профил"
 
 #: contuga/templates/base/includes/footer.html:114
-#: contuga/templates/base/includes/navigation.html:118
+#: contuga/templates/base/includes/navigation.html:125
 msgid "Change password"
 msgstr "Промени парола"
 
 #: contuga/templates/base/includes/footer.html:145
-#: contuga/templates/base/includes/navigation.html:159
+#: contuga/templates/base/includes/navigation.html:166
 msgid "Reset password"
 msgstr "Забравена парола"
 
@@ -2348,7 +2422,7 @@ msgctxt "masculine"
 msgid "Add new"
 msgstr "Добави нов"
 
-#: contuga/templates/base/includes/navigation.html:139
+#: contuga/templates/base/includes/navigation.html:146
 msgid "Logout"
 msgstr "Изход"
 

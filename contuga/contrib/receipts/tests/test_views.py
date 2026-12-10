@@ -227,7 +227,7 @@ class SettingsReceiptProviderTests(TestCase, TestMixin):
         self.url = reverse("settings:update")
 
     def data(self, **extra):
-        return {"transactions_per_page": 10, **extra}
+        return {"transactions_per_page": 10, "language": "en", **extra}
 
     def test_rejects_provider_without_credential(self):
         response = self.client.post(self.url, self.data(receipt_provider="claude"))

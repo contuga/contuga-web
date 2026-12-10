@@ -100,6 +100,7 @@ TEMPLATES = [
                 "sekizai.context_processors.sekizai",
                 # Project context processors
                 "contuga.context_processors.tracking",
+                "contuga.contrib.notifications.context_processors.unread_notifications",
             ]
         },
     }

@@ -942,7 +942,8 @@ class AnalyticsTabsTestCase(TestCase, TestMixin):
             for months in (3, 2, 1, 0)
         ]
 
-        with self.assertNumQueries(5):
+        # Includes the unread count for the bell in the navigation.
+        with self.assertNumQueries(6):
             response = self.get(tab="recurring")
 
         self.assertNotIn("overview", response.context)
