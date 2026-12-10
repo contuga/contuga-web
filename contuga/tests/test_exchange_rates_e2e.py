@@ -5,6 +5,7 @@ from django.contrib.staticfiles.testing import LiveServerTestCase
 from django.urls import reverse
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select
+from selenium.webdriver.support.wait import WebDriverWait
 
 from contuga.contrib.currencies.models import ExchangeRate
 from contuga.contrib.currencies.tests.test_bnb import EURO_CSV
@@ -91,6 +92,16 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.assertEqual(
             self.find_now(self.selenium, By.CSS_SELECTOR, ".missing-rates"), []
         )
+
+        net_worth = WebDriverWait(self.selenium, 10).until(
+            lambda driver: driver.execute_script("""
+                const canvas = document.querySelector('.net-worth-chart canvas');
+                const chart = window.Chart && Chart.getChart(canvas);
+                return chart && chart.data.datasets[0].data;
+                """)
+        )
+        self.assertEqual(len(net_worth), 6)
+        self.assertEqual(net_worth[-1], 900)
 
     @mock.patch("contuga.contrib.currencies.bnb.download", return_value=EURO_CSV)
     def test_update_rates_from_bnb(self, download):

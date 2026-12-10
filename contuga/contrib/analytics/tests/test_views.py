@@ -832,6 +832,8 @@ class ConvertedOverviewViewTestCase(TestCase, TestMixin):
             ],
         )
         self.assertContains(response, "All currencies in Euro")
+        self.assertContains(response, "net-worth-chart")
+        self.assertContains(response, 'id="converted-data"')
         self.assertNotContains(response, "missing-rates")
 
     def test_currencies_without_a_rate_are_listed(self):

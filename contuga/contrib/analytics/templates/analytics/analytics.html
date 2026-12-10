@@ -143,6 +143,7 @@
   {% endif %}
   {% if overview %}
     {{ overview.currencies|json_script:"overview-data" }}
+    {{ overview.converted|json_script:"converted-data" }}
     <script type="text/javascript">
       jQuery(function($) {
         const currencies = JSON.parse(document.getElementById('overview-data').textContent);
@@ -254,6 +255,25 @@
               },
               plugins: {legend: {display: true}},
             }),
+          });
+        });
+
+        const converted = JSON.parse(document.getElementById('converted-data').textContent);
+        $('.net-worth-chart').each(function() {
+          const currency = converted.currency.code || converted.currency.name;
+
+          new Chart($(this).find('canvas')[0], {
+            type: 'line',
+            data: {
+              labels: converted.net_worth_history.map((point) => periodLabel(point.period)),
+              datasets: [
+                lineDataset(
+                  '{% trans "Net worth" %}',
+                  converted.net_worth_history.map((point) => Number(point.amount)),
+                ),
+              ],
+            },
+            options: chartOptions(currency, {}),
           });
         });
 
