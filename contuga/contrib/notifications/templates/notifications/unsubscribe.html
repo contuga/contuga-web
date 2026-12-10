@@ -1,0 +1,23 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Email reminders" %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-8 col-lg-6">
+      <h1>{% trans "Email reminders" %}</h1>
+      {% if unsubscribed %}
+        <p id="unsubscribed">{% trans "Email reminders are off. You'll still see your reminders in the app." %}</p>
+      {% else %}
+        <p>{% trans "Stop getting reminder emails? You'll still see your reminders in the app, and you can turn the emails back on in your settings." %}</p>
+        <form method="POST">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">{% trans "Stop these emails" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</main>
+{% endblock %}

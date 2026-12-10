@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktrans count count=notices|length %}Contuga: {{ count }} reminder{% plural %}Contuga: {{ count }} reminders{% endblocktrans %}

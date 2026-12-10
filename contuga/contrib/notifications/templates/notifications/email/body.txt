@@ -1,0 +1,8 @@
+{% load i18n %}{% autoescape off %}{% for notice in notices %}{{ notice.title }}
+{{ notice.message }}
+{{ notice.url }}
+
+{% endfor %}{% trans "All your notifications:" %} {{ notifications_url }}
+
+{% trans "You get these emails because email reminders are on in your settings. To stop them:" %} {{ unsubscribe_url }}
+{% endautoescape %}

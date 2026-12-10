@@ -128,6 +128,10 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://django-registration.readthedocs.io/en/3.0.1/
 LOGIN_URL = "/users/login/"
 LOGIN_REDIRECT_URL = "dashboard:index"
+
+# Where the site is served, for links in emails sent outside a request, such
+# as reminders from cron. Set it in production.
+SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
 LOGOUT_REDIRECT_URL = "/"
 
 TIME_ZONE = "Europe/Sofia"

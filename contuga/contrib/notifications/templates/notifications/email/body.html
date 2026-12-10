@@ -1,0 +1,16 @@
+{% load i18n %}<!DOCTYPE html>
+<html>
+  <body style="font-family: Arial, sans-serif; color: #212529; line-height: 1.5">
+    {% for notice in notices %}
+      <p>
+        <a href="{{ notice.url }}" style="color: #254c7c; font-weight: bold">{{ notice.title }}</a><br>
+        {{ notice.message }}
+      </p>
+    {% endfor %}
+    <p><a href="{{ notifications_url }}" style="color: #254c7c">{% trans "All your notifications" %}</a></p>
+    <p style="font-size: 12px; color: #6c757d">
+      {% trans "You get these emails because email reminders are on in your settings." %}
+      <a href="{{ unsubscribe_url }}" style="color: #6c757d">{% trans "Stop these emails" %}</a>
+    </p>
+  </body>
+</html>

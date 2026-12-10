@@ -27,6 +27,16 @@ Start the development server using `poetry run python manage.py runserver` and n
 If you need admin access you can create a privileged user by executing `poetry run python manage.py createsuperuser`.
 If you need to execute something else within the project's environment, prefix the command with `poetry run`.
 
+### Reminders
+
+The app keeps notices when a budget is nearly spent or over, and before a recurring payment is due. Users see them under the bell in the navigation, and can opt into emails in their settings. To create the notices and send the emails daily, schedule:
+
+```
+15 7 * * * cd /path/to/contuga-web && SITE_URL=https://your.domain poetry run ./manage.py send_reminders
+```
+
+`SITE_URL` is where the site is served, for the links in the emails; the command refuses to run in production without it.
+
 ### Tests
 
 ```

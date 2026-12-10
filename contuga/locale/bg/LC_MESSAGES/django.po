@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 23:05+0200\n"
+"POT-Creation-Date: 2026-12-10 23:07+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Hristo Gatsinski <gatsinski@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -455,7 +455,7 @@ msgid "Uncategorised"
 msgstr "Без категория"
 
 #: contuga/contrib/analytics/templates/analytics/analytics.html:156
-#: contuga/settings/components/base.py:144
+#: contuga/settings/components/base.py:148
 msgid "Other"
 msgstr "Други"
 
@@ -1147,14 +1147,48 @@ msgstr "%(description)s: %(amount)s %(currency)s на %(date)s."
 msgid ""
 "%(category)s is over budget for %(month)s: %(spent)s of %(amount)s "
 "%(currency)s (%(ratio)s%%)."
-msgstr "%(category)s надвишава бюджета за %(month)s: %(spent)s от %(amount)s %(currency)s (%(ratio)s%%)."
+msgstr ""
+"%(category)s надвишава бюджета за %(month)s: %(spent)s от %(amount)s "
+"%(currency)s (%(ratio)s%%)."
 
 #: contuga/contrib/notifications/models.py:83
 #, python-format
 msgid ""
 "%(category)s is nearly spent for %(month)s: %(spent)s of %(amount)s "
 "%(currency)s (%(ratio)s%%)."
-msgstr "%(category)s е почти изчерпан за %(month)s: %(spent)s от %(amount)s %(currency)s (%(ratio)s%%)."
+msgstr ""
+"%(category)s е почти изчерпан за %(month)s: %(spent)s от %(amount)s "
+"%(currency)s (%(ratio)s%%)."
+
+#: contuga/contrib/notifications/templates/notifications/email/body.html:10
+msgid "All your notifications"
+msgstr "Всички известия"
+
+#: contuga/contrib/notifications/templates/notifications/email/body.html:12
+msgid "You get these emails because email reminders are on in your settings."
+msgstr "Получавате тези имейли, защото напомнянията по имейл са включени в настройките ви."
+
+#: contuga/contrib/notifications/templates/notifications/email/body.html:13
+#: contuga/contrib/notifications/templates/notifications/unsubscribe.html:17
+msgid "Stop these emails"
+msgstr "Спрете тези имейли"
+
+#: contuga/contrib/notifications/templates/notifications/email/body.txt:5
+msgid "All your notifications:"
+msgstr "Всички известия:"
+
+#: contuga/contrib/notifications/templates/notifications/email/body.txt:7
+msgid ""
+"You get these emails because email reminders are on in your settings. To "
+"stop them:"
+msgstr "Получавате тези имейли, защото напомнянията по имейл са включени в настройките ви. За да ги спрете:"
+
+#: contuga/contrib/notifications/templates/notifications/email/subject.txt:1
+#, python-format
+msgid "Contuga: %(count)s reminder"
+msgid_plural "Contuga: %(count)s reminders"
+msgstr[0] "Contuga: %(count)s напомняне"
+msgstr[1] "Contuga: %(count)s напомняния"
 
 #: contuga/contrib/notifications/templates/notifications/notification_list.html:4
 #: contuga/contrib/notifications/templates/notifications/notification_list.html:11
@@ -1179,7 +1213,26 @@ msgstr "Ново"
 msgid ""
 "No notifications. You'll see one here when a budget is nearly spent or a "
 "recurring payment is due."
-msgstr "Няма известия. Тук ще видите известие, когато бюджет е почти изчерпан или предстои повтарящо се плащане."
+msgstr ""
+"Няма известия. Тук ще видите известие, когато бюджет е почти изчерпан или "
+"предстои повтарящо се плащане."
+
+#: contuga/contrib/notifications/templates/notifications/unsubscribe.html:4
+#: contuga/contrib/notifications/templates/notifications/unsubscribe.html:10
+#: contuga/contrib/settings/models.py:68
+#: contuga/contrib/settings/templates/settings/settings_detail.html:36
+msgid "Email reminders"
+msgstr "Напомняния по имейл"
+
+#: contuga/contrib/notifications/templates/notifications/unsubscribe.html:12
+msgid "Email reminders are off. You'll still see your reminders in the app."
+msgstr "Напомнянията по имейл са изключени. Ще продължите да ги виждате в приложението."
+
+#: contuga/contrib/notifications/templates/notifications/unsubscribe.html:14
+msgid ""
+"Stop getting reminder emails? You'll still see your reminders in the app, "
+"and you can turn the emails back on in your settings."
+msgstr "Да спрем ли имейлите с напомняния? Ще продължите да виждате напомнянията в приложението, а имейлите можете да включите отново в настройките си."
 
 #: contuga/contrib/pages/constants.py:6
 msgid "Left"
@@ -1646,16 +1699,13 @@ msgstr ""
 msgid "Transactions per page"
 msgstr "Трансакции на страница"
 
-#: contuga/contrib/settings/models.py:68
-#: contuga/contrib/settings/templates/settings/settings_detail.html:36
-msgid "Email reminders"
-msgstr "Напомняния по имейл"
-
 #: contuga/contrib/settings/models.py:71
 msgid ""
 "Get an email when a budget is nearly spent or over, and before a recurring "
 "payment is due. You'll see these in the app either way."
-msgstr "Получавайте имейл, когато бюджет е почти изчерпан или надвишен, и преди повтарящо се плащане. В приложението ги виждате и без това."
+msgstr ""
+"Получавайте имейл, когато бюджет е почти изчерпан или надвишен, и преди "
+"повтарящо се плащане. В приложението ги виждате и без това."
 
 #: contuga/contrib/settings/models.py:76
 #: contuga/contrib/settings/templates/settings/settings_detail.html:40
@@ -2319,23 +2369,23 @@ msgstr ""
 "Открит е цикъл на препращане. Проверете дали LOGIN_REDIRECT_URL не води към "
 "регистрационната форма."
 
-#: contuga/settings/components/base.py:139
+#: contuga/settings/components/base.py:143
 msgid "Food and drinks"
 msgstr "Храни и напитки"
 
-#: contuga/settings/components/base.py:140
+#: contuga/settings/components/base.py:144
 msgid "Entertainment"
 msgstr "Забавления"
 
-#: contuga/settings/components/base.py:141
+#: contuga/settings/components/base.py:145
 msgid "Bills"
 msgstr "Сметки"
 
-#: contuga/settings/components/base.py:142
+#: contuga/settings/components/base.py:146
 msgid "Transport"
 msgstr "Транспорт"
 
-#: contuga/settings/components/base.py:143
+#: contuga/settings/components/base.py:147
 msgid "Drugs and pharmaceuticals"
 msgstr "Лекарства и козметика"
 
