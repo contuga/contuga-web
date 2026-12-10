@@ -27,6 +27,14 @@ Start the development server using `poetry run python manage.py runserver` and n
 If you need admin access you can create a privileged user by executing `poetry run python manage.py createsuperuser`.
 If you need to execute something else within the project's environment, prefix the command with `poetry run`.
 
+### Tests
+
+```
+DJANGO_ENV=test poetry run ./manage.py test --parallel auto
+```
+
+The browser tests drive Firefox. Without a display, set `MOZ_HEADLESS=1`. `--parallel auto` runs one worker per CPU core, each with its own database and browser; drop it to run the tests one at a time.
+
 ### Exchange rates
 
 Statistics convert totals into each user's base currency with their exchange rates. Rates can be entered by hand, fetched from the Exchange rates page, or fetched for every user with a base currency from the Bulgarian National Bank:

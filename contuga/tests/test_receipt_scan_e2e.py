@@ -6,7 +6,6 @@ from decimal import Decimal
 from django.contrib.staticfiles.testing import LiveServerTestCase
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.firefox.webdriver import WebDriver
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
@@ -25,6 +24,7 @@ from contuga.mixins import TestMixin
 from contuga.tests.mixins.e2e_test_mixin import (
     EndToEndTestMixin,
     SingleThreadedLiveServerThread,
+    shared_browser,
 )
 from contuga.tests.mixins.transaction_form_page_mixin import TransactionFormPageMixin
 
@@ -45,12 +45,10 @@ class SeleniumTestCase(
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.selenium = WebDriver()
-        cls.selenium.implicitly_wait(10)
+        cls.selenium = shared_browser()
 
     @classmethod
     def tearDownClass(cls):
-        cls.selenium.quit()
         super().tearDownClass()
 
     def setUp(self):
@@ -222,7 +220,7 @@ class SeleniumTestCase(
             )
         )
         self.assertFalse(
-            self.selenium.find_elements(By.CSS_SELECTOR, "img.img-thumbnail")
+            self.find_now(self.selenium, By.CSS_SELECTOR, "img.img-thumbnail")
         )
 
     def test_scan_receipt_learns_the_chosen_category(self):

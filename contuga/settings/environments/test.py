@@ -20,3 +20,7 @@ DATABASES = {
 FIELD_ENCRYPTION_KEYS = ["zmrVwG0w3yAf8V7Yk3zq2rC0-ox_GSo8Z3qkmGJqkN8="]
 RECEIPT_EXTRACTOR_OVERRIDE = "fake"
 PRIVATE_MEDIA_ROOT = os.path.join(BASE_DIR, "private_media_test")
+
+# The default PBKDF2 hasher takes about a second per password, and most tests
+# create users. Tests don't need slow hashes; never use this outside them.
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

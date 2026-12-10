@@ -1,12 +1,12 @@
 from django.contrib.staticfiles.testing import LiveServerTestCase
 from django.urls import reverse
 from selenium.webdriver.common.by import By
-from selenium.webdriver.firefox.webdriver import WebDriver
 
 from contuga.mixins import TestMixin
 from contuga.tests.mixins.e2e_test_mixin import (
     EndToEndTestMixin,
     SingleThreadedLiveServerThread,
+    shared_browser,
 )
 
 
@@ -16,12 +16,10 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.selenium = WebDriver()
-        cls.selenium.implicitly_wait(10)
+        cls.selenium = shared_browser()
 
     @classmethod
     def tearDownClass(cls):
-        cls.selenium.quit()
         super().tearDownClass()
 
     def setUp(self):

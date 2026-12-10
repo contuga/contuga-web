@@ -6,12 +6,13 @@ from django.contrib.staticfiles.testing import LiveServerTestCase
 from django.urls import reverse
 from django.utils import timezone
 from selenium.webdriver.common.by import By
-from selenium.webdriver.firefox.webdriver import WebDriver
+from selenium.webdriver.support.wait import WebDriverWait
 
 from contuga.mixins import TestMixin
 from contuga.tests.mixins.e2e_test_mixin import (
     EndToEndTestMixin,
     SingleThreadedLiveServerThread,
+    shared_browser,
 )
 
 
@@ -21,12 +22,10 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.selenium = WebDriver()
-        cls.selenium.implicitly_wait(10)
+        cls.selenium = shared_browser()
 
     @classmethod
     def tearDownClass(cls):
-        cls.selenium.quit()
         super().tearDownClass()
 
     def setUp(self):
@@ -38,7 +37,18 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         )
         self.currency = self.create_currency(name="United States Dollar", code="USD")
 
+    def wait_for_charts(self):
+        # The canvases are in the HTML, so finding one doesn't mean the
+        # chart scripts have run yet.
+        WebDriverWait(self.selenium, 10).until(
+            lambda driver: driver.execute_script(
+                "return typeof Chart !== 'undefined'"
+                " && Object.keys(Chart.instances).length > 0"
+            )
+        )
+
     def get_charts(self):
+        self.wait_for_charts()
         return self.selenium.execute_script("""
             return Object.values(Chart.instances).map((chart) => ({
                 id: chart.canvas.id,
@@ -74,7 +84,7 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
 
         heading = self.selenium.find_element(By.CSS_SELECTOR, "#chartContainer h2")
         self.assertEqual(heading.text, f"{name} - {self.currency.name}")
-        self.assertEqual(heading.find_elements(By.TAG_NAME, "b"), [])
+        self.assertEqual(self.find_now(heading, By.TAG_NAME, "b"), [])
 
         charts = sorted(
             (chart for chart in self.get_charts() if chart["id"]),
@@ -134,6 +144,7 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
 
         self.open_tab("Spending")
         self.selenium.find_element(By.CSS_SELECTOR, "#overview .ranked-chart canvas")
+        self.wait_for_charts()
         # A stale static bundle would still load Chart.js 2.
         self.assertTrue(
             self.selenium.execute_script("return Chart.version").startswith("4.")

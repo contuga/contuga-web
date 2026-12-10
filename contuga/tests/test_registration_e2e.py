@@ -5,7 +5,6 @@ from django.core import signing
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from selenium.webdriver.common.by import By
-from selenium.webdriver.firefox.webdriver import WebDriver
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.wait import WebDriverWait
 
@@ -13,6 +12,7 @@ from contuga.mixins import TestMixin
 from contuga.tests.mixins.e2e_test_mixin import (
     EndToEndTestMixin,
     SingleThreadedLiveServerThread,
+    shared_browser,
 )
 
 
@@ -24,12 +24,10 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.selenium = WebDriver()
-        cls.selenium.implicitly_wait(10)
+        cls.selenium = shared_browser()
 
     @classmethod
     def tearDownClass(cls):
-        cls.selenium.quit()
         super().tearDownClass()
 
     def test_registration(self):

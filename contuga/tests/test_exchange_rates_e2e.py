@@ -4,7 +4,6 @@ from unittest import mock
 from django.contrib.staticfiles.testing import LiveServerTestCase
 from django.urls import reverse
 from selenium.webdriver.common.by import By
-from selenium.webdriver.firefox.webdriver import WebDriver
 from selenium.webdriver.support.ui import Select
 
 from contuga.contrib.currencies.models import ExchangeRate
@@ -13,6 +12,7 @@ from contuga.mixins import TestMixin
 from contuga.tests.mixins.e2e_test_mixin import (
     EndToEndTestMixin,
     SingleThreadedLiveServerThread,
+    shared_browser,
 )
 
 
@@ -22,12 +22,10 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.selenium = WebDriver()
-        cls.selenium.implicitly_wait(10)
+        cls.selenium = shared_browser()
 
     @classmethod
     def tearDownClass(cls):
-        cls.selenium.quit()
         super().tearDownClass()
 
     def setUp(self):
@@ -91,7 +89,7 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
             ],
         )
         self.assertEqual(
-            self.selenium.find_elements(By.CSS_SELECTOR, ".missing-rates"), []
+            self.find_now(self.selenium, By.CSS_SELECTOR, ".missing-rates"), []
         )
 
     @mock.patch("contuga.contrib.currencies.bnb.download", return_value=EURO_CSV)

@@ -69,7 +69,7 @@ class TransactionFormPageMixin:
         category_input.select_by_visible_text(category_name)
 
         if should_clear_tags:
-            existing_tag_elements = form.find_elements(By.TAG_NAME, "tag")
+            existing_tag_elements = self.find_now(form, By.TAG_NAME, "tag")
 
             for existing_tag_element in existing_tag_elements:
                 existing_tag_element.find_element(By.TAG_NAME, "x").click()
@@ -106,9 +106,7 @@ class TransactionFormPageMixin:
 
         # Wait for the old page to be replaced, which only happens once the
         # server has responded to the POST, i.e. after the data is saved.
-        WebDriverWait(self.selenium, 10).until(
-            expected_conditions.staleness_of(button)
-        )
+        WebDriverWait(self.selenium, 10).until(expected_conditions.staleness_of(button))
         WebDriverWait(self.selenium, 5).until(
             expected_conditions.url_changes(current_url)
         )

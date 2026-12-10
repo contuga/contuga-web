@@ -1,11 +1,11 @@
 from django.contrib.staticfiles.testing import LiveServerTestCase
 from selenium.webdriver.common.by import By
-from selenium.webdriver.firefox.webdriver import WebDriver
 
 from contuga.mixins import TestMixin
 from contuga.tests.mixins.e2e_test_mixin import (
     EndToEndTestMixin,
     SingleThreadedLiveServerThread,
+    shared_browser,
 )
 
 
@@ -17,12 +17,10 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.selenium = WebDriver()
-        cls.selenium.implicitly_wait(10)
+        cls.selenium = shared_browser()
 
     @classmethod
     def tearDownClass(cls):
-        cls.selenium.quit()
         super().tearDownClass()
 
     def setUp(self):
@@ -33,12 +31,12 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
     def test_login(self):
         self.selenium.get(self.live_server_url)
 
-        self.login()
+        self.login_with_form()
         self.verify_login_is_complete()
 
     def test_logout(self):
         self.selenium.get(self.live_server_url)
-        self.login()
+        self.login_with_form()
 
         self.selenium.find_element(By.LINK_TEXT, self.user.email).click()
         self.selenium.find_element(

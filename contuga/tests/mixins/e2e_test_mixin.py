@@ -1,11 +1,43 @@
+import atexit
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.servers.basehttp import WSGIServer
+from django.shortcuts import resolve_url
+from django.test import Client
 from django.test.testcases import LiveServerThread, QuietWSGIRequestHandler
 from selenium.webdriver.common.by import By
+from selenium.webdriver.firefox.webdriver import WebDriver
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.wait import WebDriverWait
 
 UserModel = get_user_model()
+
+
+_browser = None
+_default_window_size = None
+
+
+def shared_browser():
+    """One Firefox for the whole test run. Starting one for every test class
+    cost a few seconds each and threw away its cache. Each class gets it
+    without cookies and at the default window size, so state from the
+    previous class doesn't carry over."""
+    global _browser, _default_window_size
+
+    if _browser is None:
+        _browser = WebDriver()
+        _browser.implicitly_wait(EndToEndTestMixin.implicit_wait)
+        _default_window_size = _browser.get_window_size()
+        atexit.register(_browser.quit)
+    else:
+        if _browser.current_url.startswith("http"):
+            _browser.delete_all_cookies()
+        _browser.set_window_size(
+            _default_window_size["width"], _default_window_size["height"]
+        )
+
+    return _browser
 
 
 class SingleThreadedLiveServerThread(LiveServerThread):
@@ -22,7 +54,37 @@ class SingleThreadedLiveServerThread(LiveServerThread):
 
 
 class EndToEndTestMixin:
+    # Matches the implicitly_wait the test classes set up.
+    implicit_wait = 10
+
+    def find_now(self, parent, by, value):
+        """find_elements without the implicit wait. When nothing matches,
+        find_elements waits the whole implicit wait first, so checks that
+        something is absent took ten seconds each."""
+        self.selenium.implicitly_wait(0)
+        try:
+            return parent.find_elements(by, value)
+        finally:
+            self.selenium.implicitly_wait(self.implicit_wait)
+
     def login(self):
+        """Log in with a session cookie and open the page the login form
+        redirects to. Faster than the form, which test_login_e2e covers.
+        The browser has to be on the live server already."""
+        client = Client()
+        client.force_login(self.user)
+        self.selenium.add_cookie(
+            {
+                "name": settings.SESSION_COOKIE_NAME,
+                "value": client.cookies[settings.SESSION_COOKIE_NAME].value,
+                "path": "/",
+            }
+        )
+        self.selenium.get(
+            f"{self.live_server_url}{resolve_url(settings.LOGIN_REDIRECT_URL)}"
+        )
+
+    def login_with_form(self):
         self.navigate_to_login_form()
         self.fill_login_form(self.user_email, self.user_password)
         self.submit_login_form()
