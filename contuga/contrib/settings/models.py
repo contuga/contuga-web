@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import validators
 from django.core.exceptions import ValidationError
@@ -61,6 +62,21 @@ class Settings(models.Model):
         _("Transactions per page"),
         default=constants.DEFAULT_TRANSACTIONS_PER_PAGE,
         validators=[validators.MinValueValidator(10)],
+    )
+
+    email_reminders = models.BooleanField(
+        _("Email reminders"),
+        default=False,
+        help_text=_(
+            "Get an email when a budget is nearly spent or over, and before a "
+            "recurring payment is due. You'll see these in the app either way."
+        ),
+    )
+    language = models.CharField(
+        _("Email language"),
+        max_length=8,
+        choices=settings.LANGUAGES,
+        default=settings.LANGUAGE_CODE,
     )
 
     receipt_provider = models.CharField(

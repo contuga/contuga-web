@@ -73,6 +73,7 @@ class SettingsViewTests(TestCase, TestMixin):
             "default_expenditures_category": expenditures_category.pk,
             "default_account": self.account.pk,
             "transactions_per_page": transactions_per_page,
+            "language": "en",
         }
 
         url = reverse("settings:update")
@@ -123,6 +124,7 @@ class SettingsViewTests(TestCase, TestMixin):
             "default_expenditures_category": incomes_category.pk,
             "default_account": self.account.pk,
             "transactions_per_page": self.settings.transactions_per_page + 10,
+            "language": "en",
         }
 
         url = reverse("settings:update")

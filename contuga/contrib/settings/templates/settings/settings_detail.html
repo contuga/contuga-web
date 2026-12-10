@@ -33,6 +33,14 @@
             <td>{{ settings.transactions_per_page }}</td>
           </tr>
           <tr>
+            <th scope="row">{% trans "Email reminders" %}</th>
+            <td>{% if settings.email_reminders %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Email language" %}</th>
+            <td>{{ settings.get_language_display }}</td>
+          </tr>
+          <tr>
             <th scope="row">{% trans "Receipt scanning provider" %}</th>
             <td>{{ settings.get_receipt_provider_display|default:_("Disabled") }}</td>
           </tr>

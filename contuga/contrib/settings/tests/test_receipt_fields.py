@@ -19,6 +19,7 @@ class ReceiptSettingsTestBase(TestCase, TestMixin):
     def post(self, **overrides):
         data = {
             "transactions_per_page": self.settings.transactions_per_page,
+            "language": "en",
             "receipt_provider": "",
             **overrides,
         }

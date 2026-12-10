@@ -46,6 +46,8 @@ class SettingsUpdateView(
         "default_account",
         "base_currency",
         "transactions_per_page",
+        "email_reminders",
+        "language",
         "receipt_provider",
         "receipt_fill_category",
         "receipt_fill_tags",
