@@ -13,6 +13,7 @@ from contuga.contrib.currencies.models import ExchangeRate
 from contuga.mixins import TestMixin
 
 from .. import constants, utils
+from ..utils.overview import get_periods
 
 
 class AnalyticsAPITestCase(APITestCase, TestMixin):
@@ -860,6 +861,17 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
                     "savings_rate": None,
                 },
                 "net_worth": "40.00",
+                "net_worth_history": [
+                    {"period": period.isoformat(), "amount": amount}
+                    for period, amount in zip(
+                        get_periods(
+                            timezone.localdate() - relativedelta(months=5, day=1),
+                            timezone.localdate(),
+                            constants.MONTHS,
+                        ),
+                        ["0.00"] * 5 + ["40.00"],
+                    )
+                ],
                 "missing_rates": [],
             },
         )

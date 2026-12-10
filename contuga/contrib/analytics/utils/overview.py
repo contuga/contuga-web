@@ -94,7 +94,13 @@ def generate_overview(
         },
         "currencies": currencies,
         "converted": (
-            get_converted_totals(user, currencies, end_date)
+            get_converted_totals(
+                user,
+                currencies,
+                periods=get_periods(start_date, end_date, report_unit),
+                end_date=end_date,
+                truncClass=REPORTS[report_unit]["truncClass"],
+            )
             if CONVERTED in sections
             else None
         ),

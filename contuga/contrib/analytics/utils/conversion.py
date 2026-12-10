@@ -1,42 +1,49 @@
 from decimal import Decimal
 
-from contuga.contrib.accounts.models import Account
-from contuga.contrib.currencies.rates import get_rates_to
+from dateutil.relativedelta import relativedelta
+
+from contuga.contrib.currencies.rates import get_rate_history
 from contuga.contrib.settings.models import Settings
+from contuga.contrib.transactions.models import Transaction
 
 from .aggregates import balance_change
 from .common_utils import summarize
 
 CENT = Decimal("0.01")
+CURRENCY_FIELDS = (
+    "account__currency__pk",
+    "account__currency__code",
+    "account__currency__name",
+)
 
 
-def get_converted_totals(user, currencies, end_date):
+def get_converted_totals(user, currencies, periods, end_date, truncClass):
     """The overview's per-currency totals and the user's net worth, converted
-    into the base currency with the rates on end_date. Both periods use the
-    same rates, so the comparison doesn't move with exchange rates. Currencies
-    without a rate are left out and listed in missing_rates."""
+    into the base currency, plus the net worth at the end of each period.
+
+    The totals use the rates on end_date for both periods, so the comparison
+    doesn't move with exchange rates. Each point of the history uses the rates
+    at its own end. Before a currency's first rate, its earliest rate is used.
+    Currencies without any rate are left out and listed in missing_rates."""
     base = Settings.objects.select_related("base_currency").get(user=user)
     base = base.base_currency
     if base is None:
         return None
 
-    balances = (
-        Account.objects.active(owner=user)
-        .values("currency__pk", "currency__code", "currency__name")
-        .annotate(balance=balance_change(prefix="transactions__", date__lte=end_date))
-        .order_by("currency__code", "currency__name")
-    )
-    involved = {summary["currency"]["pk"] for summary in currencies} | {
-        row["currency__pk"] for row in balances
-    }
+    # Each period ends the day before the next one starts; the last at end_date.
+    period_ends = [following - relativedelta(days=1) for following in periods[1:]] + [
+        end_date
+    ]
+    balances = get_balance_history(user, periods, end_date, truncClass)
+    involved = {summary["currency"]["pk"] for summary in currencies} | set(balances)
     if involved <= {base.pk}:
         return None
 
-    rates = get_rates_to(user, base, end_date)
+    rates = get_rate_history(user, base, period_ends, before_first_rate=True)
     missing = {}
 
-    def convert(amount, currency):
-        rate = rates.get(currency["pk"])
+    def convert(amount, currency, day=end_date):
+        rate = rates[day].get(currency["pk"])
         if rate is None:
             missing[currency["pk"]] = {
                 "code": currency["code"],
@@ -54,20 +61,19 @@ def get_converted_totals(user, currencies, end_date):
             Decimal("0"),
         ).quantize(CENT)
 
-    net_worth = sum(
-        (
-            convert(
-                row["balance"],
-                {
-                    "pk": row["currency__pk"],
-                    "code": row["currency__code"],
-                    "name": row["currency__name"],
-                },
-            )
-            for row in balances
-        ),
-        Decimal("0"),
-    ).quantize(CENT)
+    def net_worth(index):
+        return sum(
+            (
+                convert(row["balances"][index], row["currency"], period_ends[index])
+                for row in balances.values()
+            ),
+            Decimal("0"),
+        ).quantize(CENT)
+
+    history = [
+        {"period": period, "amount": net_worth(index)}
+        for index, period in enumerate(periods)
+    ]
 
     return {
         "currency": {"code": base.code, "name": base.name},
@@ -79,9 +85,57 @@ def get_converted_totals(user, currencies, end_date):
             total(lambda summary: summary["previous"]["income"]),
             total(lambda summary: summary["previous"]["expenditures"]),
         ),
-        "net_worth": net_worth,
+        "net_worth": history[-1]["amount"],
+        "net_worth_history": history,
         "missing_rates": sorted(
             missing.values(),
             key=lambda currency: (currency["code"] or "", currency["name"] or ""),
         ),
     }
+
+
+def get_balance_history(user, periods, end_date, truncClass):
+    """{currency_pk: {"currency": ..., "balances": [one per period]}}: the
+    total balance of the user's active accounts in each currency at the end
+    of each period, transfers included. One query over all-time changes,
+    summed up period by period."""
+    rows = (
+        Transaction.objects.filter(
+            account__owner=user, account__is_active=True, date__lte=end_date
+        )
+        .annotate(period=truncClass("date"))
+        .values(*CURRENCY_FIELDS, "period")
+        .annotate(change=balance_change())
+        .order_by("period")
+    )
+
+    changes = {}
+    for row in rows:
+        currency = changes.setdefault(
+            row["account__currency__pk"],
+            {
+                "currency": {
+                    "pk": row["account__currency__pk"],
+                    "code": row["account__currency__code"],
+                    "name": row["account__currency__name"],
+                },
+                "changes": [],
+            },
+        )
+        currency["changes"].append((row["period"], row["change"]))
+
+    history = {}
+    for pk, currency in changes.items():
+        balance, position, balances = Decimal("0"), 0, []
+        for period in periods:
+            # Changes before the first period make up the opening balance.
+            while (
+                position < len(currency["changes"])
+                and currency["changes"][position][0] <= period
+            ):
+                balance += currency["changes"][position][1]
+                position += 1
+            balances.append(balance)
+        history[pk] = {"currency": currency["currency"], "balances": balances}
+
+    return history

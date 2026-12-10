@@ -135,6 +135,11 @@ class CurrencyOverviewSerializer(SummarySerializer):
     )
 
 
+class NetWorthPointSerializer(serializers.Serializer):
+    period = serializers.DateField(help_text="The first day of the month or the day.")
+    amount = serializers.DecimalField(max_digits=16, decimal_places=2)
+
+
 class ConvertedOverviewSerializer(SummarySerializer):
     currency = ReportCurrencySerializer(help_text="The base currency.")
     previous = SummarySerializer()
@@ -142,6 +147,11 @@ class ConvertedOverviewSerializer(SummarySerializer):
         max_digits=16,
         decimal_places=2,
         help_text="The balances of all active accounts at the end date.",
+    )
+    net_worth_history = NetWorthPointSerializer(
+        many=True,
+        help_text="Net worth at the end of each period, converted with the rates "
+        "at that time. Before a currency's first rate, its earliest is used.",
     )
     missing_rates = ReportCurrencySerializer(
         many=True,
@@ -160,8 +170,8 @@ class OverviewSerializer(serializers.Serializer):
     converted = ConvertedOverviewSerializer(
         allow_null=True,
         help_text="Totals in the base currency, using the exchange rates on the "
-        "end date for both periods. Empty without a base currency, or when "
-        "everything is in it.",
+        "end date for both periods, or a currency's earliest rate before its "
+        "first one. Empty without a base currency, or when everything is in it.",
     )
 
 

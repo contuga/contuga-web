@@ -6,6 +6,7 @@ from django.test import TestCase
 from contuga.contrib.currencies.models import ExchangeRate
 from contuga.mixins import TestMixin
 
+from .. import constants
 from ..utils.overview import generate_overview
 
 
@@ -72,16 +73,38 @@ class ConvertedOverviewTestCase(TestCase, TestMixin):
                 },
                 # 1060 EUR + (400 - 100) USD * 0.5
                 "net_worth": Decimal("1210.00"),
+                # The 0.5 rate is from December; earlier months fall back to it.
+                "net_worth_history": [
+                    {"period": date(2025, month, 1), "amount": Decimal(amount)}
+                    for month, amount in [
+                        (7, "260.00"),
+                        (8, "260.00"),
+                        (9, "1210.00"),
+                        (10, "1210.00"),
+                        (11, "1210.00"),
+                        (12, "1210.00"),
+                    ]
+                ],
                 "missing_rates": [],
             },
         )
 
-    def test_rates_after_the_end_date_and_other_currencies_are_ignored(self):
+    def test_before_the_first_rate_its_earliest_rate_is_used(self):
         self.rate(self.dollar, self.euro, "0.5", day=date(2025, 12, 6))
-        yen_account = self.create_account(name="Yen", currency=self.yen)
+        self.rate(self.dollar, self.euro, "0.6", day=date(2025, 12, 7))
         self.create_income(
             amount=Decimal("100"), account=self.dollar_account, date=date(2025, 9, 1)
         )
+
+        converted = self.converted()
+
+        self.assertEqual(converted["income"], Decimal("50.00"))
+        self.assertEqual(converted["net_worth"], Decimal("50.00"))
+        self.assertEqual(converted["missing_rates"], [])
+
+    def test_currencies_without_any_rate_are_left_out(self):
+        self.rate(self.dollar, self.euro, "0.5")
+        yen_account = self.create_account(name="Yen", currency=self.yen)
         self.create_income(
             amount=Decimal("7"), account=self.euro_account, date=date(2025, 9, 1)
         )
@@ -94,8 +117,49 @@ class ConvertedOverviewTestCase(TestCase, TestMixin):
         self.assertEqual(converted["income"], Decimal("7.00"))
         self.assertEqual(converted["net_worth"], Decimal("7.00"))
         self.assertEqual(
-            converted["missing_rates"],
-            [{"code": "JPY", "name": "Yen"}, {"code": "USD", "name": "US Dollar"}],
+            {point["amount"] for point in converted["net_worth_history"][2:]},
+            {Decimal("7.00")},
+        )
+        self.assertEqual(converted["missing_rates"], [{"code": "JPY", "name": "Yen"}])
+
+    def test_history_uses_each_periods_own_rate(self):
+        self.rate(self.dollar, self.euro, "0.5", day=date(2025, 8, 15))
+        self.rate(self.dollar, self.euro, "0.8", day=date(2025, 10, 31))
+        self.create_income(
+            amount=Decimal("100"), account=self.dollar_account, date=date(2025, 7, 1)
+        )
+
+        history = self.converted()["net_worth_history"]
+
+        self.assertEqual(
+            [point["amount"] for point in history],
+            # July is before the first rate, so it uses the earliest one.
+            [
+                Decimal(amount)
+                for amount in ["50.00", "50.00", "50.00", "80.00", "80.00", "80.00"]
+            ],
+        )
+
+    def test_daily_history(self):
+        self.rate(self.dollar, self.euro, "0.5")
+        self.create_income(
+            amount=Decimal("100"), account=self.dollar_account, date=date(2025, 11, 29)
+        )
+
+        converted = generate_overview(
+            user=self.user,
+            start_date=date(2025, 11, 28),
+            end_date=date(2025, 11, 30),
+            report_unit=constants.DAYS,
+        )["converted"]
+
+        self.assertEqual(
+            converted["net_worth_history"],
+            [
+                {"period": date(2025, 11, 28), "amount": Decimal("0.00")},
+                {"period": date(2025, 11, 29), "amount": Decimal("50.00")},
+                {"period": date(2025, 11, 30), "amount": Decimal("50.00")},
+            ],
         )
 
     def test_a_rate_entered_the_other_way_round_is_inverted(self):
