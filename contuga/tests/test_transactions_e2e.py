@@ -39,6 +39,12 @@ class SeleniumTestCase(
 ):
     server_thread_class = SingleThreadedLiveServerThread
 
+    def login(self):
+        # These tests start from the transactions list, which used to be the
+        # page after login; it's the dashboard now.
+        super().login()
+        self.selenium.get(f"{self.live_server_url}{reverse('transactions:list')}")
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

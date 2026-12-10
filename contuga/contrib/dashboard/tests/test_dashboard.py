@@ -179,3 +179,16 @@ class DashboardTestCase(TestCase, TestMixin):
         response = self.client.get(reverse("transactions:list"))
 
         self.assertContains(response, reverse("dashboard:index"))
+
+    def test_home_redirects_logged_in_users_here(self, _):
+        response = self.client.get("/", follow=False)
+        response = self.client.get(response["Location"])
+
+        self.assertRedirects(response, reverse("dashboard:index"))
+
+    def test_home_shows_the_public_page_to_visitors(self, _):
+        self.client.logout()
+
+        response = self.client.get(reverse("pages:redirect"))
+
+        self.assertRedirects(response, reverse("pages:home"))

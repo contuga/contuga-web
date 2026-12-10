@@ -7,7 +7,7 @@ from . import constants, models
 class PageRedirectView(RedirectView):
     def get_redirect_url(self, *args, **kwargs):
         if self.request.user.is_authenticated:
-            return reverse("transactions:list")
+            return reverse("dashboard:index")
         else:
             return reverse("pages:home")
 

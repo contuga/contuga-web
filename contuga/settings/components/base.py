@@ -126,7 +126,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/1.11/topics/auth/default/
 # https://django-registration.readthedocs.io/en/3.0.1/
 LOGIN_URL = "/users/login/"
-LOGIN_REDIRECT_URL = "transactions:list"
+LOGIN_REDIRECT_URL = "dashboard:index"
 LOGOUT_REDIRECT_URL = "/"
 
 TIME_ZONE = "Europe/Sofia"

@@ -101,10 +101,10 @@ class UsersTestCase(TestCase, TestMixin):
             user.last_login, timezone.now(), delta=timezone.timedelta(seconds=1)
         )
 
-        # Assert user is redirected to the transaction view
+        # Assert user is redirected to the dashboard
         self.assertRedirects(
             response,
-            reverse("transactions:list"),
+            reverse("dashboard:index"),
             status_code=302,
             target_status_code=200,
             fetch_redirect_response=True,
