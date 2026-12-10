@@ -1,3 +1,5 @@
+import csv
+import io
 from datetime import date, timedelta
 from decimal import Decimal
 from unittest import mock
@@ -976,3 +978,101 @@ class AnalyticsTabsTestCase(TestCase, TestMixin):
 
         self.assertEqual(response.context["recurring"]["end_date"], date(2025, 11, 30))
         self.assertContains(response, "No data")
+
+
+class StatisticsExportTestCase(TestCase, TestMixin):
+    def setUp(self):
+        self.user = self.create_user(email="john.doe@example.com", password="password")
+        self.currency = self.create_currency(name="Euro", code="EUR")
+        self.account = self.create_account(name="Wallet", currency=self.currency)
+        self.client.force_login(self.user)
+
+    def export(self, **params):
+        response = self.client.get(
+            reverse("analytics:list"), {**params, "export": "csv"}
+        )
+        self.assertEqual(response["Content-Type"], "text/csv; charset=utf-8")
+        content = response.content.decode("utf-8")
+        self.assertTrue(content.startswith("﻿"))
+        return response, list(csv.reader(io.StringIO(content.lstrip("﻿"))))
+
+    def test_largest_expenditures(self):
+        food = self.create_category(name="Храна")
+        today = timezone.localdate()
+        self.create_expenditure(
+            amount=Decimal("80"), category=food, description="Market", date=today
+        )
+        self.create_expenditure(amount=Decimal("20"), description="Bus", date=today)
+
+        response, rows = self.export(tab="largest")
+
+        self.assertIn("largest-expenditures-", response["Content-Disposition"])
+        self.assertEqual(
+            rows,
+            [
+                ["Currency", "Date", "Description", "Category", "Account", "Amount"],
+                ["EUR", today.isoformat(), "Market", "Храна", "Wallet", "80.00"],
+                ["EUR", today.isoformat(), "Bus", "", "Wallet", "20.00"],
+            ],
+        )
+
+    def test_recurring_payments(self):
+        last = timezone.localdate() - timedelta(days=2)
+        for months in (3, 2, 1, 0):
+            self.create_expenditure(
+                amount=Decimal("9.99"),
+                description="Music",
+                date=last - relativedelta(months=months),
+            )
+
+        response, rows = self.export(tab="recurring")
+
+        self.assertIn("recurring-payments-", response["Content-Disposition"])
+        self.assertEqual(
+            rows[0],
+            [
+                "Currency",
+                "Description",
+                "Category",
+                "Frequency",
+                "Amount",
+                "Per month",
+                "Last payment",
+                "Next expected",
+            ],
+        )
+        self.assertEqual(
+            rows[1],
+            [
+                "EUR",
+                "Music",
+                "",
+                "Monthly",
+                "9.99",
+                "9.99",
+                last.isoformat(),
+                (last + relativedelta(months=1)).isoformat(),
+            ],
+        )
+
+    def test_export_link_keeps_the_filters(self):
+        self.create_expenditure(amount=Decimal("20"))
+
+        response = self.client.get(
+            reverse("analytics:list"), {"tab": "largest", "report_unit": "days"}
+        )
+
+        self.assertEqual(
+            response.context["export_url"], "?tab=largest&report_unit=days&export=csv"
+        )
+        self.assertContains(response, 'id="exportStatistics"')
+
+    def test_only_the_table_tabs_export(self):
+        self.create_expenditure(amount=Decimal("20"))
+
+        response = self.client.get(
+            reverse("analytics:list"), {"tab": "spending", "export": "csv"}
+        )
+
+        self.assertEqual(response["Content-Type"], "text/html; charset=utf-8")
+        self.assertNotIn("export_url", response.context)

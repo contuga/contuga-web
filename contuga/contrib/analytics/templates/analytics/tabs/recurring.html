@@ -1,4 +1,11 @@
 {% load i18n %}
+<div class="row">
+  <div class="col-12 col-md-10 offset-md-1 d-flex justify-content-end pt-3">
+    <a class="btn btn-outline-primary btn-sm" id="exportStatistics" href="{{ export_url }}">
+      <i class="fa fa-download"></i> {% trans "Export CSV" %}
+    </a>
+  </div>
+</div>
 <section class="row recurring-payments">
   <div class="col-12 col-md-10 offset-md-1">
     <h2>{% trans "Recurring payments" %}</h2>

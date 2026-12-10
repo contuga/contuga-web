@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 18:19+0200\n"
+"POT-Creation-Date: 2026-12-10 18:21+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Hristo Gatsinski <gatsinski@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,8 +38,10 @@ msgstr "Име"
 #: contuga/contrib/accounts/models.py:32
 #: contuga/contrib/accounts/templates/accounts/account_detail.html:51
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:18
-#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:13
-#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:26
+#: contuga/contrib/analytics/export.py:35
+#: contuga/contrib/analytics/export.py:60
+#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:20
+#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:33
 #: contuga/contrib/categories/models.py:28
 #: contuga/contrib/categories/templates/categories/category_detail.html:51
 #: contuga/contrib/categories/templates/categories/category_list.html:56
@@ -68,8 +70,8 @@ msgstr "Активна"
 msgid "Balance"
 msgstr "Баланс"
 
-#: contuga/contrib/accounts/models.py:42
-#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:15
+#: contuga/contrib/accounts/models.py:42 contuga/contrib/analytics/export.py:37
+#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:22
 #: contuga/contrib/categories/templates/categories/category_detail.html:44
 #: contuga/contrib/tags/templates/tags/tag_detail.html:44
 #: contuga/contrib/transactions/export.py:27
@@ -84,7 +86,7 @@ msgstr "Сметка"
 #: contuga/contrib/accounts/templates/accounts/account_list.html:4
 #: contuga/contrib/accounts/templates/accounts/account_list.html:38
 #: contuga/contrib/analytics/constants.py:13
-#: contuga/contrib/analytics/views.py:186
+#: contuga/contrib/analytics/views.py:194
 #: contuga/templates/base/includes/footer.html:41
 #: contuga/templates/base/includes/navigation.html:41
 msgid "Accounts"
@@ -176,8 +178,10 @@ msgid "No transactions"
 msgstr "Няма трансакции"
 
 #: contuga/contrib/accounts/templates/accounts/account_detail.html:43
-#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:16
-#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:29
+#: contuga/contrib/analytics/export.py:38
+#: contuga/contrib/analytics/export.py:63
+#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:23
+#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:36
 #: contuga/contrib/categories/templates/categories/category_detail.html:43
 #: contuga/contrib/tags/templates/tags/tag_detail.html:43
 #: contuga/contrib/transactions/export.py:25
@@ -191,9 +195,10 @@ msgid "Amount"
 msgstr "Сума"
 
 #: contuga/contrib/accounts/templates/accounts/account_detail.html:44
-#: contuga/contrib/analytics/forms.py:21
-#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:14
-#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:27
+#: contuga/contrib/analytics/export.py:36
+#: contuga/contrib/analytics/export.py:61 contuga/contrib/analytics/forms.py:21
+#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:21
+#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:34
 #: contuga/contrib/budgets/models.py:24 contuga/contrib/categories/models.py:32
 #: contuga/contrib/receipts/models.py:99
 #: contuga/contrib/transactions/export.py:28
@@ -221,7 +226,8 @@ msgid "Tags"
 msgstr "Тагове"
 
 #: contuga/contrib/accounts/templates/accounts/account_detail.html:46
-#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:12
+#: contuga/contrib/analytics/export.py:34
+#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:19
 #: contuga/contrib/categories/templates/categories/category_detail.html:46
 #: contuga/contrib/currencies/models.py:69
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:50
@@ -299,7 +305,9 @@ msgstr "Няма открити сметки"
 
 #: contuga/contrib/accounts/templates/accounts/account_list.html:56
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:10
-#: contuga/contrib/budgets/models.py:30 contuga/contrib/currencies/models.py:27
+#: contuga/contrib/analytics/export.py:33
+#: contuga/contrib/analytics/export.py:59 contuga/contrib/budgets/models.py:30
+#: contuga/contrib/currencies/models.py:27
 #: contuga/contrib/transactions/export.py:26
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:49
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_statistics.html:16
@@ -365,6 +373,27 @@ msgstr "Месеци"
 msgid "Categories"
 msgstr "Категории"
 
+#: contuga/contrib/analytics/export.py:62
+#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:35
+msgid "Frequency"
+msgstr "Честота"
+
+#: contuga/contrib/analytics/export.py:64
+#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:20
+#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:37
+msgid "Per month"
+msgstr "На месец"
+
+#: contuga/contrib/analytics/export.py:65
+#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:38
+msgid "Last payment"
+msgstr "Последно плащане"
+
+#: contuga/contrib/analytics/export.py:66
+#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:39
+msgid "Next expected"
+msgstr "Следващо очаквано"
+
 #: contuga/contrib/analytics/forms.py:13
 msgid "Report unit"
 msgstr "Отчетна единица"
@@ -378,22 +407,22 @@ msgid "End date"
 msgstr "Крайна дата"
 
 #: contuga/contrib/analytics/forms.py:38
-#: contuga/contrib/analytics/tests/test_views.py:203
+#: contuga/contrib/analytics/tests/test_views.py:205
 msgid "The start date cannot be before 2019."
 msgstr "Началната дата не може да бъде преди 2019."
 
 #: contuga/contrib/analytics/forms.py:52
-#: contuga/contrib/analytics/tests/test_views.py:309
+#: contuga/contrib/analytics/tests/test_views.py:311
 msgid "The end date cannot be in the future."
 msgstr "Крайната дата не може да бъде в бъдещето"
 
 #: contuga/contrib/analytics/forms.py:59
-#: contuga/contrib/analytics/tests/test_views.py:278
+#: contuga/contrib/analytics/tests/test_views.py:280
 msgid "The end date cannot be before 2019."
 msgstr "Крайната дата не може да бъде преди 2019."
 
 #: contuga/contrib/analytics/forms.py:75
-#: contuga/contrib/analytics/tests/test_views.py:343
+#: contuga/contrib/analytics/tests/test_views.py:345
 msgid "The start date cannot be after the end date."
 msgstr "Началната дата не може да бъде след крайната дата."
 
@@ -420,8 +449,8 @@ msgid "No data"
 msgstr "Няма данни"
 
 #: contuga/contrib/analytics/templates/analytics/analytics.html:155
-#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:24
-#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:40
+#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:31
+#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:47
 msgid "Uncategorised"
 msgstr "Без категория"
 
@@ -431,7 +460,7 @@ msgid "Other"
 msgstr "Други"
 
 #: contuga/contrib/analytics/templates/analytics/analytics.html:157
-#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:33
+#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:40
 msgid "No expenditures in this period."
 msgstr "Няма разходи за този период."
 
@@ -621,7 +650,13 @@ msgstr "Ноември"
 msgid "December"
 msgstr "Декември"
 
-#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:23
+#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:5
+#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:5
+#: contuga/contrib/transactions/templates/transactions/transaction_list.html:18
+msgid "Export CSV"
+msgstr "Експорт в CSV"
+
+#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:30
 #: contuga/contrib/dashboard/templates/dashboard/dashboard.html:108
 #: contuga/contrib/transactions/models.py:82
 msgid "Transaction"
@@ -673,7 +708,7 @@ msgid "Add exchange rate"
 msgstr "Добавяне на обменен курс"
 
 #: contuga/contrib/analytics/templates/analytics/tabs/overview.html:35
-#: contuga/contrib/analytics/views.py:184
+#: contuga/contrib/analytics/views.py:192
 msgid "Overview"
 msgstr "Обобщение"
 
@@ -688,11 +723,11 @@ msgstr "Бюджети за %(month)s"
 msgid "Manage"
 msgstr "Управление"
 
-#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:4
+#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:11
 msgid "Recurring payments"
 msgstr "Повтарящи се плащания"
 
-#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:6
+#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:13
 #, python-format
 msgid ""
 "Expenditures that repeat weekly, monthly, quarterly or yearly with a similar "
@@ -702,23 +737,6 @@ msgstr ""
 "Разходи, които се повтарят всяка седмица, месец, тримесечие или година с "
 "близка сума, открити от %(start)s до %(end)s. Филтърът за начална дата не "
 "важи тук."
-
-#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:13
-#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:30
-msgid "Per month"
-msgstr "На месец"
-
-#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:28
-msgid "Frequency"
-msgstr "Честота"
-
-#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:31
-msgid "Last payment"
-msgstr "Последно плащане"
-
-#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:32
-msgid "Next expected"
-msgstr "Следващо очаквано"
 
 #: contuga/contrib/analytics/templates/analytics/tabs/spending.html:9
 msgid "Expenditures by category"
@@ -736,7 +754,7 @@ msgstr "Разходи по етикети"
 msgid "A transaction with several tags counts towards each of them."
 msgstr "Трансакция с няколко етикета се отчита към всеки от тях."
 
-#: contuga/contrib/analytics/tests/test_views.py:173
+#: contuga/contrib/analytics/tests/test_views.py:175
 msgid "Enter a valid date."
 msgstr "Въведете валидна дата."
 
@@ -769,15 +787,15 @@ msgstr "Тримесечно"
 msgid "Yearly"
 msgstr "Годишно"
 
-#: contuga/contrib/analytics/views.py:185
+#: contuga/contrib/analytics/views.py:193
 msgid "Spending"
 msgstr "Разходи"
 
-#: contuga/contrib/analytics/views.py:187
+#: contuga/contrib/analytics/views.py:195
 msgid "Largest expenditures"
 msgstr "Най-големи разходи"
 
-#: contuga/contrib/analytics/views.py:188
+#: contuga/contrib/analytics/views.py:196
 msgid "Recurring"
 msgstr "Повтарящи се"
 
@@ -1945,10 +1963,6 @@ msgstr "Добави трансакция"
 msgctxt "feminine"
 msgid "Add new"
 msgstr "Добави нова"
-
-#: contuga/contrib/transactions/templates/transactions/transaction_list.html:18
-msgid "Export CSV"
-msgstr "Експорт в CSV"
 
 #: contuga/contrib/transactions/templates/transactions/transaction_update_form.html:4
 msgid "Update transaction"

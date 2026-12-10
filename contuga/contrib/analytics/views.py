@@ -12,7 +12,7 @@ from rest_framework.response import Response
 from contuga.contrib.pages import constants as page_constants
 from contuga.contrib.pages.models import Page
 
-from . import api_parameters, constants, utils
+from . import api_parameters, constants, export, utils
 from .forms import ReportsFilterForm
 from .serializers import (
     OverviewSerializer,
@@ -175,6 +175,14 @@ def recurring_payments(user, end_date):
 class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
     template_name = "analytics/analytics.html"
 
+    def render_to_response(self, context, **response_kwargs):
+        if self.request.GET.get("export") == "csv":
+            if context["tab"] == LARGEST_TAB and "overview" in context:
+                return export.largest_expenditures(context["overview"])
+            if context["tab"] == RECURRING_TAB:
+                return export.recurring_payments(context["recurring"])
+        return super().render_to_response(context, **response_kwargs)
+
     def get_tab(self):
         tab = self.request.GET.get("tab")
         return tab if tab in TAB_SECTIONS else OVERVIEW_TAB
@@ -260,6 +268,11 @@ class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
             context["has_data"] = bool(reports)
         else:
             context["has_data"] = "overview" in context
+        if tab in (LARGEST_TAB, RECURRING_TAB):
+            query = self.request.GET.copy()
+            query["tab"] = tab
+            query["export"] = "csv"
+            context["export_url"] = f"?{query.urlencode()}"
         context["tab"] = tab
         context["tabs"] = self.get_tabs(tab)
         context["form"] = form
