@@ -41,7 +41,6 @@ INSTALLED_APPS = [
     "django_filters",
     "anymail",
     "django_recaptcha",
-    "import_export",
     "rest_framework",
     "rest_framework.authtoken",
     "drf_spectacular",
