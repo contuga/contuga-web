@@ -1,4 +1,7 @@
 import atexit
+import signal
+import sys
+from multiprocessing.util import Finalize
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -29,7 +32,13 @@ def shared_browser():
         _browser = WebDriver()
         _browser.implicitly_wait(EndToEndTestMixin.implicit_wait)
         _default_window_size = _browser.get_window_size()
-        atexit.register(_browser.quit)
+        atexit.register(_quit_browser)
+        # Parallel test workers end with os._exit(), which skips atexit, so
+        # without these each parallel run left a Firefox per worker running.
+        # multiprocessing runs its finalizers as a worker exits; SIGTERM
+        # covers a run that's stopped.
+        Finalize(None, _quit_browser, exitpriority=10)
+        signal.signal(signal.SIGTERM, _quit_browser_and_exit)
     else:
         if _browser.current_url.startswith("http"):
             _browser.delete_all_cookies()
@@ -38,6 +47,19 @@ def shared_browser():
         )
 
     return _browser
+
+
+def _quit_browser():
+    global _browser
+
+    if _browser is not None:
+        _browser.quit()
+        _browser = None
+
+
+def _quit_browser_and_exit(signum, frame):
+    _quit_browser()
+    sys.exit(128 + signum)
 
 
 class SingleThreadedLiveServerThread(LiveServerThread):
