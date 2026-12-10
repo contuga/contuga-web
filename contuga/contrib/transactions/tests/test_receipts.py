@@ -378,6 +378,8 @@ class ReceiptKindViewTests(ReceiptTestBase):
     def test_image_is_inline_without_sandbox(self):
         transaction = self.create_with_receipt()
         response = self.client.get(self.url(transaction))
+        # Only the headers are read here; close the file the response holds.
+        self.addCleanup(response.close)
         self.assertEqual(response["Content-Type"], "image/jpeg")
         self.assertEqual(response["Content-Disposition"], "inline")
         self.assertNotIn("Content-Security-Policy", response)

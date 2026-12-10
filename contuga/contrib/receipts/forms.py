@@ -50,7 +50,12 @@ class CredentialForm(forms.Form):
                 + [(url, label) for label, url in presets.items()],
             )
             self.fields["base_url"] = forms.URLField(
-                label=_("Base URL"), required=True, max_length=500
+                label=_("Base URL"),
+                required=True,
+                max_length=500,
+                # Django 6's default. An address typed without a scheme gets
+                # https, so an API key isn't sent in the clear by accident.
+                assume_scheme="https",
             )
             self.order_fields(["preset", "base_url", "api_key", "model"])
 

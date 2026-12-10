@@ -206,6 +206,16 @@ class OpenAICompatibleViewTests(TestCase, TestMixin):
         self.assertEqual(credential.base_url, "https://example.com/v1")
         self.assertEqual(credential.model, "llava")
 
+    def test_base_url_without_a_scheme_gets_https(self):
+        with mock.patch("socket.getaddrinfo", return_value=PUBLIC_ADDRINFO):
+            self.client.post(
+                self.url,
+                {"base_url": "example.com/v1", "model": "llava", "api_key": ""},
+            )
+        self.assertEqual(
+            self.user.ai_credentials.get().base_url, "https://example.com/v1"
+        )
+
     def test_model_and_base_url_are_required(self):
         response = self.client.post(self.url, {})
         self.assertEqual(set(response.context["form"].errors), {"base_url", "model"})

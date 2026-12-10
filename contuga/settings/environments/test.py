@@ -1,4 +1,10 @@
 import os
+import warnings
+
+from django.utils.deprecation import (
+    RemovedInDjango60Warning,
+    RemovedInDjango61Warning,
+)
 
 from contuga.settings.components.base import BASE_DIR
 
@@ -24,3 +30,7 @@ PRIVATE_MEDIA_ROOT = os.path.join(BASE_DIR, "private_media_test")
 # The default PBKDF2 hasher takes about a second per password, and most tests
 # create users. Tests don't need slow hashes; never use this outside them.
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+# Fail the tests on anything Django will remove, so upgrading stays easy.
+warnings.filterwarnings("error", category=RemovedInDjango60Warning)
+warnings.filterwarnings("error", category=RemovedInDjango61Warning)
