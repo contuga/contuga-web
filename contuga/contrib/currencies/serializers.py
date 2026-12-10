@@ -1,6 +1,8 @@
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from contuga.serializers import OwnedRelationsMixin
+
 from .models import Currency, ExchangeRate
 
 
@@ -11,7 +13,9 @@ class CurrencySerializer(serializers.HyperlinkedModelSerializer):
         extra_kwargs = {"author": {"read_only": True}}
 
 
-class ExchangeRateSerializer(serializers.HyperlinkedModelSerializer):
+class ExchangeRateSerializer(
+    OwnedRelationsMixin, serializers.HyperlinkedModelSerializer
+):
     class Meta:
         model = ExchangeRate
         fields = "__all__"
@@ -19,16 +23,6 @@ class ExchangeRateSerializer(serializers.HyperlinkedModelSerializer):
             "author": {"read_only": True},
             "url": {"view_name": "exchange-rate-detail"},
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        request = self.context.get("request")
-
-        if request and request.user.is_authenticated:
-            currencies = Currency.objects.filter(author=request.user)
-            self.fields["from_currency"].queryset = currencies
-            self.fields["to_currency"].queryset = currencies
 
     def validate(self, attrs):
         from_currency = attrs.get(

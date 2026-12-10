@@ -3,10 +3,14 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from contuga.serializers import OwnedRelationsMixin
+
 from .models import Transaction
 
 
-class TransactionSerializer(serializers.HyperlinkedModelSerializer):
+class TransactionSerializer(
+    OwnedRelationsMixin, serializers.HyperlinkedModelSerializer
+):
     receipt_url = serializers.SerializerMethodField()
 
     class Meta:

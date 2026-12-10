@@ -1,26 +1,16 @@
 from rest_framework import serializers
 
-from contuga.contrib.currencies.models import Currency
+from contuga.serializers import OwnedRelationsMixin
 
 from .models import Settings
 
 
-class SettingsSerializer(serializers.HyperlinkedModelSerializer):
+class SettingsSerializer(OwnedRelationsMixin, serializers.HyperlinkedModelSerializer):
     user = serializers.HyperlinkedRelatedField(read_only=True, view_name="user-detail")
 
     class Meta:
         model = Settings
         fields = "__all__"
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        request = self.context.get("request")
-
-        if request and request.user.is_authenticated:
-            self.fields["base_currency"].queryset = Currency.objects.filter(
-                author=request.user
-            )
 
     def validate_receipt_provider(self, value):
         if value and (

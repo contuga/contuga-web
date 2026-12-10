@@ -1,11 +1,13 @@
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from contuga.serializers import OwnedRelationsMixin
+
 from . import constants
 from .models import Category
 
 
-class CategorySerializer(serializers.HyperlinkedModelSerializer):
+class CategorySerializer(OwnedRelationsMixin, serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Category
         fields = "__all__"

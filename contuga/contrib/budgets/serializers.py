@@ -1,13 +1,13 @@
 from rest_framework import serializers
 
-from contuga.contrib.currencies.models import Currency
+from contuga.serializers import OwnedRelationsMixin
 
 from . import utils
 from .forms import budget_categories
 from .models import Budget
 
 
-class BudgetSerializer(serializers.HyperlinkedModelSerializer):
+class BudgetSerializer(OwnedRelationsMixin, serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Budget
         fields = "__all__"
@@ -19,10 +19,8 @@ class BudgetSerializer(serializers.HyperlinkedModelSerializer):
         request = self.context.get("request")
 
         if request and request.user.is_authenticated:
+            # On top of ownership: no income-only categories.
             self.fields["category"].queryset = budget_categories(request.user)
-            self.fields["currency"].queryset = Currency.objects.filter(
-                author=request.user
-            )
 
 
 class BudgetMonthSerializer(serializers.Serializer):

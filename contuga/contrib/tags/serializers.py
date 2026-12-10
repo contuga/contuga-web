@@ -1,9 +1,11 @@
 from rest_framework import serializers
 
+from contuga.serializers import OwnedRelationsMixin
+
 from .models import Tag
 
 
-class TagSerializer(serializers.HyperlinkedModelSerializer):
+class TagSerializer(OwnedRelationsMixin, serializers.HyperlinkedModelSerializer):
     transactions = serializers.HyperlinkedRelatedField(
         read_only=True, many=True, view_name="transaction-detail"
     )
