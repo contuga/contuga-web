@@ -65,6 +65,9 @@ class ImportBatch(TimestampModel):
     )
     file_name = models.CharField(_("File"), max_length=255)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=DRAFT)
+    # The file's cells, kept only while the columns are chosen.
+    table = models.JSONField(default=list)
+    mapping = models.JSONField(default=dict)
     rows = models.JSONField(default=list)
     warnings = models.JSONField(default=list)
     counts = models.JSONField(default=dict)

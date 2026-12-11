@@ -171,3 +171,6 @@ SPECTACULAR_SETTINGS = {
         "ReceiptProviderEnum": "contuga.contrib.receipts.constants.PROVIDER_CHOICES",
     },
 }
+
+# (max uploads, window in seconds) per user for bank statement imports.
+IMPORT_RATE_LIMIT = (30, 3600)

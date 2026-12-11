@@ -15,6 +15,12 @@ from .models import Account
     post_delete, sender=Transaction, dispatch_uid="update_account_balance_on_delete"
 )
 def update_account_balance(sender, instance, **kwargs):
+    recalculate_balances(instance.author)
+
+
+def recalculate_balances(user):
+    """Every account's balance from its transactions. Called once after
+    changes that skip the signals, such as bulk_create."""
     transactions = (
         Transaction.objects.filter(account__pk=OuterRef("pk"))
         .order_by()
@@ -35,7 +41,7 @@ def update_account_balance(sender, instance, **kwargs):
 
     # If there are no transactions, the subquery will not return a balance and
     # Coalesce prevents failing due to NOT NULL constraint.
-    Account.objects.filter(owner=instance.author).update(
+    Account.objects.filter(owner=user).update(
         balance=Coalesce(
             Subquery(balance, output_field=DecimalField()),
             Value(Decimal("0.00")),
