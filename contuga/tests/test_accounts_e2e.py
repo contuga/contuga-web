@@ -4,7 +4,6 @@ from django.contrib.staticfiles.testing import LiveServerTestCase
 from django.utils import formats
 from django.utils.translation import gettext as _
 from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.wait import WebDriverWait
 
@@ -80,12 +79,9 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
 
         link = self.selenium.find_element(By.LINK_TEXT, "View all accounts")
 
-        # Clicking the link used to work with the plain HTML version.
-        # Now, when the styles are loaded, the link is not visible on load.
-        # Using the firefox driver, the link could not be scrolled into view
-        # and cannot be manually scrolled due to MoveTargetOutOfBoundsException
-        # The RETURN key appears to be workking fine so far.
-        link.send_keys(Keys.RETURN)
+        # The footer link is below the fold, where Firefox's driver can't click
+        # it; pressing Return on it was flaky as the footer grew.
+        self.selenium.execute_script("arguments[0].click()", link)
 
         WebDriverWait(self.selenium, 5).until(
             expected_conditions.url_changes(current_url)

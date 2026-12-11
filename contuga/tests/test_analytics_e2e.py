@@ -228,7 +228,7 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.assertEqual(len(rows), 2)
         self.assertIn("Rent", rows[0].text)
         self.assertIn("700.00 USD", rows[0].text)
-        rows[0].find_element(By.LINK_TEXT, "Rent").click()
+        self.click_and_wait_for_next_page(rows[0].find_element(By.LINK_TEXT, "Rent"))
         self.assertTrue(self.selenium.current_url.endswith(rent.get_absolute_url()))
 
     def test_recurring_payments(self):
