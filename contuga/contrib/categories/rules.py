@@ -1,5 +1,11 @@
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+
+from django.db import transaction as db_transaction
 from django.db.models import Case, F, IntegerField, Value, When
 from django.utils import timezone
+
+from contuga.contrib.transactions.models import Transaction
 
 from .models import CategoryRule, normalize_text
 
@@ -46,10 +52,57 @@ def match(user, description, transaction_type, account=None, amount=None):
 def record_hits(rules):
     """Count rules as used, once per use."""
     now = timezone.now()
-    for rule in rules:
-        CategoryRule.objects.filter(pk=rule.pk).update(
-            hits=F("hits") + 1, last_matched_at=now
+    for pk, count in Counter(rule.pk for rule in rules).items():
+        CategoryRule.objects.filter(pk=pk).update(
+            hits=F("hits") + count, last_matched_at=now
         )
+
+
+@dataclass
+class Change:
+    transaction: Transaction
+    rule: CategoryRule
+    new_tags: list
+
+
+def plan(user, transactions):
+    """What the user's rules would change in the transactions: a category
+    and any of the rule's tags the transaction lacks."""
+    rule_set = RuleSet(user)
+    changes = []
+    for transaction in transactions:
+        rule = rule_set.match(
+            transaction.description,
+            transaction.type,
+            account=transaction.account,
+            amount=transaction.amount,
+        )
+        if rule is None:
+            continue
+        has = {tag.pk for tag in transaction.tags.all()}
+        new_tags = [tag for tag in rule.tags.all() if tag.pk not in has]
+        if rule.category_id != transaction.category_id or new_tags:
+            changes.append(Change(transaction, rule, new_tags))
+    return changes
+
+
+@db_transaction.atomic
+def apply(changes):
+    by_category = defaultdict(list)
+    for change in changes:
+        by_category[change.rule.category_id].append(change.transaction.pk)
+    for category_id, pks in by_category.items():
+        Transaction.objects.filter(pk__in=pks).update(category_id=category_id)
+
+    Transaction.tags.through.objects.bulk_create(
+        [
+            Transaction.tags.through(transaction_id=change.transaction.pk, tag=tag)
+            for change in changes
+            for tag in change.new_tags
+        ],
+        ignore_conflicts=True,
+    )
+    record_hits(change.rule for change in changes)
 
 
 def next_priority(user):

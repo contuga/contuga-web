@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 
 from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
+from contuga.contrib.transactions.models import Transaction
 from contuga.mixins import TestMixin
 
 from .. import constants, rules
@@ -154,3 +155,56 @@ class CategoryRuleTestCase(TestCase, TestMixin):
         rule.refresh_from_db()
         self.assertEqual(rule.hits, 2)
         self.assertIsNotNone(rule.last_matched_at)
+
+
+class ApplyRulesTestCase(TestCase, TestMixin):
+    def setUp(self):
+        self.user = self.create_user()
+        self.currency = self.create_currency()
+        self.account = self.create_account()
+        self.groceries = self.create_category(
+            name="Groceries", transaction_type=EXPENDITURE
+        )
+        self.other = self.create_category(name="Other", transaction_type=EXPENDITURE)
+        self.food = self.create_tag(name="food")
+        self.rule = CategoryRule.objects.create(
+            author=self.user, pattern="lidl", category=self.groceries
+        )
+        self.rule.tags.add(self.food)
+
+    def expenditure(self, description, category=None, tags=()):
+        transaction = self.create_transaction(
+            description=description, category=category or self.other
+        )
+        transaction.tags.set(tags)
+        return transaction
+
+    def test_plan_and_apply(self):
+        wrong = self.expenditure("LIDL Sofia")
+        missing_tag = self.expenditure("Lidl", category=self.groceries)
+        done = self.expenditure("Lidl Varna", category=self.groceries, tags=[self.food])
+        unmatched = self.expenditure("Billa")
+        transactions = (
+            Transaction.objects.filter(author=self.user)
+            .select_related("account")
+            .prefetch_related("tags")
+        )
+
+        changes = rules.plan(self.user, transactions)
+
+        self.assertCountEqual(
+            [change.transaction for change in changes], [wrong, missing_tag]
+        )
+        self.assertTrue(all(change.new_tags == [self.food] for change in changes))
+
+        rules.apply(changes)
+
+        for transaction in (wrong, missing_tag, done):
+            transaction.refresh_from_db()
+            self.assertEqual(transaction.category, self.groceries)
+            self.assertEqual(list(transaction.tags.all()), [self.food])
+        unmatched.refresh_from_db()
+        self.assertEqual(unmatched.category, self.other)
+        self.rule.refresh_from_db()
+        self.assertEqual(self.rule.hits, 2)
+        self.assertEqual(rules.plan(self.user, transactions.all()), [])

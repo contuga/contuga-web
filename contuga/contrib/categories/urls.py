@@ -12,6 +12,7 @@ urlpatterns = [
     path(
         "rules/suggest/", views.CategoryRuleSuggestView.as_view(), name="rule-suggest"
     ),
+    path("rules/apply/", views.CategoryRuleApplyView.as_view(), name="rule-apply"),
     path("rules/new/", views.CategoryRuleCreateView.as_view(), name="rule-create"),
     path(
         "rules/<int:pk>/update/",

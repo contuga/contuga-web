@@ -7,6 +7,7 @@ from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.wait import WebDriverWait
 
 from contuga.contrib.budgets.models import Budget
+from contuga.contrib.categories.models import CategoryRule
 from contuga.mixins import TestMixin
 from contuga.tests.mixins.e2e_test_mixin import (
     EndToEndTestMixin,
@@ -55,6 +56,9 @@ class PhoneLayoutTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
             category=category,
             description="Supermarket weekly shopping",
         )
+        CategoryRule.objects.create(
+            author=self.user, pattern="supermarket", category=self.create_category()
+        )
 
     def visit(self, url):
         self.selenium.get(f"{self.live_server_url}{url}")
@@ -84,6 +88,7 @@ class PhoneLayoutTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
             reverse("settings:detail"),
             reverse("categories:rules"),
             reverse("categories:rule-create"),
+            f"{reverse('categories:rule-apply')}?replace=on",
         ]
 
         for page in pages:

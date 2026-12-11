@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 
 from contuga.contrib.accounts.models import Account
 from contuga.contrib.tags.models import Tag
+from contuga.contrib.transactions.models import Transaction
 
 from . import constants
 from .models import Category, CategoryRule
@@ -81,3 +82,42 @@ class SuggestRuleForm(TryRuleForm):
     def __init__(self, user, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["account"].queryset = Account.objects.filter(owner=user)
+
+
+class ApplyRulesForm(forms.Form):
+    date_from = forms.DateField(
+        label=_("From"),
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
+    date_to = forms.DateField(
+        label=_("To"),
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
+    replace = forms.BooleanField(
+        label=_("Also change transactions that already have a category"),
+        required=False,
+    )
+
+    def transactions(self, user):
+        """The transactions the rules may change, transfers excepted."""
+        transactions = (
+            Transaction.objects.filter(
+                author=user,
+                expenditure_counterpart__isnull=True,
+                income_counterpart__isnull=True,
+            )
+            .exclude(description="")
+            .select_related("account", "category")
+            .prefetch_related("tags")
+            .order_by("-date", "-created_at")
+        )
+        data = self.cleaned_data
+        if data["date_from"]:
+            transactions = transactions.filter(date__gte=data["date_from"])
+        if data["date_to"]:
+            transactions = transactions.filter(date__lte=data["date_to"])
+        if not data["replace"]:
+            transactions = transactions.filter(category__isnull=True)
+        return transactions

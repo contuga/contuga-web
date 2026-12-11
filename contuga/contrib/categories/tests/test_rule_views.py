@@ -271,3 +271,95 @@ class CategoryRuleSuggestViewTests(TestCase, TestMixin):
         for name in ("transactions:create", "transactions:list"):
             with self.subTest(name):
                 self.assertContains(self.client.get(reverse(name)), self.url)
+
+
+class CategoryRuleApplyViewTests(TestCase, TestMixin):
+    def setUp(self):
+        self.user = self.create_user()
+        self.currency = self.create_currency()
+        self.account = self.create_account()
+        self.groceries = self.create_category(
+            name="Groceries", transaction_type=EXPENDITURE
+        )
+        self.other = self.create_category(name="Other", transaction_type=EXPENDITURE)
+        CategoryRule.objects.create(
+            author=self.user, pattern="lidl", category=self.groceries
+        )
+        self.client.force_login(self.user)
+        self.url = reverse("categories:rule-apply")
+
+    def expenditure(self, description, category=None, **kwargs):
+        transaction = self.create_transaction(description=description, **kwargs)
+        transaction.category = category
+        transaction.save()
+        return transaction
+
+    def preview(self, **params):
+        response = self.client.get(self.url, {"date_from": "", **params})
+        return [change.transaction for change in response.context["changes"]]
+
+    def test_nothing_is_planned_before_preview(self):
+        self.expenditure("Lidl")
+
+        response = self.client.get(self.url)
+
+        self.assertIsNone(response.context.get("changes"))
+
+    def test_only_uncategorised_by_default(self):
+        uncategorised = self.expenditure("Lidl")
+        self.expenditure("Lidl Sofia", category=self.other)
+        self.expenditure("Billa")
+
+        self.assertEqual(self.preview(), [uncategorised])
+        self.assertEqual(len(self.preview(replace="on")), 2)
+
+    def test_date_range(self):
+        self.expenditure("Lidl", date="2026-01-31")
+        february = self.expenditure("Lidl", date="2026-02-01")
+        self.expenditure("Lidl", date="2026-03-01")
+
+        self.assertEqual(
+            self.preview(date_from="2026-02-01", date_to="2026-02-28"), [february]
+        )
+
+    def test_transfers_are_left_alone(self):
+        other_account = self.create_account(name="Savings")
+        self.client.post(
+            reverse("transactions:internal_transfer_form"),
+            {
+                "from_account": self.account.pk,
+                "to_account": other_account.pk,
+                "amount": "10",
+                "description": "Lidl",
+                "date": "2026-12-01",
+            },
+        )
+        self.assertEqual(self.user.transactions.count(), 2)
+
+        self.assertEqual(self.preview(replace="on"), [])
+
+    def test_apply_changes_only_what_was_shown(self):
+        shown = self.expenditure("Lidl")
+        later = self.expenditure("Lidl Sofia")
+
+        response = self.client.post(
+            self.url, {"date_from": "", "transactions": [shown.pk]}, follow=True
+        )
+
+        self.assertRedirects(response, reverse("categories:rules"))
+        self.assertContains(response, "1 transaction was categorised.")
+        shown.refresh_from_db()
+        later.refresh_from_db()
+        self.assertEqual(shown.category, self.groceries)
+        self.assertIsNone(later.category)
+
+    def test_other_users_transactions_are_not_changed(self):
+        other = self.create_user(email="richard.roe@example.com")
+        theirs = self.expenditure(
+            "Lidl", author=other, account=self.create_account(owner=other)
+        )
+
+        self.client.post(self.url, {"date_from": "", "transactions": [theirs.pk]})
+
+        theirs.refresh_from_db()
+        self.assertIsNone(theirs.category)

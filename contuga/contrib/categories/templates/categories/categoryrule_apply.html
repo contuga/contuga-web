@@ -1,0 +1,62 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Apply rules to transactions" %}{% endblock %}
+
+{% block content %}
+<main class="container list-page">
+  <div class="row">
+    <div class="col-12 col-lg-8">
+      <h1>{% trans "Apply rules to transactions" %}</h1>
+      <p class="text-muted">
+        {% trans "See what your rules would change in the transactions you already have. Nothing changes until you confirm." %}
+      </p>
+      <form method="GET" class="mb-4" id="applyRulesForm">
+        <div class="row">
+          <div class="col-6">{% include 'contuga/forms/field.html' with field=form.date_from %}</div>
+          <div class="col-6">{% include 'contuga/forms/field.html' with field=form.date_to %}</div>
+        </div>
+        {% include 'contuga/forms/field.html' with field=form.replace %}
+        <button type="submit" class="btn btn-outline-primary">{% trans "Preview" %}</button>
+      </form>
+
+      {% if changes is not None %}
+        {% if changes %}
+          <form method="POST" id="confirmApplyForm">
+            {% csrf_token %}
+            {% for name, value in form.data.items %}
+              <input type="hidden" name="{{ name }}" value="{{ value }}">
+            {% endfor %}
+            <p>
+              {% blocktrans count count=changes|length %}{{ count }} transaction will change:{% plural %}{{ count }} transactions will change:{% endblocktrans %}
+            </p>
+            <ul class="list-group mb-3" id="ruleChanges">
+              {% for change in changes %}
+                <li class="list-group-item">
+                  <input type="hidden" name="transactions" value="{{ change.transaction.pk }}">
+                  <div class="d-flex justify-content-between gap-2">
+                    <a href="{{ change.transaction.get_absolute_url }}" class="text-break">{{ change.transaction.description|truncatechars:80 }}</a>
+                    <span class="text-nowrap">{{ change.transaction.amount }}</span>
+                  </div>
+                  <div class="small text-muted">
+                    {{ change.transaction.date }} · {{ change.transaction.account }}
+                  </div>
+                  <div class="small">
+                    {{ change.transaction.category|default:_("No category") }}
+                    → <strong>{{ change.rule.category }}</strong>
+                    {% for tag in change.new_tags %}<span class="badge bg-secondary ms-1">+ {{ tag }}</span>{% endfor %}
+                    <span class="text-muted">({% trans "rule" %} “{{ change.rule.pattern }}”)</span>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+            <button type="submit" class="btn btn-primary">{% trans "Apply" %}</button>
+          </form>
+        {% else %}
+          <div class="alert alert-secondary">{% trans "Your rules would change no transactions." %}</div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</main>
+{% endblock %}

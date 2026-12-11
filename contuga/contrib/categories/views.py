@@ -1,7 +1,9 @@
+from django.contrib import messages
 from django.contrib.auth import mixins
 from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.utils.translation import ngettext
 from django.views import generic
 from rest_framework import permissions, viewsets
 
@@ -184,6 +186,47 @@ class CategoryRuleSuggestView(mixins.LoginRequiredMixin, generic.View):
                 "tags": [tag.name for tag in rule.tags.all()],
             }
         )
+
+
+class CategoryRuleApplyView(mixins.LoginRequiredMixin, generic.TemplateView):
+    """Shows what the rules would change in existing transactions; a POST
+    changes the transactions that were shown."""
+
+    template_name = "categories/categoryrule_apply.html"
+
+    def get_form(self, data):
+        return forms.ApplyRulesForm(data or None)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        form = self.get_form(self.request.GET)
+        context["form"] = form
+        if form.is_valid():
+            context["changes"] = rules.plan(
+                self.request.user, form.transactions(self.request.user)
+            )
+        return context
+
+    def post(self, request):
+        form = self.get_form(request.POST)
+        if not form.is_valid():
+            return redirect("categories:rule-apply")
+        # Only what the user saw: the rules may have matched more since.
+        shown = form.transactions(request.user).filter(
+            pk__in=request.POST.getlist("transactions")
+        )
+        changes = rules.plan(request.user, shown)
+        rules.apply(changes)
+        messages.success(
+            request,
+            ngettext(
+                "%(count)d transaction was categorised.",
+                "%(count)d transactions were categorised.",
+                len(changes),
+            )
+            % {"count": len(changes)},
+        )
+        return redirect("categories:rules")
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
