@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 23:07+0200\n"
+"POT-Creation-Date: 2026-12-11 19:14+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Hristo Gatsinski <gatsinski@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,10 +18,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: contuga/contrib/accounts/models.py:21
+#: contuga/contrib/accounts/models.py:20
 #: contuga/contrib/accounts/templates/accounts/account_list.html:55
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:6
-#: contuga/contrib/categories/models.py:17
+#: contuga/contrib/categories/models.py:18
 #: contuga/contrib/categories/templates/categories/category_list.html:52
 #: contuga/contrib/categories/templates/categories/includes/category_detail_table.html:6
 #: contuga/contrib/currencies/models.py:18
@@ -35,14 +35,15 @@ msgstr ""
 msgid "Name"
 msgstr "Име"
 
-#: contuga/contrib/accounts/models.py:32
+#: contuga/contrib/accounts/models.py:31
 #: contuga/contrib/accounts/templates/accounts/account_detail.html:51
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:18
 #: contuga/contrib/analytics/export.py:35
 #: contuga/contrib/analytics/export.py:60
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:20
 #: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:33
-#: contuga/contrib/categories/models.py:28
+#: contuga/contrib/categories/forms.py:66
+#: contuga/contrib/categories/models.py:29
 #: contuga/contrib/categories/templates/categories/category_detail.html:51
 #: contuga/contrib/categories/templates/categories/category_list.html:56
 #: contuga/contrib/categories/templates/categories/includes/category_detail_table.html:22
@@ -57,11 +58,11 @@ msgstr "Име"
 msgid "Description"
 msgstr "Описание"
 
-#: contuga/contrib/accounts/models.py:33
+#: contuga/contrib/accounts/models.py:32
 msgid "Is active"
 msgstr "Активна"
 
-#: contuga/contrib/accounts/models.py:35
+#: contuga/contrib/accounts/models.py:34
 #: contuga/contrib/accounts/templates/accounts/account_list.html:57
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:14
 #: contuga/contrib/analytics/templates/analytics/analytics.html:365
@@ -70,7 +71,7 @@ msgstr "Активна"
 msgid "Balance"
 msgstr "Баланс"
 
-#: contuga/contrib/accounts/models.py:42 contuga/contrib/analytics/export.py:37
+#: contuga/contrib/accounts/models.py:41 contuga/contrib/analytics/export.py:37
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:22
 #: contuga/contrib/categories/templates/categories/category_detail.html:44
 #: contuga/contrib/tags/templates/tags/tag_detail.html:44
@@ -82,7 +83,7 @@ msgstr "Баланс"
 msgid "Account"
 msgstr "Сметка"
 
-#: contuga/contrib/accounts/models.py:43
+#: contuga/contrib/accounts/models.py:42
 #: contuga/contrib/accounts/templates/accounts/account_list.html:4
 #: contuga/contrib/accounts/templates/accounts/account_list.html:38
 #: contuga/contrib/analytics/constants.py:13
@@ -95,6 +96,7 @@ msgstr "Сметки"
 #: contuga/contrib/accounts/templates/accounts/account_confirm_delete.html:4
 #: contuga/contrib/budgets/templates/budgets/budget_confirm_delete.html:4
 #: contuga/contrib/categories/templates/categories/category_confirm_delete.html:4
+#: contuga/contrib/categories/templates/categories/categoryrule_confirm_delete.html:4
 #: contuga/contrib/currencies/templates/currencies/currency_confirm_delete.html:4
 #: contuga/contrib/currencies/templates/currencies/exchangerate_confirm_delete.html:4
 #: contuga/contrib/receipts/templates/receipts/credential_confirm_delete.html:4
@@ -110,6 +112,7 @@ msgstr "Потвърдете, че желаете да изтриете тази
 #: contuga/contrib/accounts/templates/accounts/account_confirm_delete.html:16
 #: contuga/contrib/budgets/templates/budgets/budget_confirm_delete.html:17
 #: contuga/contrib/categories/templates/categories/category_confirm_delete.html:17
+#: contuga/contrib/categories/templates/categories/categoryrule_confirm_delete.html:14
 #: contuga/contrib/currencies/templates/currencies/currency_confirm_delete.html:17
 #: contuga/contrib/currencies/templates/currencies/exchangerate_confirm_delete.html:22
 #: contuga/contrib/receipts/templates/receipts/credential_confirm_delete.html:16
@@ -128,6 +131,7 @@ msgstr "Детайли за сметка"
 #: contuga/contrib/budgets/templates/budgets/budget_list.html:37
 #: contuga/contrib/categories/templates/categories/category_detail.html:13
 #: contuga/contrib/categories/templates/categories/category_list.html:84
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:75
 #: contuga/contrib/currencies/templates/currencies/currency_detail.html:13
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:85
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:67
@@ -145,6 +149,8 @@ msgstr "Редактирай"
 #: contuga/contrib/budgets/templates/budgets/budget_list.html:40
 #: contuga/contrib/categories/templates/categories/category_detail.html:16
 #: contuga/contrib/categories/templates/categories/category_list.html:89
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:76
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:95
 #: contuga/contrib/currencies/templates/currencies/currency_detail.html:16
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:90
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:72
@@ -183,6 +189,7 @@ msgstr "Няма трансакции"
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:23
 #: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:36
 #: contuga/contrib/categories/templates/categories/category_detail.html:43
+#: contuga/contrib/categories/templates/categories/includes/rule_summary.html:7
 #: contuga/contrib/tags/templates/tags/tag_detail.html:43
 #: contuga/contrib/transactions/export.py:25
 #: contuga/contrib/transactions/filters.py:38
@@ -199,7 +206,8 @@ msgstr "Сума"
 #: contuga/contrib/analytics/export.py:61 contuga/contrib/analytics/forms.py:21
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:21
 #: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:34
-#: contuga/contrib/budgets/models.py:24 contuga/contrib/categories/models.py:32
+#: contuga/contrib/budgets/models.py:24 contuga/contrib/categories/models.py:33
+#: contuga/contrib/categories/models.py:105
 #: contuga/contrib/receipts/models.py:99
 #: contuga/contrib/transactions/export.py:28
 #: contuga/contrib/transactions/models.py:46
@@ -210,6 +218,7 @@ msgid "Category"
 msgstr "Категория"
 
 #: contuga/contrib/accounts/templates/accounts/account_detail.html:45
+#: contuga/contrib/categories/models.py:108
 #: contuga/contrib/categories/templates/categories/category_detail.html:45
 #: contuga/contrib/tags/models.py:21
 #: contuga/contrib/tags/templates/tags/tag_list.html:4
@@ -219,8 +228,8 @@ msgstr "Категория"
 #: contuga/contrib/transactions/models.py:51
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:65
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_list.html:24
-#: contuga/templates/base/includes/footer.html:84
-#: contuga/templates/base/includes/navigation.html:71
+#: contuga/templates/base/includes/footer.html:89
+#: contuga/templates/base/includes/navigation.html:74
 #: contuga/tests/mixins/transaction_detail_page_mixin.py:72
 msgid "Tags"
 msgstr "Тагове"
@@ -269,12 +278,13 @@ msgstr "Добави сметка"
 #: contuga/contrib/accounts/templates/accounts/account_form.html:16
 #: contuga/contrib/budgets/templates/budgets/budget_form.html:22
 #: contuga/contrib/categories/templates/categories/category_form.html:16
+#: contuga/contrib/categories/templates/categories/categoryrule_form.html:32
 #: contuga/contrib/currencies/templates/currencies/currency_form.html:16
 #: contuga/contrib/currencies/templates/currencies/exchangerate_form.html:23
 #: contuga/contrib/settings/templates/settings/settings_form.html:24
 #: contuga/contrib/tags/templates/tags/tag_form.html:14
-#: contuga/contrib/transactions/templates/transactions/includes/transaction_create_form.html:45
-#: contuga/contrib/transactions/templates/transactions/transaction_form.html:43
+#: contuga/contrib/transactions/templates/transactions/includes/transaction_create_form.html:46
+#: contuga/contrib/transactions/templates/transactions/transaction_form.html:44
 msgctxt "verb"
 msgid "Save"
 msgstr "Запиши"
@@ -292,6 +302,7 @@ msgstr "Филтри"
 #: contuga/contrib/analytics/templates/analytics/analytics.html:42
 #: contuga/contrib/analytics/templates/analytics/analytics.html:400
 #: contuga/contrib/categories/templates/categories/category_list.html:24
+#: contuga/contrib/categories/templates/categories/categoryrule_apply.html:53
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:27
 #: contuga/contrib/tags/templates/tags/tag_list.html:24
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_form.html:41
@@ -365,7 +376,7 @@ msgid "Months"
 msgstr "Месеци"
 
 #: contuga/contrib/analytics/constants.py:13
-#: contuga/contrib/categories/models.py:33
+#: contuga/contrib/categories/models.py:34
 #: contuga/contrib/categories/templates/categories/category_list.html:4
 #: contuga/contrib/categories/templates/categories/category_list.html:35
 #: contuga/templates/base/includes/footer.html:60
@@ -427,8 +438,8 @@ msgid "The start date cannot be after the end date."
 msgstr "Началната дата не може да бъде след крайната дата."
 
 #: contuga/contrib/analytics/templates/analytics/analytics.html:10
-#: contuga/templates/base/includes/footer.html:122
-#: contuga/templates/base/includes/navigation.html:101
+#: contuga/templates/base/includes/footer.html:127
+#: contuga/templates/base/includes/navigation.html:104
 msgid "Statistics"
 msgstr "Статистика"
 
@@ -485,8 +496,8 @@ msgstr "Общ баланс"
 #: contuga/contrib/analytics/templates/analytics/analytics.html:340
 #: contuga/contrib/analytics/views.py:104
 #: contuga/contrib/categories/constants.py:8
-#: contuga/contrib/categories/forms.py:20
-#: contuga/contrib/categories/serializers.py:22
+#: contuga/contrib/categories/forms.py:23
+#: contuga/contrib/categories/serializers.py:27
 #: contuga/contrib/categories/tests/test_api_detail.py:248
 #: contuga/contrib/categories/tests/test_api_detail.py:440
 #: contuga/contrib/categories/tests/test_update_views.py:161
@@ -531,6 +542,7 @@ msgid "Clear"
 msgstr "Изчисти"
 
 #: contuga/contrib/analytics/templates/analytics/analytics.html:402
+#: contuga/contrib/categories/forms.py:88
 #: contuga/contrib/currencies/models.py:53
 #: contuga/contrib/transactions/forms.py:181
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:59
@@ -538,6 +550,7 @@ msgid "From"
 msgstr "От"
 
 #: contuga/contrib/analytics/templates/analytics/analytics.html:403
+#: contuga/contrib/categories/forms.py:93
 #: contuga/contrib/currencies/models.py:59
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:60
 msgid "To"
@@ -873,8 +886,8 @@ msgid "%(amount)s %(currency)s left"
 msgstr "Остават %(amount)s %(currency)s"
 
 #: contuga/contrib/categories/constants.py:9
-#: contuga/contrib/categories/forms.py:22
-#: contuga/contrib/categories/serializers.py:24
+#: contuga/contrib/categories/forms.py:25
+#: contuga/contrib/categories/serializers.py:29
 #: contuga/contrib/categories/tests/test_api_detail.py:214
 #: contuga/contrib/categories/tests/test_api_detail.py:406
 #: contuga/contrib/categories/tests/test_update_views.py:126
@@ -887,8 +900,8 @@ msgstr "Разход"
 msgid "All"
 msgstr "Всички"
 
-#: contuga/contrib/categories/forms.py:24
-#: contuga/contrib/categories/serializers.py:26
+#: contuga/contrib/categories/forms.py:27
+#: contuga/contrib/categories/serializers.py:31
 #: contuga/contrib/categories/tests/test_api_detail.py:216
 #: contuga/contrib/categories/tests/test_api_detail.py:250
 #: contuga/contrib/categories/tests/test_api_detail.py:408
@@ -903,15 +916,104 @@ msgstr ""
 "Тази категория все още се използва за трансакции от тип {other_type}. Моля, "
 "коригирайте всички трансакции преди да промените типа категорията."
 
-#: contuga/contrib/categories/models.py:22
+#: contuga/contrib/categories/forms.py:68 contuga/contrib/pages/models.py:14
+#: contuga/contrib/transactions/export.py:24
+#: contuga/contrib/transactions/models.py:28
+#: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:10
+#: contuga/tests/mixins/transaction_detail_page_mixin.py:52
+msgid "Type"
+msgstr "Тип"
+
+#: contuga/contrib/categories/forms.py:98
+msgid "Also change transactions that already have a category"
+msgstr "Промени и трансакциите, които вече имат категория"
+
+#: contuga/contrib/categories/models.py:23
+#: contuga/contrib/categories/models.py:82
 #: contuga/contrib/categories/templates/categories/category_list.html:53
 #: contuga/contrib/categories/templates/categories/includes/category_detail_table.html:10
 msgid "Transaction type"
 msgstr "Тип на трансакциите"
 
-#: contuga/contrib/categories/models.py:26
+#: contuga/contrib/categories/models.py:27
 msgid "Select which transaction type this category will be used for."
 msgstr "Изберете за кой тип транскации да се използва категорията."
+
+#: contuga/contrib/categories/models.py:61
+msgid "Contains"
+msgstr "Съдържа"
+
+#: contuga/contrib/categories/models.py:62
+msgid "Starts with"
+msgstr "Започва с"
+
+#: contuga/contrib/categories/models.py:63
+#: contuga/contrib/transactions/filters.py:27
+msgid "Equals"
+msgstr "Равни"
+
+#: contuga/contrib/categories/models.py:68
+msgid "Manual"
+msgstr "Ръчно"
+
+#: contuga/contrib/categories/models.py:68
+msgid "Learned"
+msgstr "Научено"
+
+#: contuga/contrib/categories/models.py:74
+msgid "Description text"
+msgstr "Текст от описанието"
+
+#: contuga/contrib/categories/models.py:76
+msgid "Plain text, compared ignoring case and extra spaces."
+msgstr "Обикновен текст. Главните и малките букви и излишните интервали нямат значение."
+
+#: contuga/contrib/categories/models.py:79
+msgid "Match"
+msgstr "Съвпадение"
+
+#: contuga/contrib/categories/models.py:91
+msgid "Only for account"
+msgstr "Само за сметка"
+
+#: contuga/contrib/categories/models.py:96
+msgid "Amount from"
+msgstr "Сума от"
+
+#: contuga/contrib/categories/models.py:99
+msgid "Amount to"
+msgstr "Сума до"
+
+#: contuga/contrib/categories/models.py:110
+msgid "Priority"
+msgstr "Приоритет"
+
+#: contuga/contrib/categories/models.py:111
+msgid "Enabled"
+msgstr "Включено"
+
+#: contuga/contrib/categories/models.py:120
+msgid "Category rule"
+msgstr "Правило за категория"
+
+#: contuga/contrib/categories/models.py:121
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:4
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:10
+#: contuga/templates/base/includes/footer.html:81
+msgid "Category rules"
+msgstr "Правила за категории"
+
+#: contuga/contrib/categories/models.py:139
+msgid "Enter some text to match."
+msgstr "Въведете текст, който да се търси."
+
+#: contuga/contrib/categories/models.py:145
+msgid "This has to be at least the amount from."
+msgstr "Трябва да е поне колкото сумата „от“."
+
+#: contuga/contrib/categories/models.py:148
+msgid "This category is for a different transaction type than the rule."
+msgstr "Тази категория е за различен вид трансакции от правилото."
 
 #: contuga/contrib/categories/templates/categories/category_confirm_delete.html:13
 msgid "Are you sure you want to delete this category?"
@@ -929,8 +1031,144 @@ msgstr "Създай категория"
 msgid "No categories"
 msgstr "Няма открити категории"
 
+#: contuga/contrib/categories/templates/categories/categoryrule_apply.html:4
+#: contuga/contrib/categories/templates/categories/categoryrule_apply.html:10
+msgid "Apply rules to transactions"
+msgstr "Прилагане на правилата към трансакциите"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_apply.html:12
+msgid ""
+"See what your rules would change in the transactions you already have. "
+"Nothing changes until you confirm."
+msgstr "Вижте какво биха променили правилата Ви в трансакциите, които вече имате. Нищо не се променя, докато не потвърдите."
+
+#: contuga/contrib/categories/templates/categories/categoryrule_apply.html:20
+msgid "Preview"
+msgstr "Преглед"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_apply.html:31
+#, python-format
+msgid "%(count)s transaction will change:"
+msgid_plural "%(count)s transactions will change:"
+msgstr[0] "%(count)s трансакция ще бъде променена:"
+msgstr[1] "%(count)s трансакции ще бъдат променени:"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_apply.html:45
+msgid "No category"
+msgstr "Без категория"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_apply.html:48
+msgid "rule"
+msgstr "правило"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_apply.html:56
+msgid "Your rules would change no transactions."
+msgstr "Правилата Ви не биха променили нито една трансакция."
+
+#: contuga/contrib/categories/templates/categories/categoryrule_confirm_delete.html:12
+msgid "Are you sure you want to delete this rule?"
+msgstr "Потвърдете, че желаете да изтриете това правило."
+
+#: contuga/contrib/categories/templates/categories/categoryrule_form.html:4
+#: contuga/contrib/categories/templates/categories/categoryrule_form.html:10
+msgid "Edit rule"
+msgstr "Редактиране на правило"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_form.html:4
+#: contuga/contrib/categories/templates/categories/categoryrule_form.html:10
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:16
+msgid "Add rule"
+msgstr "Добавяне на правило"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_form.html:24
+msgid "Only for some transactions"
+msgstr "Само за някои трансакции"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:13
+msgid "Apply to transactions"
+msgstr "Приложи към трансакциите"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:22
+msgid ""
+"Rules suggest a category, and tags, from a transaction's description: when "
+"you add one, scan a receipt or import a statement. The first matching rule "
+"wins."
+msgstr "Правилата предлагат категория и тагове според описанието на трансакцията: когато я добавяте, сканирате касова бележка или импортирате извлечение. Прилага се първото съвпадащо правило."
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:37
+msgid "Try it"
+msgstr "Изпробвай"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:43
+msgid "Matches:"
+msgstr "Съвпада с:"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:45
+msgid "No rule matches."
+msgstr "Няма съвпадащо правило."
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:59
+msgid "Off"
+msgstr "Изключено"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:64
+msgid "Move up"
+msgstr "Премести нагоре"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:69
+msgid "Move down"
+msgstr "Премести надолу"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:73
+msgid "Turn off"
+msgstr "Изключи"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:73
+msgid "Turn on"
+msgstr "Включи"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:80
+msgid "No rules yet."
+msgstr "Все още няма правила."
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:85
+msgid "Learned from receipts"
+msgstr "Научени от касови бележки"
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:86
+msgid ""
+"The category you saved for a shop's scanned receipt. Your own rules come "
+"first."
+msgstr "Категорията, която сте запазили за сканирана касова бележка от даден магазин. Вашите собствени правила са с предимство."
+
+#: contuga/contrib/categories/templates/categories/categoryrule_list.html:93
+msgid "Keep as my rule"
+msgstr "Запази като мое правило"
+
+#: contuga/contrib/categories/templates/categories/includes/rule_suggestion.html:5
+msgid "Your rules suggest:"
+msgstr "Правилата Ви предлагат:"
+
+#: contuga/contrib/categories/templates/categories/includes/rule_suggestion.html:6
+msgid "Use"
+msgstr "Използвай"
+
+#: contuga/contrib/categories/templates/categories/includes/rule_summary.html:8
+#, python-format
+msgid "used %(hits)s time"
+msgid_plural "used %(hits)s times"
+msgstr[0] "използвано %(hits)s път"
+msgstr[1] "използвано %(hits)s пъти"
+
+#: contuga/contrib/categories/views.py:228
+#, python-format
+msgid "%(count)d transaction was categorised."
+msgid_plural "%(count)d transactions were categorised."
+msgstr[0] "%(count)d трансакция беше категоризирана."
+msgstr[1] "%(count)d трансакции бяха категоризирани."
+
 #: contuga/contrib/currencies/forms.py:28
-#: contuga/contrib/currencies/serializers.py:43
+#: contuga/contrib/currencies/serializers.py:37
 msgid "Choose a different currency."
 msgstr "Изберете друга валута."
 
@@ -949,7 +1187,7 @@ msgstr "Номинал"
 #: contuga/contrib/currencies/models.py:28
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:4
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:38
-#: contuga/templates/base/includes/navigation.html:84
+#: contuga/templates/base/includes/navigation.html:87
 msgid "Currencies"
 msgstr "Валути"
 
@@ -971,7 +1209,7 @@ msgstr "Обменен курс"
 #: contuga/contrib/currencies/models.py:74
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:4
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:10
-#: contuga/templates/base/includes/navigation.html:95
+#: contuga/templates/base/includes/navigation.html:98
 msgid "Exchange rates"
 msgstr "Обменни курсове"
 
@@ -1166,7 +1404,9 @@ msgstr "Всички известия"
 
 #: contuga/contrib/notifications/templates/notifications/email/body.html:12
 msgid "You get these emails because email reminders are on in your settings."
-msgstr "Получавате тези имейли, защото напомнянията по имейл са включени в настройките ви."
+msgstr ""
+"Получавате тези имейли, защото напомнянията по имейл са включени в "
+"настройките ви."
 
 #: contuga/contrib/notifications/templates/notifications/email/body.html:13
 #: contuga/contrib/notifications/templates/notifications/unsubscribe.html:17
@@ -1181,7 +1421,9 @@ msgstr "Всички известия:"
 msgid ""
 "You get these emails because email reminders are on in your settings. To "
 "stop them:"
-msgstr "Получавате тези имейли, защото напомнянията по имейл са включени в настройките ви. За да ги спрете:"
+msgstr ""
+"Получавате тези имейли, защото напомнянията по имейл са включени в "
+"настройките ви. За да ги спрете:"
 
 #: contuga/contrib/notifications/templates/notifications/email/subject.txt:1
 #, python-format
@@ -1192,8 +1434,8 @@ msgstr[1] "Contuga: %(count)s напомняния"
 
 #: contuga/contrib/notifications/templates/notifications/notification_list.html:4
 #: contuga/contrib/notifications/templates/notifications/notification_list.html:11
-#: contuga/templates/base/includes/navigation.html:107
-#: contuga/templates/base/includes/navigation.html:109
+#: contuga/templates/base/includes/navigation.html:110
+#: contuga/templates/base/includes/navigation.html:112
 msgid "Notifications"
 msgstr "Известия"
 
@@ -1226,13 +1468,17 @@ msgstr "Напомняния по имейл"
 
 #: contuga/contrib/notifications/templates/notifications/unsubscribe.html:12
 msgid "Email reminders are off. You'll still see your reminders in the app."
-msgstr "Напомнянията по имейл са изключени. Ще продължите да ги виждате в приложението."
+msgstr ""
+"Напомнянията по имейл са изключени. Ще продължите да ги виждате в "
+"приложението."
 
 #: contuga/contrib/notifications/templates/notifications/unsubscribe.html:14
 msgid ""
 "Stop getting reminder emails? You'll still see your reminders in the app, "
 "and you can turn the emails back on in your settings."
-msgstr "Да спрем ли имейлите с напомняния? Ще продължите да виждате напомнянията в приложението, а имейлите можете да включите отново в настройките си."
+msgstr ""
+"Да спрем ли имейлите с напомняния? Ще продължите да виждате напомнянията в "
+"приложението, а имейлите можете да включите отново в настройките си."
 
 #: contuga/contrib/pages/constants.py:6
 msgid "Left"
@@ -1249,13 +1495,6 @@ msgstr "Начална страница"
 #: contuga/contrib/pages/constants.py:11
 msgid "Analytics"
 msgstr "Анализ"
-
-#: contuga/contrib/pages/models.py:14 contuga/contrib/transactions/export.py:24
-#: contuga/contrib/transactions/models.py:28
-#: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:10
-#: contuga/tests/mixins/transaction_detail_page_mixin.py:52
-msgid "Type"
-msgstr "Тип"
 
 #: contuga/contrib/pages/models.py:18
 msgid "Title"
@@ -1778,8 +2017,8 @@ msgstr "Добавете API ключ за този доставчик, пред
 
 #: contuga/contrib/settings/templates/settings/settings_detail.html:4
 #: contuga/contrib/settings/templates/settings/settings_detail.html:10
-#: contuga/templates/base/includes/footer.html:109
-#: contuga/templates/base/includes/navigation.html:122
+#: contuga/templates/base/includes/footer.html:114
+#: contuga/templates/base/includes/navigation.html:125
 msgid "Settings"
 msgstr "Настройки"
 
@@ -1897,10 +2136,6 @@ msgstr "Касова бележка"
 #: contuga/contrib/transactions/export.py:31
 msgid "Transfer"
 msgstr "Превод"
-
-#: contuga/contrib/transactions/filters.py:27
-msgid "Equals"
-msgstr "Равни"
 
 #: contuga/contrib/transactions/filters.py:28
 msgid "Greater than"
@@ -2075,6 +2310,10 @@ msgstr "Потвърдете, че желаете да изтриете тази
 msgid "Transaction details"
 msgstr "Детайли за трансакция"
 
+#: contuga/contrib/transactions/templates/transactions/transaction_detail.html:29
+msgid "Always categorise like this"
+msgstr "Категоризирай винаги така"
+
 #: contuga/contrib/transactions/templates/transactions/transaction_form.html:4
 msgid "Add transaction"
 msgstr "Добави трансакция"
@@ -2083,7 +2322,7 @@ msgstr "Добави трансакция"
 #: contuga/templates/base/includes/navigation.html:32
 #: contuga/templates/base/includes/navigation.html:48
 #: contuga/templates/base/includes/navigation.html:61
-#: contuga/templates/base/includes/navigation.html:91
+#: contuga/templates/base/includes/navigation.html:94
 msgctxt "feminine"
 msgid "Add new"
 msgstr "Добави нова"
@@ -2170,8 +2409,8 @@ msgstr "Активирай акаунта"
 #: contuga/contrib/users/templates/users/login.html:4
 #: contuga/contrib/users/templates/users/login.html:25
 #: contuga/contrib/users/templates/users/registration_form.html:19
-#: contuga/templates/base/includes/footer.html:131
-#: contuga/templates/base/includes/navigation.html:156
+#: contuga/templates/base/includes/footer.html:136
+#: contuga/templates/base/includes/navigation.html:159
 msgid "Login"
 msgstr "Вход"
 
@@ -2181,8 +2420,8 @@ msgstr "Все още нямате акаунт?"
 
 #: contuga/contrib/users/templates/users/login.html:23
 #: contuga/contrib/users/templates/users/registration_form.html:22
-#: contuga/templates/base/includes/footer.html:138
-#: contuga/templates/base/includes/navigation.html:161
+#: contuga/templates/base/includes/footer.html:143
+#: contuga/templates/base/includes/navigation.html:164
 msgid "Register"
 msgstr "Регистрация"
 
@@ -2436,43 +2675,47 @@ msgstr "Всички категории"
 msgid "Add new category"
 msgstr "Добави категория"
 
-#: contuga/templates/base/includes/footer.html:90
+#: contuga/templates/base/includes/footer.html:95
 msgid "View all tags"
 msgstr "Виж всички тагове"
 
-#: contuga/templates/base/includes/footer.html:95
+#: contuga/templates/base/includes/footer.html:100
 msgid "Add new tag"
 msgstr "Добави нов таг"
 
-#: contuga/templates/base/includes/footer.html:103
-#: contuga/templates/base/includes/navigation.html:119
+#: contuga/templates/base/includes/footer.html:108
+#: contuga/templates/base/includes/navigation.html:122
 msgid "Profile"
 msgstr "Профил"
 
-#: contuga/templates/base/includes/footer.html:114
-#: contuga/templates/base/includes/navigation.html:125
+#: contuga/templates/base/includes/footer.html:119
+#: contuga/templates/base/includes/navigation.html:128
 msgid "Change password"
 msgstr "Промени парола"
 
-#: contuga/templates/base/includes/footer.html:145
-#: contuga/templates/base/includes/navigation.html:166
+#: contuga/templates/base/includes/footer.html:150
+#: contuga/templates/base/includes/navigation.html:169
 msgid "Reset password"
 msgstr "Забравена парола"
 
 #: contuga/templates/base/includes/navigation.html:29
 #: contuga/templates/base/includes/navigation.html:45
 #: contuga/templates/base/includes/navigation.html:58
-#: contuga/templates/base/includes/navigation.html:75
-#: contuga/templates/base/includes/navigation.html:88
+#: contuga/templates/base/includes/navigation.html:78
+#: contuga/templates/base/includes/navigation.html:91
 msgid "View all"
 msgstr "Виж всички"
 
-#: contuga/templates/base/includes/navigation.html:78
+#: contuga/templates/base/includes/navigation.html:68
+msgid "Rules"
+msgstr "Правила"
+
+#: contuga/templates/base/includes/navigation.html:81
 msgctxt "masculine"
 msgid "Add new"
 msgstr "Добави нов"
 
-#: contuga/templates/base/includes/navigation.html:146
+#: contuga/templates/base/includes/navigation.html:149
 msgid "Logout"
 msgstr "Изход"
 

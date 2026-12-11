@@ -1,5 +1,6 @@
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import translation
 
 from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
 from contuga.mixins import TestMixin
@@ -183,6 +184,18 @@ class CategoryRuleViewTests(TestCase, TestMixin):
         self.assertEqual(self.action(theirs, "toggle").status_code, 404)
         theirs.refresh_from_db()
         self.assertTrue(theirs.is_enabled)
+
+    def test_in_bulgarian(self):
+        rule = self.rule("lidl")
+        rule.hits = 3
+        rule.save()
+
+        with translation.override("bg"):
+            response = self.client.get(reverse("categories:rules"))
+
+        self.assertContains(response, "Правила за категории")
+        self.assertContains(response, "Съдържа")
+        self.assertContains(response, "използвано 3 пъти")
 
     def test_unknown_action_and_get_are_rejected(self):
         rule = self.rule("lidl")
