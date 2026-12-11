@@ -18,12 +18,17 @@ repos:
         require_serial: true
         language: python
         types: [python]
+      # wily needs its history cache, built from a clean checkout with
+      # `poetry run wily build contuga`. Without it the hook only says so.
       - id: wily
         name: wily
-        entry: wily diff
+        entry: >-
+          bash -c 'if poetry run wily index < /dev/null > /dev/null 2>&1;
+          then poetry run wily diff "$@";
+          else echo "No wily cache: run poetry run wily build contuga"; fi' --
         verbose: true
-        language: python
-        additional_dependencies: [wily]
+        language: system
+        types: [python]
       - id: bandit
         name: bandit
         entry: bandit -r . -ll
@@ -32,7 +37,7 @@ repos:
         additional_dependencies: [bandit]
       - id: tests
         name: run tests
-        entry: DJANGO_ENV=test poetry run python manage.py test
+        entry: env DJANGO_ENV=test MOZ_HEADLESS=1 poetry run python manage.py test --parallel auto
         language: system
         pass_filenames: false
   - repo: https://github.com/pre-commit/mirrors-prettier

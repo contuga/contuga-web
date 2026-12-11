@@ -46,6 +46,8 @@ jobs:
         run: |
           npm ci
           poetry install --with dev --no-root
+      - name: Check that every model change has a migration
+        run: poetry run ./manage.py makemigrations --check --dry-run
       - name: Compile translations and static files
         run: |
           poetry run ./manage.py compilemessages
