@@ -85,7 +85,8 @@ class ImportBatch(TimestampModel):
         return self.file_name
 
     def get_absolute_url(self):
-        return reverse("imports:detail", kwargs={"pk": self.pk})
+        name = "imports:preview" if self.status == self.DRAFT else "imports:detail"
+        return reverse(name, kwargs={"pk": self.pk})
 
     @property
     def undo_until(self):

@@ -59,6 +59,8 @@ class TransactionFilterSet(filterset.FilterSet):
         field_name="amount", lookup_expr="lte", label=_("Maximum amount")
     )
     description = filters.CharFilter(lookup_expr="icontains", label=_("Descripton"))
+    # Linked from an import's page; not in the filter form.
+    import_batch = filters.NumberFilter()
 
     class Meta:
         model = Transaction

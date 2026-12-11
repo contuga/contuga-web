@@ -34,6 +34,13 @@
               <a class="dropdown-item" href="{% url 'transactions:internal_transfer_form' %}">
                 {% trans 'Add new transfer' %}
               </a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="{% url 'imports:upload' %}">
+                {% trans "Import a statement" %}
+              </a>
+              <a class="dropdown-item" href="{% url 'imports:list' %}">
+                {% trans "Past imports" %}
+              </a>
             </div>
           </li>
           <li class="nav-item dropdown">

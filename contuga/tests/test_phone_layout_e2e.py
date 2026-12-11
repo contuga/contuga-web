@@ -89,6 +89,8 @@ class PhoneLayoutTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
             reverse("categories:rules"),
             reverse("categories:rule-create"),
             f"{reverse('categories:rule-apply')}?replace=on",
+            reverse("imports:upload"),
+            reverse("imports:list"),
         ]
 
         for page in pages:

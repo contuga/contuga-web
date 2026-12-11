@@ -1,0 +1,31 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Undo this import" %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-8 pt-3">
+      <form method="POST">
+        {% csrf_token %}
+        <p class="h3">
+          {% blocktrans count count=count %}Delete the {{ count }} transaction imported from this statement?{% plural %}Delete the {{ count }} transactions imported from this statement?{% endblocktrans %}
+        </p>
+        {% if changed %}
+          <div class="alert alert-warning" id="changedSinceImport">
+            {% trans "These were changed after the import and will be deleted too:" %}
+            <ul class="mb-0">
+              {% for transaction in changed %}
+                <li><a href="{{ transaction.get_absolute_url }}">{{ transaction.description|default:transaction }}</a> · {{ transaction.date }} · {{ transaction.amount }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        <button type="submit" class="btn btn-danger">{% trans "Undo this import" %}</button>
+        <a class="btn btn-link" href="{{ batch.get_absolute_url }}">{% trans "Cancel" %}</a>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

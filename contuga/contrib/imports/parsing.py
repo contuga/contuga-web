@@ -415,11 +415,17 @@ def parse_rows(table, mapping, currency_code=""):
 
 
 def parse_row(line, row, mapping, currency_code):
+    description = " ".join(
+        " ".join(cell(row, column).split())
+        for column in mapping.description
+        if cell(row, column)
+    )[:MAX_DESCRIPTION]
+
     def skipped(message):
-        return ParsedRow(line, SKIPPED, message)
+        return ParsedRow(line, SKIPPED, message, description=description)
 
     def error(message):
-        return ParsedRow(line, ERROR, message)
+        return ParsedRow(line, ERROR, message, description=description)
 
     if mapping.product is not None and mapping.product_value:
         product = cell(row, mapping.product)
@@ -453,9 +459,6 @@ def parse_row(line, row, mapping, currency_code):
     if not amount:
         return skipped(_("The amount is zero."))
 
-    description = " ".join(
-        cell(row, column) for column in mapping.description if cell(row, column)
-    )
     balance = None
     if mapping.balance is not None and cell(row, mapping.balance):
         try:
@@ -472,7 +475,7 @@ def parse_row(line, row, mapping, currency_code):
         date_text=date_text,
         type=INCOME if amount > 0 else EXPENDITURE,
         amount=abs(amount),
-        description=" ".join(description.split())[:MAX_DESCRIPTION],
+        description=description,
         reference=cell(row, mapping.reference)[:100],
         balance=balance,
         key=normalize_text(description),

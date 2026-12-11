@@ -1,0 +1,59 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Choose the columns" %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <h1>{% trans "Choose the columns" %}</h1>
+  <p class="text-muted">
+    {% blocktrans with name=batch.file_name account=batch.account %}Tell us what the columns of {{ name }} hold. {{ account }} remembers your choice for the next import.{% endblocktrans %}
+  </p>
+  <form method="POST" id="mappingForm">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger" role="alert">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+    {% endif %}
+    <div class="table-responsive mb-3">
+      <table class="table table-sm small align-top" id="mappingTable">
+        <thead>
+          <tr>
+            {% for field in form.column_fields %}
+              <th scope="col" style="min-width: 9rem">
+                <label class="visually-hidden" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+              </th>
+            {% endfor %}
+          </tr>
+          <tr>
+            {% for name in header %}<th scope="col" class="text-muted">{{ name }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in sample %}
+            <tr>{% for value in row %}<td class="text-break">{{ value|truncatechars:60 }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if dates_are_ambiguous %}
+      <div class="alert alert-info" id="ambiguousDates">
+        {% trans "The dates can be read with the day or the month first. Choose the date format." %}
+      </div>
+    {% endif %}
+    <div class="row">
+      <div class="col-12 col-md-6 col-xl-4">
+        {% include 'contuga/forms/field.html' with field=form.date_format %}
+        {% include 'contuga/forms/field.html' with field=form.decimal_separator %}
+        {% include 'contuga/forms/field.html' with field=form.inverted %}
+      </div>
+      <div class="col-12 col-md-6 col-xl-4">
+        {% include 'contuga/forms/field.html' with field=form.header_row %}
+        {% include 'contuga/forms/field.html' with field=form.product_value %}
+        {% include 'contuga/forms/field.html' with field=form.status_values %}
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">{% trans "Next" %}</button>
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Past imports" %}{% endblock %}
+
+{% block content %}
+<main class="container list-page">
+  <div class="row">
+    <div class="col-12 col-lg-8">
+      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+        <h1>{% trans "Past imports" %}</h1>
+        <a class="btn btn-primary" href="{% url 'imports:upload' %}">{% trans "Import a statement" %}</a>
+      </div>
+      <ul class="list-group" id="imports">
+        {% for batch in batches %}
+          <li class="list-group-item d-flex justify-content-between gap-2">
+            <div class="min-w-0">
+              <a class="text-break" href="{{ batch.get_absolute_url }}">{{ batch.file_name }}</a>
+              <div class="small text-muted">{{ batch.account }} · {{ batch.imported_at|date }}</div>
+            </div>
+            <div class="text-nowrap small">
+              {% if batch.status == 'undone' %}
+                <span class="badge bg-secondary">{% trans "Undone" %}</span>
+              {% else %}
+                {% blocktrans count count=batch.counts.imported|default:0 %}{{ count }} transaction{% plural %}{{ count }} transactions{% endblocktrans %}
+              {% endif %}
+            </div>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">{% trans "No imports yet." %}</li>
+        {% endfor %}
+      </ul>
+      {% if is_paginated %}{% include "base/includes/pagination.html" %}{% endif %}
+    </div>
+  </div>
+</main>
+{% endblock %}
