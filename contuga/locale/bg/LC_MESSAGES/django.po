@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 23:56+0200\n"
+"POT-Creation-Date: 2026-12-12 00:55+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Hristo Gatsinski <gatsinski@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -31,7 +31,7 @@ msgstr ""
 #: contuga/contrib/tags/templates/tags/includes/tag_detail_table.html:6
 #: contuga/contrib/tags/templates/tags/tag_list.html:52
 #: contuga/contrib/users/templates/users/user_detail.html:19
-#: contuga/tests/test_accounts_e2e.py:182
+#: contuga/tests/test_accounts_e2e.py:178
 msgid "Name"
 msgstr "Име"
 
@@ -54,7 +54,7 @@ msgstr "Име"
 #: contuga/contrib/transactions/models.py:75
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:90
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_list.html:30
-#: contuga/tests/test_accounts_e2e.py:200
+#: contuga/tests/test_accounts_e2e.py:196
 msgid "Description"
 msgstr "Описание"
 
@@ -68,7 +68,7 @@ msgstr "Активна"
 #: contuga/contrib/analytics/templates/analytics/analytics.html:365
 #: contuga/contrib/imports/forms.py:23
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_statistics.html:20
-#: contuga/tests/test_accounts_e2e.py:194
+#: contuga/tests/test_accounts_e2e.py:190
 msgid "Balance"
 msgstr "Баланс"
 
@@ -124,7 +124,7 @@ msgid "Confirm"
 msgstr "Потвърждавам"
 
 #: contuga/contrib/accounts/templates/accounts/account_detail.html:10
-#: contuga/tests/test_accounts_e2e.py:177
+#: contuga/tests/test_accounts_e2e.py:173
 msgid "Account details"
 msgstr "Детайли за сметка"
 
@@ -263,7 +263,7 @@ msgstr "Дата"
 #: contuga/contrib/tags/templates/tags/tag_detail.html:47
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:85
 #: contuga/models.py:7 contuga/tests/mixins/transaction_detail_page_mixin.py:89
-#: contuga/tests/test_accounts_e2e.py:214
+#: contuga/tests/test_accounts_e2e.py:210
 msgid "Updated at"
 msgstr "Обновен на"
 
@@ -328,27 +328,27 @@ msgstr "Няма открити сметки"
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:49
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_statistics.html:16
 #: contuga/tests/mixins/transaction_detail_page_mixin.py:62
-#: contuga/tests/test_accounts_e2e.py:188
+#: contuga/tests/test_accounts_e2e.py:184
 msgid "Currency"
 msgstr "Валута"
 
 #: contuga/contrib/accounts/templates/accounts/account_list.html:58
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:30
-#: contuga/contrib/imports/forms.py:24 contuga/tests/test_accounts_e2e.py:222
+#: contuga/contrib/imports/forms.py:24 contuga/tests/test_accounts_e2e.py:218
 msgid "Status"
 msgstr "Статус"
 
 #: contuga/contrib/accounts/templates/accounts/account_list.html:82
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:33
-#: contuga/tests/test_accounts_e2e.py:140
-#: contuga/tests/test_accounts_e2e.py:223
+#: contuga/tests/test_accounts_e2e.py:136
+#: contuga/tests/test_accounts_e2e.py:219
 msgid "Active"
 msgstr "Активна"
 
 #: contuga/contrib/accounts/templates/accounts/account_list.html:84
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:35
-#: contuga/tests/test_accounts_e2e.py:140
-#: contuga/tests/test_accounts_e2e.py:223
+#: contuga/tests/test_accounts_e2e.py:136
+#: contuga/tests/test_accounts_e2e.py:219
 msgid "Archived"
 msgstr "Архивирана"
 
@@ -368,7 +368,7 @@ msgstr "Промяна"
 #: contuga/contrib/tags/templates/tags/tag_list.html:53
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:81
 #: contuga/models.py:6 contuga/tests/mixins/transaction_detail_page_mixin.py:82
-#: contuga/tests/test_accounts_e2e.py:206
+#: contuga/tests/test_accounts_e2e.py:202
 msgid "Created at"
 msgstr "Създаден на"
 
@@ -489,7 +489,7 @@ msgstr "Разход"
 #: contuga/contrib/analytics/templates/analytics/analytics.html:271
 #: contuga/contrib/analytics/views.py:138
 #: contuga/contrib/dashboard/templates/dashboard/dashboard.html:36
-#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:141
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:172
 msgid "Net worth"
 msgstr "Нетна стойност"
 
@@ -675,7 +675,7 @@ msgid "Export CSV"
 msgstr "Експорт в CSV"
 
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:30
-#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:108
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:139
 #: contuga/contrib/transactions/models.py:99
 msgid "Transaction"
 msgstr "Трансакция"
@@ -731,13 +731,13 @@ msgid "Overview"
 msgstr "Обобщение"
 
 #: contuga/contrib/analytics/templates/analytics/tabs/overview.html:44
-#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:68
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:99
 #, python-format
 msgid "Budgets for %(month)s"
 msgstr "Бюджети за %(month)s"
 
 #: contuga/contrib/analytics/templates/analytics/tabs/overview.html:45
-#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:69
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:100
 msgid "Manage"
 msgstr "Управление"
 
@@ -845,7 +845,7 @@ msgstr "Редактиране на бюджет"
 #: contuga/contrib/budgets/templates/budgets/budget_form.html:4
 #: contuga/contrib/budgets/templates/budgets/budget_form.html:10
 #: contuga/contrib/budgets/templates/budgets/budget_list.html:12
-#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:79
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:110
 msgid "Add budget"
 msgstr "Добавяне на бюджет"
 
@@ -1350,31 +1350,74 @@ msgstr "Изберете основна валута"
 msgid "to see your net worth in one currency, over time."
 msgstr "и ще видите нетната си стойност в една валута и във времето."
 
-#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:78
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:67
+#, python-format
+msgid "By %(date)s"
+msgstr "До %(date)s"
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:71
+#, python-format
+msgid "About %(amount)s %(currency)s"
+msgstr "Около %(amount)s %(currency)s"
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:74
+msgid "now"
+msgstr "сега"
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:75
+msgid "recurring payment due"
+msgid_plural "recurring payments due"
+msgstr[0] "за предстоящо повтарящо се плащане"
+msgstr[1] "за предстоящи повтарящи се плащания"
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:76
+#, python-format
+msgid "at %(daily)s a day"
+msgstr "по %(daily)s на ден"
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:79
+msgid "At this pace the balance goes below zero before the month ends."
+msgstr "С това темпо наличността пада под нула преди края на месеца."
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:82
+msgid ""
+"Everyday spending isn't included until there are two weeks of transactions."
+msgstr "Ежедневните разходи се включват, след като има трансакции за две седмици."
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:89
+#, python-format
+msgid "%(category)s is on course for %(projected)s of %(amount)s %(currency)s."
+msgstr "%(category)s върви към %(projected)s от %(amount)s %(currency)s."
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:92
+msgid "Income still to come isn't counted."
+msgstr "Предстоящите приходи не се отчитат."
+
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:109
 msgid "No budgets yet."
 msgstr "Все още няма бюджети."
 
-#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:85
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:116
 msgid "Due in the next 7 days"
 msgstr "Предстоящи през следващите 7 дни"
 
-#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:96
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:127
 msgid "No recurring payments due."
 msgstr "Няма предстоящи повтарящи се плащания."
 
-#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:99
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:130
 msgid "All recurring payments"
 msgstr "Всички повтарящи се плащания"
 
-#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:103
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:134
 msgid "Recent transactions"
 msgstr "Последни трансакции"
 
-#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:116
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:147
 msgid "No transactions yet."
 msgstr "Все още няма трансакции."
 
-#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:119
+#: contuga/contrib/dashboard/templates/dashboard/dashboard.html:150
 msgid "All transactions"
 msgstr "Всички трансакции"
 
@@ -1615,7 +1658,9 @@ msgstr "Такса: %(description)s"
 msgid ""
 "The running balance doesn't add up. Check that the amount columns and the "
 "decimal separator are right."
-msgstr "Наличността след всеки ред не съвпада. Проверете дали колоните за сумата и десетичният знак са верни."
+msgstr ""
+"Наличността след всеки ред не съвпада. Проверете дали колоните за сумата и "
+"десетичният знак са верни."
 
 #: contuga/contrib/imports/serializers.py:114
 #, python-format
@@ -1692,13 +1737,17 @@ msgstr "Изберете колоните"
 msgid ""
 "Tell us what the columns of %(name)s hold. %(account)s remembers your choice "
 "for the next import."
-msgstr "Посочете какво съдържат колоните на %(name)s. Сметката %(account)s ще запомни избора Ви за следващото импортиране."
+msgstr ""
+"Посочете какво съдържат колоните на %(name)s. Сметката %(account)s ще "
+"запомни избора Ви за следващото импортиране."
 
 #: contuga/contrib/imports/templates/imports/import_mapping.html:41
 msgid ""
 "The dates can be read with the day or the month first. Choose the date "
 "format."
-msgstr "Датите могат да се прочетат и с деня, и с месеца отпред. Изберете формата на датата."
+msgstr ""
+"Датите могат да се прочетат и с деня, и с месеца отпред. Изберете формата на "
+"датата."
 
 #: contuga/contrib/imports/templates/imports/import_mapping.html:56
 #: contuga/contrib/imports/templates/imports/import_upload.html:21
@@ -1799,8 +1848,10 @@ msgstr "Няма нищо ново за импортиране."
 #, python-format
 msgid "Delete the %(count)s transaction imported from this statement?"
 msgid_plural "Delete the %(count)s transactions imported from this statement?"
-msgstr[0] "Да се изтрие ли %(count)s трансакция, импортирана от това извлечение?"
-msgstr[1] "Да се изтрият ли %(count)s трансакции, импортирани от това извлечение?"
+msgstr[0] ""
+"Да се изтрие ли %(count)s трансакция, импортирана от това извлечение?"
+msgstr[1] ""
+"Да се изтрият ли %(count)s трансакции, импортирани от това извлечение?"
 
 #: contuga/contrib/imports/templates/imports/import_undo.html:17
 msgid "These were changed after the import and will be deleted too:"
@@ -1817,7 +1868,10 @@ msgid ""
 "Export your account's statement from your bank as a CSV file and upload it "
 "here. You'll see every row before anything is saved, and you can undo an "
 "import for 30 days."
-msgstr "Изтеглете извлечението на сметката от банката си като CSV файл и го качете тук. Ще видите всеки ред, преди нещо да бъде записано, а импортирането може да бъде отменено в рамките на 30 дни."
+msgstr ""
+"Изтеглете извлечението на сметката от банката си като CSV файл и го качете "
+"тук. Ще видите всеки ред, преди нещо да бъде записано, а импортирането може "
+"да бъде отменено в рамките на 30 дни."
 
 #: contuga/contrib/imports/views.py:84
 msgid "Too many imports. Please try again later."

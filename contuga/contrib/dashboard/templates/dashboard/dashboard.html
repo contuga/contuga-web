@@ -61,6 +61,37 @@
           {% trans "to see your net worth in one currency, over time." %}
         </p>
       {% endif %}
+
+      {% if forecast.currencies %}
+        <div class="dashboard-forecast mt-4" id="forecast">
+          <h2 class="h4">{% blocktrans with date=forecast.month_end|date:"j F" %}By {{ date }}{% endblocktrans %}</h2>
+          {% for row in forecast.currencies %}
+            <div class="mb-3">
+              <div class="fs-5{% if row.below_zero %} text-danger{% endif %}">
+                {% blocktrans with amount=row.forecast|floatformat:"2g" currency=row.currency.code|default:row.currency.name %}About {{ amount }} {{ currency }}{% endblocktrans %}
+              </div>
+              <div class="small text-muted">
+                {{ row.balance|floatformat:"2g" }} {% trans "now" %}
+                {% if row.recurring %} − {{ row.recurring|floatformat:"2g" }} {% blocktrans count count=row.payments|length %}recurring payment due{% plural %}recurring payments due{% endblocktrans %}{% endif %}
+                {% if row.usual_spending %} − {{ row.usual_spending|floatformat:"2g" }} {% blocktrans with daily=row.daily_spending|floatformat:"2g" %}at {{ daily }} a day{% endblocktrans %}{% endif %}
+              </div>
+              {% if row.below_zero %}
+                <div class="small text-danger"><i class="fa fa-exclamation-triangle"></i> {% trans "At this pace the balance goes below zero before the month ends." %}</div>
+              {% endif %}
+              {% if row.daily_spending is None %}
+                <div class="small text-muted">{% trans "Everyday spending isn't included until there are two weeks of transactions." %}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+          {% for budget in forecast.budgets %}
+            <div class="small text-warning-emphasis">
+              <i class="fa fa-exclamation-triangle"></i>
+              {% blocktrans with category=budget.category.name projected=budget.projected|floatformat:"2g" amount=budget.amount|floatformat:"2g" currency=budget.currency.code|default:budget.currency.name %}{{ category }} is on course for {{ projected }} of {{ amount }} {{ currency }}.{% endblocktrans %}
+            </div>
+          {% endfor %}
+          <p class="small text-muted mt-2 mb-0">{% trans "Income still to come isn't counted." %}</p>
+        </div>
+      {% endif %}
     </div>
 
     <div class="col-12 col-lg-7 dashboard-budgets">

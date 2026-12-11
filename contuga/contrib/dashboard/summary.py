@@ -14,6 +14,8 @@ from contuga.contrib.analytics.utils.conversion import (
 from contuga.contrib.budgets.utils import get_budget_status
 from contuga.contrib.transactions.models import Transaction
 
+from .forecast import build_forecast
+
 DUE_WITHIN = timedelta(days=7)
 TREND_MONTHS = 6
 RECENT_TRANSACTIONS = 5
@@ -63,12 +65,9 @@ def build_summary(user, today=None):
         key=lambda budget: -budget["ratio"],
     )
 
+    payments = recurring.find_recurring_payments(user, today)["payments"]
     due = sorted(
-        (
-            payment
-            for payment in recurring.find_recurring_payments(user, today)["payments"]
-            if payment["next_date"] <= today + DUE_WITHIN
-        ),
+        (payment for payment in payments if payment["next_date"] <= today + DUE_WITHIN),
         key=lambda payment: payment["next_date"],
     )
 
@@ -85,5 +84,6 @@ def build_summary(user, today=None):
         "balances": balances,
         "budgets": budgets,
         "due": due,
+        "forecast": build_forecast(user, today, payments, budgets),
         "recent": recent,
     }
