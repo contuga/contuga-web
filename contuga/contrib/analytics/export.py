@@ -1,8 +1,9 @@
-import csv
 import io
 
 from django.http import HttpResponse
 from django.utils.translation import gettext as _
+
+from contuga.utils import SafeCSVWriter
 
 
 def csv_response(filename, header, rows):
@@ -10,7 +11,7 @@ def csv_response(filename, header, rows):
     UTF-8; amounts keep a plain decimal point and dates are ISO."""
     content = io.StringIO()
     content.write("﻿")
-    writer = csv.writer(content)
+    writer = SafeCSVWriter(content)
     writer.writerow(header)
     writer.writerows(rows)
 

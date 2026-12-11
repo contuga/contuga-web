@@ -1017,6 +1017,18 @@ class StatisticsExportTestCase(TestCase, TestMixin):
             ],
         )
 
+    def test_formulas_are_exported_as_text(self):
+        self.create_expenditure(
+            amount=Decimal("5"),
+            description='=HYPERLINK("http://example.com")',
+            date=timezone.localdate(),
+        )
+
+        response, rows = self.export(tab="largest")
+
+        self.assertEqual(rows[1][2], '\'=HYPERLINK("http://example.com")')
+        self.assertEqual(rows[1][5], "5.00")
+
     def test_recurring_payments(self):
         last = timezone.localdate() - timedelta(days=2)
         for months in (3, 2, 1, 0):

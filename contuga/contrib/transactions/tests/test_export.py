@@ -124,6 +124,16 @@ class TransactionExportTestCase(TestCase, TestMixin):
 
         self.assertContains(response, f'{reverse("transactions:export")}?type=income')
 
+    def test_formulas_are_exported_as_text(self):
+        self.create_expenditure(
+            amount=Decimal("1"), description="@SUM(A1:A9)", date=date(2025, 11, 3)
+        )
+
+        header, row = self.rows()
+
+        self.assertEqual(row[header.index("Description")], "'@SUM(A1:A9)")
+        self.assertEqual(row[2], "1.00")
+
     def test_headers_in_bulgarian(self):
         self.create_income(amount=Decimal("1"), date=date(2025, 11, 3))
 

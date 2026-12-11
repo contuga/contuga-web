@@ -1,6 +1,6 @@
-import csv
-
 from django.utils.translation import gettext as _
+
+from contuga.utils import SafeCSVWriter
 
 
 class _Echo:
@@ -15,7 +15,7 @@ def csv_rows(transactions):
     plain decimal point and dates are ISO, so spreadsheets read them the same
     in every language. The byte order mark makes Excel read Cyrillic as
     UTF-8."""
-    writer = csv.writer(_Echo())
+    writer = SafeCSVWriter(_Echo())
 
     yield "﻿"
     yield writer.writerow(
