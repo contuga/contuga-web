@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from contuga.contrib.transactions.constants import EXPENDITURE
 from contuga.mixins import TestMixin
@@ -224,6 +224,16 @@ class PreviewTestCase(ImportViewTestCase):
         self.assertEqual(
             other_half.expenditure_counterpart.description, "Transfer to Ivan Petrov"
         )
+
+    def test_in_bulgarian(self):
+        with translation.override("bg"):
+            response = self.upload()
+            preview = self.client.get(response["Location"])
+
+        self.assertContains(preview, "Проверете редовете")
+        self.assertContains(preview, "7 нови")
+        self.assertContains(preview, "Не е завършена: PENDING.")
+        self.assertContains(preview, "Такса: Exchanged to USD")
 
     def test_another_users_batch_is_404(self):
         self.upload()
