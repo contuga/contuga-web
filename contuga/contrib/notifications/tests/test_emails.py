@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from contuga.contrib.budgets.models import Budget
+from contuga.contrib.imports.models import ImportBatch
 from contuga.mixins import TestMixin
 
 from ..emails import unsubscribe_token
@@ -35,6 +36,22 @@ class SendRemindersTestCase(TestCase, TestMixin):
         out = StringIO()
         call_command("send_reminders", stdout=out)
         return out.getvalue()
+
+    def test_unfinished_imports_are_deleted(self):
+        stale = ImportBatch.objects.create(
+            author=self.user, account=self.account, file_name="old.csv"
+        )
+        ImportBatch.objects.filter(pk=stale.pk).update(
+            created_at=timezone.now() - timedelta(days=2)
+        )
+        recent = ImportBatch.objects.create(
+            author=self.user, account=self.account, file_name="new.csv"
+        )
+
+        output = self.send()
+
+        self.assertIn("Deleted 1 unfinished imports.", output)
+        self.assertEqual(list(ImportBatch.objects.all()), [recent])
 
     def test_emails_new_reminders_once(self):
         output = self.send()

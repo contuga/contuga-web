@@ -5,6 +5,8 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
+from contuga.contrib.imports.models import ImportBatch
+
 from ...emails import send_digest
 from ...reminders import create_reminders
 
@@ -45,8 +47,12 @@ class Command(BaseCommand):
                 send_digest(user, notices)
                 emailed += 1
 
+        # Unfinished statement imports keep the file's contents; a day is enough.
+        drafts, _deleted = ImportBatch.objects.stale_drafts().delete()
+
         self.stdout.write(
             self.style.SUCCESS(
-                f"Created {created} reminders and emailed {emailed} users."
+                f"Created {created} reminders and emailed {emailed} users. "
+                f"Deleted {drafts} unfinished imports."
             )
         )
