@@ -69,3 +69,15 @@ class TryRuleForm(forms.Form):
         choices=constants.TRANSACTION_TYPE_CHOICES[:2],
         initial=constants.EXPENDITURE,
     )
+
+
+class SuggestRuleForm(TryRuleForm):
+    """The fields of a transaction being entered; account and amount only
+    narrow the rules when they are given."""
+
+    account = forms.ModelChoiceField(queryset=Account.objects.none(), required=False)
+    amount = forms.DecimalField(required=False)
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["account"].queryset = Account.objects.filter(owner=user)

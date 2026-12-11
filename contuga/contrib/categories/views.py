@@ -1,5 +1,5 @@
 from django.contrib.auth import mixins
-from django.http import Http404, HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import generic
@@ -157,6 +157,33 @@ class CategoryRuleActionView(mixins.LoginRequiredMixin, generic.View):
         else:
             raise Http404
         return redirect("categories:rules")
+
+
+class CategoryRuleSuggestView(mixins.LoginRequiredMixin, generic.View):
+    """The category and tags the first matching rule suggests for a
+    transaction being entered. An empty object when nothing matches."""
+
+    http_method_names = ("get",)
+
+    def get(self, request):
+        form = forms.SuggestRuleForm(request.user, request.GET)
+        rule = form.is_valid() and rules.match(
+            request.user,
+            form.cleaned_data["description"],
+            form.cleaned_data["transaction_type"],
+            account=form.cleaned_data["account"],
+            amount=form.cleaned_data["amount"],
+        )
+        if not rule:
+            return JsonResponse({})
+        return JsonResponse(
+            {
+                "rule": rule.pk,
+                "category": str(rule.category.pk),
+                "category_name": rule.category.name,
+                "tags": [tag.name for tag in rule.tags.all()],
+            }
+        )
 
 
 class CategoryViewSet(viewsets.ModelViewSet):

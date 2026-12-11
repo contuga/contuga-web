@@ -1,0 +1,90 @@
+{% load i18n %}
+{# Place inside a transaction <form>, after the description. Suggests only: nothing changes until "Use" is pressed. #}
+<div class="mb-3 d-none" data-rule-suggestion data-suggest-url="{% url 'categories:rule-suggest' %}" aria-live="polite">
+  <span class="badge text-bg-light border p-2 fw-normal text-wrap text-start">
+    {% trans "Your rules suggest:" %} <strong data-rule-suggestion-text></strong>
+    <button type="button" class="btn btn-sm btn-link p-0 ms-1 align-baseline" data-rule-suggestion-use>{% trans "Use" %}</button>
+  </span>
+</div>
+<script type="text/javascript">
+  document.addEventListener("DOMContentLoaded", function() {
+    jQuery(function($) {
+      $("[data-rule-suggestion]").each(function() {
+        const $box = $(this);
+        if ($box.data("initialized")) return;
+        $box.data("initialized", true);
+
+        const $form = $box.closest("form");
+        const url = $box.data("suggest-url");
+        let suggestion = null;
+        let timer = null;
+        let controller = null;
+
+        function field(name) { return $form.find("[name=" + name + "]").first(); }
+
+        function tagNames() {
+          const input = field("tags")[0];
+          return input && input.tagify ? input.tagify.value.map(function(tag) { return tag.value; }) : [];
+        }
+
+        function alreadyApplied() {
+          const tags = tagNames();
+          return field("category").val() === suggestion.category &&
+            suggestion.tags.every(function(name) { return tags.includes(name); });
+        }
+
+        function render() {
+          const hidden = !suggestion || !suggestion.category ||
+            !field("category").find("option[value='" + suggestion.category + "']").length ||
+            alreadyApplied();
+          if (!hidden) {
+            const text = [suggestion.category_name].concat(suggestion.tags).join(" · ");
+            $box.find("[data-rule-suggestion-text]").text(text);
+          }
+          $box.toggleClass("d-none", hidden);
+        }
+
+        function suggest() {
+          const description = field("description").val().trim();
+          controller && controller.abort();
+          if (!description) {
+            suggestion = null;
+            return render();
+          }
+          controller = new AbortController();
+          const params = new URLSearchParams({
+            description: description,
+            transaction_type: field("type").val() || "",
+            account: field("account").val() || "",
+            amount: field("amount").val() || "",
+          });
+          fetch(url + "?" + params, { signal: controller.signal, credentials: "same-origin" })
+            .then(function(response) { return response.json(); })
+            .then(function(data) { suggestion = data; render(); })
+            .catch(function() {});
+        }
+
+        function later() {
+          clearTimeout(timer);
+          timer = setTimeout(suggest, 300);
+        }
+
+        field("description").on("input", later);
+        // The type's change handler rebuilds the category options first.
+        $form.on("change", "[name=type], [name=account], [name=amount]", later);
+        field("category").on("change", render);
+        field("tags").on("change", render);
+
+        $box.find("[data-rule-suggestion-use]").on("click", function() {
+          if (!suggestion) return;
+          field("category").val(suggestion.category).trigger("change");
+          const input = field("tags")[0];
+          if (input && input.tagify && suggestion.tags.length) input.tagify.addTags(suggestion.tags);
+          render();
+        });
+
+        if (field("description").val()) suggest();
+      });
+    });
+  });
+</script>

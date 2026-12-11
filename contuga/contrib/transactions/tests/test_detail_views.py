@@ -31,3 +31,24 @@ class TransactionViewTests(TestCase, TestMixin):
         ]
         for field in fields:
             self.assertContains(response=response, text=field)
+
+    def test_always_categorise_like_this(self):
+        tag = self.create_tag(name="food")
+        self.transaction.tags.add(tag)
+        url = reverse("transactions:detail", kwargs={"pk": self.transaction.pk})
+
+        link = self.client.get(url).context["rule_query"]
+        response = self.client.get(f"{reverse('categories:rule-create')}?{link}")
+
+        initial = response.context["form"].initial
+        self.assertEqual(initial["pattern"], "Transaction description")
+        self.assertEqual(initial["transaction_type"], self.transaction.type)
+        self.assertEqual(initial["category"], str(self.category.pk))
+        self.assertEqual(initial["tags"], [str(tag.pk)])
+
+    def test_no_rule_link_without_a_description(self):
+        self.transaction.description = ""
+        self.transaction.save()
+        url = reverse("transactions:detail", kwargs={"pk": self.transaction.pk})
+
+        self.assertNotContains(self.client.get(url), 'id="alwaysCategorise"')

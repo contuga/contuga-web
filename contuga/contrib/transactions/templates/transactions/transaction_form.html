@@ -36,6 +36,7 @@
           </div>
         </div>
         {% include 'contuga/forms/field.html' with field=form.description %}
+        {% include 'categories/includes/rule_suggestion.html' %}
         {% include 'transactions/includes/receipt_scan.html' %}
         {% include 'contuga/forms/field.html' with field=form.receipt %}
         {{ form.receipt_merchant }}

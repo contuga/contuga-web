@@ -82,6 +82,8 @@ class PhoneLayoutTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
             reverse("currencies:rates"),
             reverse("currencies:rate-create"),
             reverse("settings:detail"),
+            reverse("categories:rules"),
+            reverse("categories:rule-create"),
         ]
 
         for page in pages:

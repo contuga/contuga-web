@@ -23,6 +23,13 @@
       <a class="btn btn-primary" href="{% url 'transactions:list' %}" role="button">
         <i class="fa fa-list"></i> {% trans "Back to all" %}
       </a>
+      {% if transaction.description and not transaction.is_part_of_transfer %}
+        <p class="mt-3">
+          <a href="{% url 'categories:rule-create' %}?{{ rule_query }}" id="alwaysCategorise">
+            {% trans "Always categorise like this" %}
+          </a>
+        </p>
+      {% endif %}
     </div>
   </div>
 </main>

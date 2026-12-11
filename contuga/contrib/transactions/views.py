@@ -10,6 +10,7 @@ from django.http import (
     Http404,
     HttpResponseRedirect,
     JsonResponse,
+    QueryDict,
     StreamingHttpResponse,
 )
 from django.shortcuts import redirect
@@ -24,6 +25,7 @@ from rest_framework.response import Response
 from contuga import views
 from contuga.contrib.accounts import models as account_models
 from contuga.contrib.categories import constants as category_constants
+from contuga.contrib.categories.models import CategoryRule
 from contuga.contrib.receipts import parsing
 from contuga.contrib.receipts.storage import RECEIPT_EXTENSIONS, receipt_extension
 from contuga.mixins import OnlyAuthoredByCurrentUserMixin, SettingsMixin
@@ -160,6 +162,23 @@ class TransactionDetailView(
                 "income_counterpart", "account", "category", "account__currency"
             )
         )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["rule_query"] = self.rule_query()
+        return context
+
+    def rule_query(self):
+        """Prefills a category rule that categorises transactions like this one."""
+        query = QueryDict(mutable=True)
+        query["pattern"] = self.object.description.strip()[
+            : CategoryRule._meta.get_field("pattern").max_length
+        ]
+        query["transaction_type"] = self.object.type
+        if self.object.category_id:
+            query["category"] = self.object.category_id
+        query.setlist("tags", [tag.pk for tag in self.object.tags.all()])
+        return query.urlencode()
 
 
 class TransactionReceiptView(

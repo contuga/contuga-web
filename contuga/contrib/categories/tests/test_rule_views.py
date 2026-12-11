@@ -190,3 +190,84 @@ class CategoryRuleViewTests(TestCase, TestMixin):
 
         self.assertEqual(self.action(rule, "explode").status_code, 404)
         self.assertEqual(self.client.get(url).status_code, 405)
+
+
+class CategoryRuleSuggestViewTests(TestCase, TestMixin):
+    def setUp(self):
+        self.user = self.create_user()
+        self.currency = self.create_currency()
+        self.account = self.create_account()
+        self.groceries = self.create_category(
+            name="Groceries", transaction_type=EXPENDITURE
+        )
+        self.client.force_login(self.user)
+        self.url = reverse("categories:rule-suggest")
+
+    def suggest(self, **params):
+        params.setdefault("transaction_type", EXPENDITURE)
+        response = self.client.get(self.url, params)
+        self.assertEqual(response.status_code, 200)
+        return response.json()
+
+    def test_suggests_the_category_and_tags(self):
+        rule = CategoryRule.objects.create(
+            author=self.user, pattern="lidl", category=self.groceries
+        )
+        rule.tags.add(self.create_tag(name="food"))
+
+        self.assertEqual(
+            self.suggest(description="LIDL Sofia"),
+            {
+                "rule": rule.pk,
+                "category": str(self.groceries.pk),
+                "category_name": "Groceries",
+                "tags": ["food"],
+            },
+        )
+
+    def test_nothing_matches(self):
+        CategoryRule.objects.create(
+            author=self.user, pattern="lidl", category=self.groceries
+        )
+
+        self.assertEqual(self.suggest(description="Billa"), {})
+        self.assertEqual(self.suggest(description="Lidl", transaction_type=INCOME), {})
+        self.assertEqual(self.suggest(description=""), {})
+
+    def test_account_and_amount_narrow_the_rules(self):
+        cash = self.create_account(name="Cash")
+        CategoryRule.objects.create(
+            author=self.user,
+            pattern="lidl",
+            category=self.groceries,
+            account=self.account,
+            amount_max=50,
+        )
+
+        self.assertTrue(
+            self.suggest(description="Lidl", account=self.account.pk, amount="20")
+        )
+        self.assertEqual(
+            self.suggest(description="Lidl", account=cash.pk, amount="20"), {}
+        )
+        self.assertEqual(
+            self.suggest(description="Lidl", account=self.account.pk, amount="80"), {}
+        )
+
+    def test_another_users_account_is_not_accepted(self):
+        other = self.create_user(email="richard.roe@example.com")
+        theirs = self.create_account(owner=other)
+        CategoryRule.objects.create(
+            author=self.user, pattern="lidl", category=self.groceries
+        )
+
+        self.assertEqual(self.suggest(description="Lidl", account=theirs.pk), {})
+
+    def test_requires_login(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+
+    def test_rendered_on_the_transaction_forms(self):
+        for name in ("transactions:create", "transactions:list"):
+            with self.subTest(name):
+                self.assertContains(self.client.get(reverse(name)), self.url)
