@@ -1,0 +1,99 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Category rules" %}{% endblock %}
+
+{% block content %}
+<main class="container list-page">
+  <div class="row">
+    <div class="col-12 d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+      <h1>{% trans "Category rules" %}</h1>
+      <a class="btn btn-primary" href="{% url 'categories:rule-create' %}">
+        <i class="fa fa-plus"></i> {% trans "Add rule" %}
+      </a>
+    </div>
+    <div class="col-12">
+      <p class="text-muted">
+        {% trans "Rules suggest a category, and tags, from a transaction's description: when you add one, scan a receipt or import a statement. The first matching rule wins." %}
+      </p>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-12 col-lg-8">
+      <form method="GET" class="row g-2 align-items-end" id="tryRuleForm">
+        <div class="col-12 col-md-6">
+          {% include 'contuga/forms/field.html' with field=try_form.description %}
+        </div>
+        <div class="col-8 col-md-3">
+          {% include 'contuga/forms/field.html' with field=try_form.transaction_type %}
+        </div>
+        <div class="col-4 col-md-3 mb-3">
+          <button type="submit" class="btn btn-outline-primary">{% trans "Try it" %}</button>
+        </div>
+      </form>
+      {% if try_form.is_bound and try_form.is_valid %}
+        <div class="alert {% if tried %}alert-success{% else %}alert-secondary{% endif %}" id="tryResult">
+          {% if tried %}
+            {% trans "Matches:" %} {% include "categories/includes/rule_summary.html" with rule=tried %}
+          {% else %}
+            {% trans "No rule matches." %}
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12 col-lg-8">
+      <ul class="list-group mb-4" id="rules">
+        {% for rule in rules %}
+          <li class="list-group-item d-flex justify-content-between align-items-start{% if not rule.is_enabled %} text-muted{% endif %}">
+            <div>
+              {% include "categories/includes/rule_summary.html" %}
+              {% if not rule.is_enabled %}<span class="badge bg-light text-dark">{% trans "Off" %}</span>{% endif %}
+            </div>
+            <div class="d-flex gap-1 flex-shrink-0 ms-2">
+              {% if not forloop.first %}
+                <form method="POST" action="{% url 'categories:rule-action' rule.pk 'up' %}">{% csrf_token %}
+                  <button class="btn btn-sm btn-link p-1" title="{% trans 'Move up' %}" aria-label="{% trans 'Move up' %}"><i class="fa fa-arrow-up"></i></button>
+                </form>
+              {% endif %}
+              {% if not forloop.last %}
+                <form method="POST" action="{% url 'categories:rule-action' rule.pk 'down' %}">{% csrf_token %}
+                  <button class="btn btn-sm btn-link p-1" title="{% trans 'Move down' %}" aria-label="{% trans 'Move down' %}"><i class="fa fa-arrow-down"></i></button>
+                </form>
+              {% endif %}
+              <form method="POST" action="{% url 'categories:rule-action' rule.pk 'toggle' %}">{% csrf_token %}
+                <button class="btn btn-sm btn-link p-1">{% if rule.is_enabled %}{% trans "Turn off" %}{% else %}{% trans "Turn on" %}{% endif %}</button>
+              </form>
+              <a class="btn btn-sm btn-link p-1" href="{% url 'categories:rule-update' rule.pk %}" title="{% trans 'Edit' context 'verb' %}"><i class="fa fa-pencil"></i></a>
+              <a class="btn btn-sm btn-link p-1" href="{% url 'categories:rule-delete' rule.pk %}" title="{% trans 'Delete' context 'verb' %}"><i class="fa fa-trash"></i></a>
+            </div>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">{% trans "No rules yet." %}</li>
+        {% endfor %}
+      </ul>
+
+      {% if learned_rules %}
+        <h2 class="h5">{% trans "Learned from receipts" %}</h2>
+        <p class="small text-muted">{% trans "The category you saved for a shop's scanned receipt. Your own rules come first." %}</p>
+        <ul class="list-group mb-4" id="learnedRules">
+          {% for rule in learned_rules %}
+            <li class="list-group-item d-flex justify-content-between align-items-start">
+              <div>{% include "categories/includes/rule_summary.html" %}</div>
+              <div class="d-flex gap-1 flex-shrink-0 ms-2">
+                <form method="POST" action="{% url 'categories:rule-action' rule.pk 'keep' %}">{% csrf_token %}
+                  <button class="btn btn-sm btn-link p-1">{% trans "Keep as my rule" %}</button>
+                </form>
+                <a class="btn btn-sm btn-link p-1" href="{% url 'categories:rule-delete' rule.pk %}" title="{% trans 'Delete' context 'verb' %}"><i class="fa fa-trash"></i></a>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+</main>
+{% endblock %}

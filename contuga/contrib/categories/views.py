@@ -1,5 +1,6 @@
 from django.contrib.auth import mixins
-from django.http import HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import generic
 from rest_framework import permissions, viewsets
@@ -7,7 +8,7 @@ from rest_framework import permissions, viewsets
 from contuga import views
 from contuga.mixins import OnlyAuthoredByCurrentUserMixin
 
-from . import filters, forms, models, serializers
+from . import filters, forms, models, rules, serializers
 
 
 class CategoryCreateView(mixins.LoginRequiredMixin, generic.CreateView):
@@ -65,6 +66,97 @@ class CategoryDeleteView(
 ):
     model = models.Category
     success_url = reverse_lazy("categories:list")
+
+
+class CategoryRuleListView(mixins.LoginRequiredMixin, generic.TemplateView):
+    template_name = "categories/categoryrule_list.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user_rules = (
+            models.CategoryRule.objects.filter(author=self.request.user)
+            .select_related("category", "account")
+            .prefetch_related("tags")
+        )
+        context["rules"] = user_rules.filter(source=models.CategoryRule.MANUAL)
+        context["learned_rules"] = user_rules.filter(
+            source=models.CategoryRule.LEARNED
+        ).order_by("pattern")
+
+        try_form = forms.TryRuleForm(self.request.GET or None)
+        if try_form.is_valid():
+            context["tried"] = rules.match(
+                self.request.user,
+                try_form.cleaned_data["description"],
+                try_form.cleaned_data["transaction_type"],
+            )
+        context["try_form"] = try_form
+        return context
+
+
+class CategoryRuleFormMixin:
+    model = models.CategoryRule
+    form_class = forms.CategoryRuleForm
+    success_url = reverse_lazy("categories:rules")
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "user": self.request.user}
+
+
+class CategoryRuleCreateView(
+    mixins.LoginRequiredMixin, CategoryRuleFormMixin, generic.CreateView
+):
+    def get_initial(self):
+        # "Always categorise like this" from a transaction prefills the rule.
+        initial = super().get_initial()
+        for name in ("pattern", "transaction_type", "category"):
+            if name in self.request.GET:
+                initial[name] = self.request.GET[name]
+        if "tags" in self.request.GET:
+            initial["tags"] = self.request.GET.getlist("tags")
+        return initial
+
+    def form_valid(self, form):
+        # New rules go last.
+        form.instance.priority = rules.next_priority(self.request.user)
+        return super().form_valid(form)
+
+
+class CategoryRuleUpdateView(
+    OnlyAuthoredByCurrentUserMixin,
+    mixins.LoginRequiredMixin,
+    CategoryRuleFormMixin,
+    generic.UpdateView,
+):
+    pass
+
+
+class CategoryRuleDeleteView(
+    OnlyAuthoredByCurrentUserMixin, mixins.LoginRequiredMixin, generic.DeleteView
+):
+    model = models.CategoryRule
+    success_url = reverse_lazy("categories:rules")
+
+
+class CategoryRuleActionView(mixins.LoginRequiredMixin, generic.View):
+    """Reorders, switches on or off, or keeps a learned rule as a manual one."""
+
+    http_method_names = ("post",)
+
+    def post(self, request, pk, action):
+        rule = get_object_or_404(models.CategoryRule, pk=pk, author=request.user)
+        if action in ("up", "down"):
+            rules.move(rule, -1 if action == "up" else 1)
+        elif action == "toggle":
+            rule.is_enabled = not rule.is_enabled
+            rule.save(update_fields=["is_enabled"])
+        elif action == "keep":
+            rule.source = models.CategoryRule.MANUAL
+            rule.priority = rules.next_priority(request.user)
+            rule.save(update_fields=["source", "priority"])
+        else:
+            raise Http404
+        return redirect("categories:rules")
 
 
 class CategoryViewSet(viewsets.ModelViewSet):

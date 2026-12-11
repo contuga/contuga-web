@@ -2,8 +2,11 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
+from contuga.contrib.accounts.models import Account
+from contuga.contrib.tags.models import Tag
+
 from . import constants
-from .models import Category
+from .models import Category, CategoryRule
 
 
 class CategoryUpdateForm(forms.ModelForm):
@@ -33,3 +36,36 @@ class CategoryUpdateForm(forms.ModelForm):
     class Meta:
         model = Category
         fields = ("name", "transaction_type", "description")
+
+
+class CategoryRuleForm(forms.ModelForm):
+    class Meta:
+        model = CategoryRule
+        fields = (
+            "pattern",
+            "match_type",
+            "transaction_type",
+            "category",
+            "tags",
+            "account",
+            "amount_min",
+            "amount_max",
+            "is_enabled",
+        )
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.instance.author = user
+        self.fields["category"].queryset = Category.objects.filter(author=user)
+        self.fields["tags"].queryset = Tag.objects.filter(author=user)
+        self.fields["account"].queryset = Account.objects.active(owner=user)
+        self.fields["tags"].required = False
+
+
+class TryRuleForm(forms.Form):
+    description = forms.CharField(label=_("Description"), max_length=1000)
+    transaction_type = forms.ChoiceField(
+        label=_("Type"),
+        choices=constants.TRANSACTION_TYPE_CHOICES[:2],
+        initial=constants.EXPENDITURE,
+    )

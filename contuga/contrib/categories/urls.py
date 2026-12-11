@@ -8,4 +8,21 @@ urlpatterns = [
     path("new/", views.CategoryCreateView.as_view(), name="create"),
     path("<uuid:pk>/update/", views.CategoryUpdateView.as_view(), name="update"),
     path("<uuid:pk>/delete/", views.CategoryDeleteView.as_view(), name="delete"),
+    path("rules/", views.CategoryRuleListView.as_view(), name="rules"),
+    path("rules/new/", views.CategoryRuleCreateView.as_view(), name="rule-create"),
+    path(
+        "rules/<int:pk>/update/",
+        views.CategoryRuleUpdateView.as_view(),
+        name="rule-update",
+    ),
+    path(
+        "rules/<int:pk>/delete/",
+        views.CategoryRuleDeleteView.as_view(),
+        name="rule-delete",
+    ),
+    path(
+        "rules/<int:pk>/<str:action>/",
+        views.CategoryRuleActionView.as_view(),
+        name="rule-action",
+    ),
 ]

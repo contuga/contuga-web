@@ -50,3 +50,30 @@ def record_hits(rules):
         CategoryRule.objects.filter(pk=rule.pk).update(
             hits=F("hits") + 1, last_matched_at=now
         )
+
+
+def next_priority(user):
+    """After the user's last manual rule."""
+    last = (
+        CategoryRule.objects.filter(author=user, source=CategoryRule.MANUAL)
+        .order_by("-priority")
+        .values_list("priority", flat=True)
+        .first()
+    )
+    return 0 if last is None else last + 1
+
+
+def move(rule, step):
+    """Moves a manual rule up (-1) or down (+1) among the user's manual
+    rules, renumbering them so the priorities stay unique."""
+    ordered = list(
+        CategoryRule.objects.filter(author=rule.author_id, source=CategoryRule.MANUAL)
+    )
+    index = next(i for i, other in enumerate(ordered) if other.pk == rule.pk)
+    target = index + step
+    if not 0 <= target < len(ordered):
+        return
+    ordered[index], ordered[target] = ordered[target], ordered[index]
+    for priority, other in enumerate(ordered):
+        if other.priority != priority:
+            CategoryRule.objects.filter(pk=other.pk).update(priority=priority)

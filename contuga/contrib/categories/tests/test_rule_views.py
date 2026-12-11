@@ -1,0 +1,192 @@
+from django.test import TestCase
+from django.urls import reverse
+
+from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
+from contuga.mixins import TestMixin
+
+from ..models import CategoryRule
+
+
+class CategoryRuleViewTests(TestCase, TestMixin):
+    def setUp(self):
+        self.user = self.create_user()
+        self.groceries = self.create_category(
+            name="Groceries", transaction_type=EXPENDITURE
+        )
+        self.client.force_login(self.user)
+
+    def rule(self, pattern, **kwargs):
+        kwargs.setdefault("author", self.user)
+        kwargs.setdefault("category", self.groceries)
+        return CategoryRule.objects.create(pattern=pattern, **kwargs)
+
+    def action(self, rule, action):
+        return self.client.post(
+            reverse("categories:rule-action", args=[rule.pk, action])
+        )
+
+    def priorities(self):
+        return list(
+            CategoryRule.objects.filter(source=CategoryRule.MANUAL).values_list(
+                "pattern", flat=True
+            )
+        )
+
+    def test_requires_login(self):
+        self.client.logout()
+        response = self.client.get(reverse("categories:rules"))
+        self.assertEqual(response.status_code, 302)
+
+    def test_list_separates_learned_rules(self):
+        manual = self.rule("lidl")
+        learned = self.rule("billa", source=CategoryRule.LEARNED)
+        other = self.create_user(email="richard.roe@example.com")
+        self.rule("theirs", author=other, category=self.create_category(author=other))
+
+        response = self.client.get(reverse("categories:rules"))
+
+        self.assertEqual(list(response.context["rules"]), [manual])
+        self.assertEqual(list(response.context["learned_rules"]), [learned])
+        self.assertNotContains(response, "theirs")
+
+    def test_try_it(self):
+        rule = self.rule("lidl")
+        url = reverse("categories:rules")
+
+        response = self.client.get(
+            url, {"description": "LIDL Sofia", "transaction_type": EXPENDITURE}
+        )
+        self.assertEqual(response.context["tried"], rule)
+        self.assertContains(response, 'id="tryResult"')
+
+        response = self.client.get(
+            url, {"description": "LIDL Sofia", "transaction_type": INCOME}
+        )
+        self.assertIsNone(response.context["tried"])
+        self.assertContains(response, "No rule matches.")
+
+    def test_create_goes_last(self):
+        self.rule("first", priority=4)
+        tag = self.create_tag(name="food")
+
+        response = self.client.post(
+            reverse("categories:rule-create"),
+            {
+                "pattern": "Lidl",
+                "match_type": CategoryRule.CONTAINS,
+                "transaction_type": EXPENDITURE,
+                "category": self.groceries.pk,
+                "tags": [tag.pk],
+                "is_enabled": "on",
+            },
+        )
+
+        self.assertRedirects(response, reverse("categories:rules"))
+        rule = CategoryRule.objects.get(pattern="Lidl")
+        self.assertEqual(
+            (rule.author, rule.priority, rule.source),
+            (self.user, 5, CategoryRule.MANUAL),
+        )
+        self.assertEqual(list(rule.tags.all()), [tag])
+
+    def test_create_rejects_other_users_category(self):
+        other = self.create_user(email="richard.roe@example.com")
+        theirs = self.create_category(author=other, transaction_type=EXPENDITURE)
+
+        response = self.client.post(
+            reverse("categories:rule-create"),
+            {
+                "pattern": "Lidl",
+                "match_type": CategoryRule.CONTAINS,
+                "transaction_type": EXPENDITURE,
+                "category": theirs.pk,
+            },
+        )
+
+        self.assertIn("category", response.context["form"].errors)
+        self.assertFalse(CategoryRule.objects.exists())
+
+    def test_create_is_prefilled_from_the_query(self):
+        response = self.client.get(
+            reverse("categories:rule-create"),
+            {"pattern": "Lidl", "category": self.groceries.pk},
+        )
+
+        initial = response.context["form"].initial
+        self.assertEqual(initial["pattern"], "Lidl")
+        self.assertEqual(initial["category"], str(self.groceries.pk))
+
+    def test_update(self):
+        rule = self.rule("lidl")
+
+        response = self.client.post(
+            reverse("categories:rule-update", args=[rule.pk]),
+            {
+                "pattern": "billa",
+                "match_type": CategoryRule.EQUALS,
+                "transaction_type": EXPENDITURE,
+                "category": self.groceries.pk,
+            },
+        )
+
+        self.assertRedirects(response, reverse("categories:rules"))
+        rule.refresh_from_db()
+        self.assertEqual(
+            (rule.pattern, rule.match_type, rule.is_enabled),
+            ("billa", CategoryRule.EQUALS, False),
+        )
+
+    def test_delete(self):
+        rule = self.rule("lidl")
+        url = reverse("categories:rule-delete", args=[rule.pk])
+
+        self.assertContains(self.client.get(url), "lidl")
+        self.assertRedirects(self.client.post(url), reverse("categories:rules"))
+        self.assertFalse(CategoryRule.objects.exists())
+
+    def test_move(self):
+        a, b, c = (self.rule(p, priority=i) for i, p in enumerate("abc"))
+
+        self.action(c, "up")
+        self.assertEqual(self.priorities(), ["a", "c", "b"])
+        self.action(a, "down")
+        self.assertEqual(self.priorities(), ["c", "a", "b"])
+        self.action(c, "up")
+        self.assertEqual(self.priorities(), ["c", "a", "b"])
+
+    def test_toggle(self):
+        rule = self.rule("lidl")
+
+        self.assertRedirects(self.action(rule, "toggle"), reverse("categories:rules"))
+        rule.refresh_from_db()
+        self.assertFalse(rule.is_enabled)
+
+    def test_keep_a_learned_rule(self):
+        self.rule("first", priority=2)
+        learned = self.rule("billa", source=CategoryRule.LEARNED)
+
+        self.action(learned, "keep")
+
+        learned.refresh_from_db()
+        self.assertEqual((learned.source, learned.priority), (CategoryRule.MANUAL, 3))
+
+    def test_other_users_rules_are_404(self):
+        other = self.create_user(email="richard.roe@example.com")
+        theirs = self.rule(
+            "lidl", author=other, category=self.create_category(author=other)
+        )
+
+        for name in ("rule-update", "rule-delete"):
+            with self.subTest(name):
+                url = reverse(f"categories:{name}", args=[theirs.pk])
+                self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.action(theirs, "toggle").status_code, 404)
+        theirs.refresh_from_db()
+        self.assertTrue(theirs.is_enabled)
+
+    def test_unknown_action_and_get_are_rejected(self):
+        rule = self.rule("lidl")
+        url = reverse("categories:rule-action", args=[rule.pk, "toggle"])
+
+        self.assertEqual(self.action(rule, "explode").status_code, 404)
+        self.assertEqual(self.client.get(url).status_code, 405)

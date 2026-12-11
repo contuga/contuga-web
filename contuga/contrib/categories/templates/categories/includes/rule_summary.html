@@ -1,0 +1,9 @@
+{% load i18n %}
+<span class="text-muted">{{ rule.get_match_type_display }}</span>
+<strong>“{{ rule.pattern }}”</strong>
+→ {{ rule.category }}
+{% for tag in rule.tags.all %}<span class="badge bg-secondary ms-1">{{ tag }}</span>{% endfor %}
+<div class="small text-muted">
+  {{ rule.get_transaction_type_display }}{% if rule.account %} · {{ rule.account }}{% endif %}{% if rule.amount_min is not None or rule.amount_max is not None %} · {% trans "Amount" %} {{ rule.amount_min|default_if_none:"…" }} – {{ rule.amount_max|default_if_none:"…" }}{% endif %}
+  {% if rule.hits %} · {% blocktrans count hits=rule.hits %}used {{ hits }} time{% plural %}used {{ hits }} times{% endblocktrans %}{% endif %}
+</div>
