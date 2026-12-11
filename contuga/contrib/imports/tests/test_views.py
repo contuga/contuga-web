@@ -203,6 +203,28 @@ class PreviewTestCase(ImportViewTestCase):
         )
         self.assertTrue(ImportProfile.objects.filter(account=self.account).exists())
 
+    def test_link_a_transfer(self):
+        savings = self.create_account(name="Savings")
+        other_half = self.create_income(
+            amount=Decimal("10"), account=savings, date=date(2026, 11, 5)
+        )
+        response = self.upload()
+        batch = self.batch()
+        index = next(i for i, row in enumerate(batch.rows) if row["line"] == 4)
+
+        preview = self.client.get(response["Location"])
+        self.assertContains(preview, "Looks like a transfer to Savings on 2026-11-05.")
+        self.assertContains(preview, "1 looks like a transfer")
+
+        self.client.post(
+            response["Location"], self.all_rows(batch, **{f"link_{index}": "on"})
+        )
+
+        other_half.refresh_from_db()
+        self.assertEqual(
+            other_half.expenditure_counterpart.description, "Transfer to Ivan Petrov"
+        )
+
     def test_another_users_batch_is_404(self):
         self.upload()
         batch = self.batch()

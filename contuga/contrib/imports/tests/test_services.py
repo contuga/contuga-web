@@ -221,11 +221,11 @@ class CommitTestCase(ImportTestCase):
         services.commit(
             batch,
             {
-                index[2]: (True, str(salary.pk)),
-                index[3]: (True, str(self.groceries.pk)),
-                index[4]: (False, None),
-                index[6]: (True, str(salary.pk)),
-                index[8]: (True, str(theirs.pk)),
+                index[2]: (True, str(salary.pk), False),
+                index[3]: (True, str(self.groceries.pk), False),
+                index[4]: (False, None, False),
+                index[6]: (True, str(salary.pk), False),
+                index[8]: (True, str(theirs.pk), False),
             },
         )
 
@@ -245,7 +245,7 @@ class CommitTestCase(ImportTestCase):
     def test_rows_that_cant_be_imported_stay_out(self):
         self.create_expenditure(amount=Decimal("3.50"), date=date(2026, 11, 8))
         batch = self.start()
-        everything = {index: (True, None) for index in range(len(batch.rows))}
+        everything = {index: (True, None, False) for index in range(len(batch.rows))}
 
         created = services.commit(batch, everything)
 
@@ -273,7 +273,7 @@ class CommitTestCase(ImportTestCase):
         batch = self.start()
         coffee = next(i for i, row in enumerate(batch.rows) if row["line"] == 9)
 
-        services.commit(batch, {coffee: (True, None)})
+        services.commit(batch, {coffee: (True, None, False)})
 
         rule.refresh_from_db()
         self.assertEqual(rule.hits, 1)
@@ -332,3 +332,146 @@ class UndoTestCase(ImportTestCase):
 
         entered.refresh_from_db()
         self.assertIsNone(entered.expenditure_counterpart)
+
+
+class TransferTestCase(ImportTestCase):
+    def setUp(self):
+        super().setUp()
+        self.savings = self.create_account(name="Savings")
+        self.bank = self.create_account(name="Bank card")
+
+    def row(self, batch, line):
+        return next(
+            (i, row)
+            for i, row in enumerate(batch.rows)
+            if row["line"] == line and not row["is_fee"]
+        )
+
+    def test_the_other_half_in_another_account(self):
+        other_half = self.create_income(
+            amount=Decimal("10"), account=self.savings, date=date(2026, 11, 7)
+        )
+
+        _index, row = self.row(self.start(), 4)
+
+        self.assertEqual(row["state"], services.TRANSFER)
+        self.assertTrue(row["include"])
+        self.assertFalse(row["link"])
+        self.assertEqual(
+            row["transfer"],
+            {
+                "pk": str(other_half.pk),
+                "account": "Savings",
+                "date": "2026-11-07",
+                "description": "Transaction description",
+            },
+        )
+
+    def test_what_isnt_the_other_half(self):
+        lev = self.create_currency(name="Lev", code="BGN")
+        cases = {
+            "same type": dict(account=self.savings, type=EXPENDITURE),
+            "same account": dict(account=self.account),
+            "too late": dict(account=self.savings, date=date(2026, 11, 8)),
+            "other amount": dict(account=self.savings, amount=Decimal("10.01")),
+            "other currency": dict(
+                account=self.create_account(name="Leva", currency=lev)
+            ),
+        }
+        for case, values in cases.items():
+            with self.subTest(case):
+                values = {
+                    "amount": Decimal("10"),
+                    "date": date(2026, 11, 5),
+                    "type": INCOME,
+                    **values,
+                }
+                transaction = self.create_transaction(
+                    amount=values["amount"],
+                    type=values["type"],
+                    account=values["account"],
+                    date=values["date"],
+                )
+                _index, row = self.row(self.start(), 4)
+                self.assertNotEqual(row["state"], services.TRANSFER)
+                transaction.delete()
+
+    def test_an_existing_transfer_isnt_matched(self):
+        income = self.create_income(
+            amount=Decimal("10"), account=self.savings, date=date(2026, 11, 5)
+        )
+        income.expenditure_counterpart = self.create_expenditure(
+            amount=Decimal("10"), account=self.bank, date=date(2026, 11, 5)
+        )
+        income.save()
+
+        _index, row = self.row(self.start(), 4)
+
+        self.assertNotEqual(row["state"], services.TRANSFER)
+
+    def test_link_money_out(self):
+        other_half = self.create_income(
+            amount=Decimal("10"), account=self.savings, date=date(2026, 11, 5)
+        )
+        batch = self.start()
+        index, _row = self.row(batch, 4)
+
+        services.commit(batch, {index: (True, str(self.groceries.pk), True)})
+
+        other_half.refresh_from_db()
+        imported = other_half.expenditure_counterpart
+        self.assertEqual(imported.description, "Transfer to Ivan Petrov")
+        self.assertEqual(imported.account, self.account)
+        self.assertIsNone(imported.category)
+        self.assertTrue(imported.is_part_of_transfer)
+
+    def test_link_money_in(self):
+        other_half = self.create_expenditure(
+            amount=Decimal("100"), account=self.bank, date=date(2026, 11, 3)
+        )
+        batch = self.start()
+        index, _row = self.row(batch, 2)
+
+        services.commit(batch, {index: (True, None, True)})
+
+        imported = batch.transactions.get(description="Top-up by *1234")
+        self.assertEqual(imported.expenditure_counterpart, other_half)
+
+    def test_not_linked_unless_asked(self):
+        other_half = self.create_income(
+            amount=Decimal("10"), account=self.savings, date=date(2026, 11, 5)
+        )
+        batch = self.start()
+
+        services.commit(batch, {})
+
+        other_half.refresh_from_db()
+        self.assertIsNone(other_half.expenditure_counterpart)
+
+    def test_the_other_half_paired_meanwhile(self):
+        other_half = self.create_income(
+            amount=Decimal("10"), account=self.savings, date=date(2026, 11, 5)
+        )
+        batch = self.start()
+        index, _row = self.row(batch, 4)
+        meanwhile = self.create_expenditure(amount=Decimal("10"), account=self.bank)
+        other_half.expenditure_counterpart = meanwhile
+        other_half.save()
+
+        services.commit(batch, {index: (True, None, True)})
+
+        other_half.refresh_from_db()
+        self.assertEqual(other_half.expenditure_counterpart, meanwhile)
+
+    def test_balances(self):
+        self.create_income(
+            amount=Decimal("10"), account=self.savings, date=date(2026, 11, 5)
+        )
+        batch = self.start()
+        index, _row = self.row(batch, 4)
+
+        services.commit(batch, {index: (True, None, True)})
+
+        self.savings.refresh_from_db()
+        self.assertEqual(self.balance(), Decimal("40.44"))
+        self.assertEqual(self.savings.balance, Decimal("10"))

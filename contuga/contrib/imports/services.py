@@ -14,6 +14,7 @@ from contuga.contrib.categories import rules
 from contuga.contrib.categories.models import Category, CategoryRule
 from contuga.contrib.receipts.rate_limit import hit_rate_limit
 from contuga.contrib.tags.models import Tag
+from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
 from contuga.contrib.transactions.models import Transaction
 
 from . import parsing
@@ -22,10 +23,12 @@ from .models import ImportBatch, ImportProfile, fingerprints
 NEW = "new"
 DUPLICATE = "duplicate"
 MAYBE_ENTERED = "maybe_entered"
+TRANSFER = "transfer"
 SKIPPED = parsing.SKIPPED
 ERROR = parsing.ERROR
 
 MAYBE_ENTERED_DAYS = 3
+TRANSFER_DAYS = 2
 
 
 class RateLimited(Exception):
@@ -95,6 +98,7 @@ def prepare(batch, mapping=None):
         row["fingerprint"] = fingerprint
 
     classify(batch.account, ok_dicts)
+    find_transfers(batch.account, ok_dicts)
     suggest(batch.author, batch.account, ok_dicts)
 
     batch.rows = rows
@@ -118,6 +122,8 @@ def row_dict(row):
         "is_fee": row.is_fee,
         "fingerprint": None,
         "match": None,
+        "transfer": None,
+        "link": False,
         "category": None,
         "rule": None,
         "tags": [],
@@ -171,6 +177,58 @@ def classify(account, rows):
         }
 
 
+def unpaired(transactions):
+    return transactions.filter(
+        expenditure_counterpart__isnull=True, income_counterpart__isnull=True
+    )
+
+
+def find_transfers(account, rows):
+    """A new row whose opposite, with the same amount, is in another of the
+    user's accounts in the same currency within two days: probably the
+    other half of a transfer. Linking it instead of importing a plain
+    income or expenditure keeps the money from being counted twice."""
+    new = [row for row in rows if row["state"] == NEW]
+    if not new:
+        return
+    dates = [date.fromisoformat(row["date"]) for row in new]
+    window = timedelta(days=TRANSFER_DAYS)
+    candidates = list(
+        unpaired(
+            Transaction.objects.filter(
+                author=account.owner,
+                account__currency=account.currency_id,
+                date__gte=min(dates) - window,
+                date__lte=max(dates) + window,
+            ).exclude(account=account)
+        )
+        .select_related("account")
+        .order_by("date", "created_at")
+    )
+    for row, row_date in zip(new, dates):
+        opposite = EXPENDITURE if row["type"] == INCOME else INCOME
+        match = next(
+            (
+                existing
+                for existing in candidates
+                if existing.type == opposite
+                and existing.amount == Decimal(row["amount"])
+                and abs(existing.date - row_date) <= window
+            ),
+            None,
+        )
+        if match is None:
+            continue
+        candidates.remove(match)
+        row["state"] = TRANSFER
+        row["transfer"] = {
+            "pk": str(match.pk),
+            "account": match.account.name,
+            "date": match.date.isoformat(),
+            "description": match.description,
+        }
+
+
 def suggest(user, account, rows):
     rule_set = rules.RuleSet(user)
     for row in rows:
@@ -200,8 +258,8 @@ def importable(row):
 @db_transaction.atomic
 def commit(batch, choices, tag_name=""):
     """Imports the chosen rows: choices maps a row's index to (include,
-    category id or None). Rows imported since the preview are left out.
-    Returns the transactions created."""
+    category id or None, link as a transfer). Rows imported since the
+    preview are left out. Returns the transactions created."""
     batch = ImportBatch.objects.select_for_update().get(pk=batch.pk)
     if batch.status != ImportBatch.DRAFT:
         raise ValueError("Only a draft can be imported.")
@@ -212,9 +270,13 @@ def commit(batch, choices, tag_name=""):
     }
     chosen = []
     for index, row in enumerate(batch.rows):
-        include, category_id = choices.get(index, (row["include"], row["category"]))
+        include, category_id, link = choices.get(
+            index, (row["include"], row["category"], row["link"])
+        )
         if include and importable(row):
-            chosen.append((row, fitting(categories.get(category_id), row["type"])))
+            row = {**row, "link": bool(link and row["transfer"])}
+            category = None if row["link"] else categories.get(category_id)
+            chosen.append((row, fitting(category, row["type"])))
 
     known = set(
         Transaction.objects.filter(
@@ -240,6 +302,7 @@ def commit(batch, choices, tag_name=""):
             for row, category in chosen
         ]
     )
+    link_transfers(user, created, chosen)
     add_tags(user, created, chosen, tag_name)
     record_rule_hits(chosen)
     recalculate_balances(user)
@@ -257,6 +320,27 @@ def commit(batch, choices, tag_name=""):
     batch.rows = []
     batch.save()
     return created
+
+
+def link_transfers(user, created, chosen):
+    """Pairs each row the user linked with the other half of the transfer,
+    if that is still unpaired."""
+    for transaction, (row, _category) in zip(created, chosen):
+        if not row["link"]:
+            continue
+        other = unpaired(
+            Transaction.objects.filter(author=user, pk=row["transfer"]["pk"])
+        ).first()
+        if other is None or other.type == transaction.type:
+            continue
+        if transaction.type == INCOME:
+            Transaction.objects.filter(pk=transaction.pk).update(
+                expenditure_counterpart=other
+            )
+        else:
+            Transaction.objects.filter(pk=other.pk).update(
+                expenditure_counterpart=transaction
+            )
 
 
 def fitting(category, transaction_type):

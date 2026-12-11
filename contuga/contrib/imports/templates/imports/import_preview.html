@@ -15,6 +15,7 @@
       <p id="importSummary">
         {% with counts=batch.counts %}
           {% blocktrans count count=counts.new|default:0 %}{{ count }} new{% plural %}{{ count }} new{% endblocktrans %}
+          {% if counts.transfer %} · {% blocktrans count count=counts.transfer %}{{ count }} looks like a transfer{% plural %}{{ count }} look like transfers{% endblocktrans %}{% endif %}
           {% if counts.maybe_entered %} · {% blocktrans count count=counts.maybe_entered %}{{ count }} maybe entered already{% plural %}{{ count }} maybe entered already{% endblocktrans %}{% endif %}
           {% if counts.duplicate %} · {% blocktrans count count=counts.duplicate %}{{ count }} imported before{% plural %}{{ count }} imported before{% endblocktrans %}{% endif %}
           {% if counts.skipped %} · {% blocktrans count count=counts.skipped %}{{ count }} skipped{% plural %}{{ count }} skipped{% endblocktrans %}{% endif %}
@@ -50,6 +51,19 @@
                   {% if row.state == 'maybe_entered' %}
                     <div class="small text-warning-emphasis">
                       {% blocktrans with date=row.match.date description=row.match.description|default:"—" %}Maybe entered already: {{ description }} on {{ date }}{% endblocktrans %}
+                    </div>
+                  {% endif %}
+                  {% if row.state == 'transfer' %}
+                    <div class="small mt-1">
+                      {% if row.type == 'income' %}
+                        {% blocktrans with account=row.transfer.account date=row.transfer.date %}Looks like a transfer from {{ account }} on {{ date }}.{% endblocktrans %}
+                      {% else %}
+                        {% blocktrans with account=row.transfer.account date=row.transfer.date %}Looks like a transfer to {{ account }} on {{ date }}.{% endblocktrans %}
+                      {% endif %}
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="link_{{ index }}" id="link_{{ index }}"{% if row.link %} checked{% endif %}>
+                        <label class="form-check-label" for="link_{{ index }}">{% trans "Link as a transfer, so it isn't counted as income or spending" %}</label>
+                      </div>
                     </div>
                   {% endif %}
                   {% if row.status == 'ok' and row.state != 'duplicate' %}

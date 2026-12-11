@@ -143,6 +143,7 @@ class ImportPreviewView(BatchMixin, generic.TemplateView):
             index: (
                 f"include_{index}" in request.POST,
                 request.POST.get(f"category_{index}") or None,
+                f"link_{index}" in request.POST,
             )
             for index, row in enumerate(self.batch.rows)
             if services.importable(row)
