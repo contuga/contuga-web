@@ -27,7 +27,7 @@ from rest_framework.routers import DefaultRouter
 from contuga.contrib.accounts.views import AccountViewSet
 from contuga.contrib.analytics.views import AnalyticsViewSet
 from contuga.contrib.budgets.views import BudgetViewSet
-from contuga.contrib.categories.views import CategoryViewSet
+from contuga.contrib.categories.views import CategoryRuleViewSet, CategoryViewSet
 from contuga.contrib.currencies.views import CurrencyViewSet, ExchangeRateViewSet
 from contuga.contrib.receipts.views import AIProviderCredentialViewSet
 from contuga.contrib.settings.views import SettingsViewSet
@@ -43,6 +43,7 @@ router.register(r"currencies", CurrencyViewSet, basename="currency")
 router.register(r"exchange-rates", ExchangeRateViewSet, basename="exchange-rate")
 router.register(r"accounts", AccountViewSet, basename="account")
 router.register(r"categories", CategoryViewSet, basename="category")
+router.register(r"category-rules", CategoryRuleViewSet, basename="category-rule")
 router.register(r"tags", TagViewSet, basename="tag")
 router.register(r"users", UserViewSet, basename="user")
 router.register(r"settings", SettingsViewSet, basename="settings")

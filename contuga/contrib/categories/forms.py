@@ -4,9 +4,8 @@ from django.utils.translation import gettext_lazy as _
 
 from contuga.contrib.accounts.models import Account
 from contuga.contrib.tags.models import Tag
-from contuga.contrib.transactions.models import Transaction
 
-from . import constants
+from . import constants, rules
 from .models import Category, CategoryRule
 
 
@@ -101,23 +100,4 @@ class ApplyRulesForm(forms.Form):
     )
 
     def transactions(self, user):
-        """The transactions the rules may change, transfers excepted."""
-        transactions = (
-            Transaction.objects.filter(
-                author=user,
-                expenditure_counterpart__isnull=True,
-                income_counterpart__isnull=True,
-            )
-            .exclude(description="")
-            .select_related("account", "category")
-            .prefetch_related("tags")
-            .order_by("-date", "-created_at")
-        )
-        data = self.cleaned_data
-        if data["date_from"]:
-            transactions = transactions.filter(date__gte=data["date_from"])
-        if data["date_to"]:
-            transactions = transactions.filter(date__lte=data["date_to"])
-        if not data["replace"]:
-            transactions = transactions.filter(category__isnull=True)
-        return transactions
+        return rules.candidates(user, **self.cleaned_data)

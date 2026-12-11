@@ -58,6 +58,29 @@ def record_hits(rules):
         )
 
 
+def candidates(user, date_from=None, date_to=None, replace=False):
+    """The transactions the rules may change, transfers excepted: only
+    uncategorised ones unless replace is set."""
+    transactions = (
+        Transaction.objects.filter(
+            author=user,
+            expenditure_counterpart__isnull=True,
+            income_counterpart__isnull=True,
+        )
+        .exclude(description="")
+        .select_related("account", "category")
+        .prefetch_related("tags")
+        .order_by("-date", "-created_at")
+    )
+    if date_from:
+        transactions = transactions.filter(date__gte=date_from)
+    if date_to:
+        transactions = transactions.filter(date__lte=date_to)
+    if not replace:
+        transactions = transactions.filter(category__isnull=True)
+    return transactions
+
+
 @dataclass
 class Change:
     transaction: Transaction

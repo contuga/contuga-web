@@ -5,7 +5,12 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils.translation import ngettext
 from django.views import generic
-from rest_framework import permissions, viewsets
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import permissions
+from rest_framework import serializers as drf_serializers
+from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
 from contuga import views
 from contuga.mixins import OnlyAuthoredByCurrentUserMixin
@@ -246,3 +251,76 @@ class CategoryViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
+
+
+class CategoryRuleViewSet(viewsets.ModelViewSet):
+    """Rules that suggest a category and tags from a transaction's
+    description. Manual rules come first, by priority, then the ones
+    learned from receipts."""
+
+    serializer_class = serializers.CategoryRuleSerializer
+    permission_classes = (permissions.IsAuthenticated,)
+    http_method_names = ("get", "post", "put", "patch", "delete")
+
+    def get_queryset(self):
+        # drf-spectacular introspects views with an anonymous user.
+        if getattr(self, "swagger_fake_view", False):
+            return models.CategoryRule.objects.none()
+        return (
+            models.CategoryRule.objects.filter(author=self.request.user)
+            # "manual" sorts after "learned"; the manual rules come first.
+            .order_by("-source", "priority", "created_at").prefetch_related("tags")
+        )
+
+    def perform_create(self, serializer):
+        extra = {}
+        if "priority" not in serializer.validated_data:
+            extra["priority"] = rules.next_priority(self.request.user)
+        serializer.save(author=self.request.user, **extra)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("description", str, required=True),
+            OpenApiParameter(
+                "transaction_type", str, required=True, enum=["income", "expenditure"]
+            ),
+            OpenApiParameter("account", str, description="The account's id."),
+            OpenApiParameter("amount", float),
+        ],
+        responses=serializers.SuggestRuleSerializer,
+    )
+    @action(detail=False)
+    def suggest(self, request):
+        """The rule that categorises a transaction with these details."""
+        form = forms.SuggestRuleForm(request.user, request.query_params)
+        if not form.is_valid():
+            raise drf_serializers.ValidationError(form.errors)
+        rule = rules.match(request.user, **form.cleaned_data)
+        return Response(
+            serializers.SuggestRuleSerializer(
+                {"rule": rule}, context=self.get_serializer_context()
+            ).data
+        )
+
+    @extend_schema(
+        request=serializers.ApplyRulesSerializer,
+        responses=serializers.AppliedRulesSerializer,
+    )
+    @action(detail=False, methods=["post"])
+    def apply(self, request):
+        """Categorises existing transactions by the rules. Transfers and
+        transactions without a description are left alone."""
+        params = serializers.ApplyRulesSerializer(data=request.data)
+        params.is_valid(raise_exception=True)
+        dry_run = params.validated_data.pop("dry_run")
+        changes = rules.plan(
+            request.user, rules.candidates(request.user, **params.validated_data)
+        )
+        if not dry_run:
+            rules.apply(changes)
+        return Response(
+            serializers.AppliedRulesSerializer(
+                {"applied": not dry_run, "changes": changes},
+                context=self.get_serializer_context(),
+            ).data
+        )

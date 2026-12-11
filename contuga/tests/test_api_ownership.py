@@ -6,6 +6,7 @@ from rest_framework.test import APIClient, APITestCase
 
 from contuga.contrib.accounts.models import Account
 from contuga.contrib.budgets.models import Budget
+from contuga.contrib.categories.models import CategoryRule
 from contuga.contrib.currencies.models import ExchangeRate
 from contuga.contrib.transactions.models import Transaction
 from contuga.mixins import TestMixin
@@ -138,6 +139,30 @@ class APIOwnershipTestCase(APITestCase, TestMixin):
                 self.assert_rejected(response, field)
 
         self.assertFalse(Budget.objects.exists())
+
+    def test_category_rules(self):
+        valid = {
+            "pattern": "lidl",
+            "transaction_type": "all",
+            "category": self.mine("category", self.category),
+        }
+        cases = {
+            "category": self.their("category"),
+            "account": self.their("account"),
+            "tags": [self.their("tag")],
+        }
+
+        for field, value in cases.items():
+            with self.subTest(field):
+                response = self.client.post(
+                    reverse("category-rule-list"),
+                    {**valid, field: value},
+                    format="json",
+                )
+
+                self.assert_rejected(response, field)
+
+        self.assertFalse(CategoryRule.objects.exists())
 
     def test_exchange_rates(self):
         valid = {
