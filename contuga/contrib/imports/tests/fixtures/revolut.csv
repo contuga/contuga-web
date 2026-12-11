@@ -1,0 +1,10 @@
+Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance
+Deposit,Current,2026-11-03 21:03:05,2026-11-03 21:03:07,Top-up by *1234,100.00,0.00,EUR,COMPLETED,100.00
+Card Payment,Current,2026-11-04 10:00:00,2026-11-05 04:00:00,Lidl,-22.36,0.00,EUR,COMPLETED,77.64
+Transfer,Current,2026-11-05 12:00:00,2026-11-05 12:00:01,Transfer to Ivan Petrov,-10.00,0.00,EUR,COMPLETED,67.64
+Card Payment,Current,2026-11-06 09:00:00,,Coffee Corner,-3.50,0.00,EUR,PENDING,
+Exchange,Current,2026-11-07 09:00:00,2026-11-07 09:00:00,Exchanged to USD,-20.00,0.20,EUR,COMPLETED,47.44
+Transfer,Savings,2026-11-07 09:30:00,2026-11-07 09:30:00,To Savings,5.00,0.00,EUR,COMPLETED,5.00
+Card Payment,Current,2026-11-08 18:00:00,2026-11-08 18:00:00,Coffee Corner,-3.50,0.00,EUR,COMPLETED,43.94
+Card Payment,Current,2026-11-08 18:30:00,2026-11-08 18:30:00,Coffee Corner,-3.50,0.00,EUR,COMPLETED,40.44
+Card Payment,Current,2026-11-09 11:00:00,,Refused Shop,-50.00,0.00,EUR,DECLINED,

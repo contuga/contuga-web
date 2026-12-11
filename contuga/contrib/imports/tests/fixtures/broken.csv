@@ -1,0 +1,7 @@
+Date;Description;Debit;Credit
+01.11.2026;Fine;10,00;
+31.11.2026;Bad date;10,00;
+02.11.2026;Both;10,00;5,00
+03.11.2026;Not a number;ten;
+04.11.2026;Neither;;
+05.11.2026;Too precise;1,005;
