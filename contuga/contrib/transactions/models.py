@@ -74,11 +74,28 @@ class Transaction(TimestampModel):
     )
     description = models.CharField(_("Description"), max_length=1000, blank=True)
     date = models.DateField(_("Date"), default=timezone.localdate, db_index=True)
+    import_batch = models.ForeignKey(
+        "imports.ImportBatch",
+        related_name="transactions",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+    )
+    import_fingerprint = models.CharField(
+        max_length=64, null=True, blank=True, editable=False
+    )
 
     objects = managers.TransactionManager()
 
     class Meta:
         ordering = ["-date", "-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["account", "import_fingerprint"],
+                name="unique_import_fingerprint_per_account",
+            )
+        ]
         verbose_name = _("Transaction")
         verbose_name_plural = _("Transactions")
 

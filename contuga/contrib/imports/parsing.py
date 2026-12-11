@@ -173,6 +173,9 @@ class ParsedRow:
     reference: str = ""
     is_fee: bool = False
     balance: Decimal = None
+    # The row as the file has it, whatever the user's language: for the
+    # fingerprint.
+    key: str = ""
 
 
 @dataclass
@@ -472,6 +475,7 @@ def parse_row(line, row, mapping, currency_code):
         description=" ".join(description.split())[:MAX_DESCRIPTION],
         reference=cell(row, mapping.reference)[:100],
         balance=balance,
+        key=normalize_text(description),
     )
 
 
@@ -511,6 +515,7 @@ def parse_fee(line, row, mapping, parsed):
         ],
         reference=parsed.reference,
         is_fee=True,
+        key=f"fee {parsed.key}",
     )
 
 

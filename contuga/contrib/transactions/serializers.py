@@ -15,7 +15,7 @@ class TransactionSerializer(
 
     class Meta:
         model = Transaction
-        exclude = ("receipt",)
+        exclude = ("receipt", "import_batch", "import_fingerprint")
         extra_kwargs = {"author": {"read_only": True}, "tags": {"required": False}}
 
     @extend_schema_field(OpenApiTypes.URI)
