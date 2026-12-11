@@ -12,6 +12,11 @@ from contuga.models import TimestampModel
 
 UNDO_DAYS = 30
 DRAFT_HOURS = 24
+STATUS_CHOICES = (
+    ("draft", _("Draft")),
+    ("imported", _("Imported")),
+    ("undone", _("Undone")),
+)
 
 
 class ImportProfile(TimestampModel):
@@ -46,11 +51,7 @@ class ImportBatch(TimestampModel):
     DRAFT = "draft"
     IMPORTED = "imported"
     UNDONE = "undone"
-    STATUS_CHOICES = (
-        (DRAFT, _("Draft")),
-        (IMPORTED, _("Imported")),
-        (UNDONE, _("Undone")),
-    )
+    STATUS_CHOICES = STATUS_CHOICES
 
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,

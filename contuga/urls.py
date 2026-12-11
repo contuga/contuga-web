@@ -29,6 +29,7 @@ from contuga.contrib.analytics.views import AnalyticsViewSet
 from contuga.contrib.budgets.views import BudgetViewSet
 from contuga.contrib.categories.views import CategoryRuleViewSet, CategoryViewSet
 from contuga.contrib.currencies.views import CurrencyViewSet, ExchangeRateViewSet
+from contuga.contrib.imports.views import ImportBatchViewSet
 from contuga.contrib.receipts.views import AIProviderCredentialViewSet
 from contuga.contrib.settings.views import SettingsViewSet
 from contuga.contrib.tags.views import TagViewSet
@@ -52,6 +53,7 @@ router.register(
 )
 router.register(r"analytics", AnalyticsViewSet, basename="analytics")
 router.register(r"budgets", BudgetViewSet, basename="budget")
+router.register(r"imports", ImportBatchViewSet, basename="import")
 
 urlpatterns = i18n_patterns(
     path("categories/", include(("contuga.contrib.categories.urls", "categories"))),

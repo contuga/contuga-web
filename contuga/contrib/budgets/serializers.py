@@ -29,9 +29,7 @@ class BudgetMonthSerializer(serializers.Serializer):
     ratio = serializers.DecimalField(
         max_digits=7, decimal_places=1, help_text="Spent as a percentage of amount."
     )
-    status = serializers.ChoiceField(
-        choices=[utils.ON_TRACK, utils.NEARLY_SPENT, utils.OVER]
-    )
+    status = serializers.ChoiceField(choices=utils.STATUSES)
 
 
 class BudgetHistorySerializer(serializers.Serializer):

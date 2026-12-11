@@ -5,12 +5,21 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views import generic
+from drf_spectacular.utils import extend_schema
+from rest_framework import exceptions
+from rest_framework import mixins as mixins_drf
+from rest_framework import permissions
+from rest_framework import serializers as drf_serializers
+from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.response import Response
 
 from contuga.contrib.categories import constants as category_constants
 from contuga.contrib.categories.models import Category
 from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
 
-from . import forms, parsing, services
+from . import forms, parsing, serializers, services
 from .models import ImportBatch
 
 SAMPLE_ROWS = 10
@@ -202,3 +211,104 @@ class ImportUndoView(BatchMixin, generic.TemplateView):
             % {"count": deleted},
         )
         return redirect(self.batch)
+
+
+class ImportBatchViewSet(
+    mixins_drf.CreateModelMixin,
+    mixins_drf.ListModelMixin,
+    mixins_drf.RetrieveModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Bank statement imports. Create one by uploading a CSV file for an
+    account; it starts as a draft with every row read and marked. Set the
+    columns with mapping when they couldn't be guessed, then commit."""
+
+    serializer_class = serializers.ImportBatchSerializer
+    permission_classes = (permissions.IsAuthenticated,)
+    parser_classes = (MultiPartParser, FormParser, JSONParser)
+
+    def get_queryset(self):
+        # drf-spectacular introspects views with an anonymous user.
+        if getattr(self, "swagger_fake_view", False):
+            return ImportBatch.objects.none()
+        return ImportBatch.objects.filter(author=self.request.user).select_related(
+            "account__currency"
+        )
+
+    def perform_create(self, serializer):
+        data = serializer.validated_data
+        try:
+            serializer.instance = services.start(
+                self.request.user, data["account"], data["file"]
+            )
+        except parsing.ParseError as error:
+            raise drf_serializers.ValidationError({"file": [str(error)]})
+        except services.RateLimited:
+            raise exceptions.Throttled()
+
+    def get_draft(self):
+        batch = self.get_object()
+        if batch.status != ImportBatch.DRAFT:
+            raise drf_serializers.ValidationError(_("Only a draft can be changed."))
+        return batch
+
+    def respond(self, batch):
+        return Response(self.get_serializer(batch).data)
+
+    @extend_schema(
+        request=serializers.MappingSerializer,
+        responses=serializers.ImportBatchSerializer,
+    )
+    @action(detail=True, methods=["post"])
+    def mapping(self, request, pk=None):
+        """Which column holds what; the rows are read again."""
+        batch = self.get_draft()
+        params = serializers.MappingSerializer(
+            data=request.data, context={"table": services.get_table(batch)}
+        )
+        params.is_valid(raise_exception=True)
+        mapping = parsing.Mapping(
+            **params.validated_data, preset=services.get_mapping(batch).preset
+        )
+        return self.respond(services.prepare(batch, mapping))
+
+    @extend_schema(
+        request=serializers.CommitSerializer,
+        responses=serializers.ImportBatchSerializer,
+    )
+    @action(detail=True, methods=["post"])
+    def commit(self, request, pk=None):
+        """Imports the rows."""
+        batch = self.get_draft()
+        if not batch.rows:
+            raise drf_serializers.ValidationError(_("Choose the columns first."))
+        params = serializers.CommitSerializer(data=request.data)
+        params.is_valid(raise_exception=True)
+        choices = {
+            row["index"]: (
+                row["include"],
+                str(row["category"]) if row.get("category") else None,
+                row["link"],
+            )
+            for row in params.validated_data.get("rows", [])
+        }
+        try:
+            services.commit(batch, choices, params.validated_data.get("tag", ""))
+        except ValueError as error:
+            raise drf_serializers.ValidationError(str(error))
+        batch.refresh_from_db()
+        return self.respond(batch)
+
+    @extend_schema(request=None, responses=serializers.ImportBatchSerializer)
+    @action(detail=True, methods=["post"])
+    def undo(self, request, pk=None):
+        """Deletes the import's transactions, within 30 days."""
+        batch = self.get_object()
+        try:
+            services.undo(batch)
+        except ValueError:
+            raise drf_serializers.ValidationError(
+                _("This import can no longer be undone.")
+            )
+        batch.refresh_from_db()
+        return self.respond(batch)

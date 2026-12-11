@@ -14,6 +14,7 @@ from .models import Budget
 ON_TRACK = "on_track"
 NEARLY_SPENT = "nearly_spent"
 OVER = "over"
+STATUSES = [ON_TRACK, NEARLY_SPENT, OVER]
 
 NEARLY_SPENT_FROM = Decimal("0.8")
 HISTORY_MONTHS = 6

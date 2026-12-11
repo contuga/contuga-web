@@ -169,6 +169,8 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {
         "ReceiptProviderEnum": "contuga.contrib.receipts.constants.PROVIDER_CHOICES",
+        "ImportStatusEnum": "contuga.contrib.imports.models.STATUS_CHOICES",
+        "BudgetStatusEnum": "contuga.contrib.budgets.utils.STATUSES",
     },
 }
 
