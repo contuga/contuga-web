@@ -7,10 +7,10 @@ from django.test import TestCase
 from django.utils import translation
 
 from contuga.contrib.categories.constants import ALL, EXPENDITURE, INCOME
+from contuga.contrib.categories.models import CategoryRule
 from contuga.mixins import TestMixin
 
 from ..extractors.base import ParsedReceipt
-from ..models import MerchantCategoryRule
 from ..suggestions import (
     build_form_suggestion,
     build_receipt_context,
@@ -22,6 +22,16 @@ TODAY = datetime.date(2026, 11, 28)
 
 def receipt(**kwargs):
     return ParsedReceipt(**kwargs)
+
+
+def learn(user, merchant, category):
+    return CategoryRule.objects.create(
+        author=user,
+        pattern=merchant,
+        match_type=CategoryRule.EQUALS,
+        category=category,
+        source=CategoryRule.LEARNED,
+    )
 
 
 @mock.patch("django.utils.timezone.localdate", return_value=TODAY)
@@ -381,9 +391,7 @@ class CategorySettingTests(TestCase, TestMixin):
         self.assertNotIn("category", self.suggest()["fields"])
 
     def test_off_ignores_learned_categories(self, localdate):
-        MerchantCategoryRule.objects.create(
-            user=self.user, merchant="lidl", category=self.category
-        )
+        learn(self.user, "lidl", self.category)
         self.settings.receipt_fill_category = False
         self.settings.save()
         fields = self.suggest(merchant="Lidl")["fields"]
@@ -392,9 +400,7 @@ class CategorySettingTests(TestCase, TestMixin):
 
     def test_learned_category_wins(self, localdate):
         learned = self.create_category(name="Learned", transaction_type=EXPENDITURE)
-        MerchantCategoryRule.objects.create(
-            user=self.user, merchant="lidl", category=learned
-        )
+        learn(self.user, "lidl", learned)
         result = self.suggest(merchant="LIDL  ", category_id=str(self.category.pk))
         self.assertEqual(result["fields"]["category"], str(learned.pk))
         self.assertEqual(result["fields"]["receipt_merchant"], "LIDL")
@@ -402,9 +408,7 @@ class CategorySettingTests(TestCase, TestMixin):
 
     def test_merchant_tag_is_the_key(self, localdate):
         learned = self.create_category(name="Learned", transaction_type=EXPENDITURE)
-        MerchantCategoryRule.objects.create(
-            user=self.user, merchant="lidl", category=learned
-        )
+        learn(self.user, "lidl", learned)
         fields = self.suggest(
             merchant="LIDL BULGARIA EOOD",
             merchant_tag="Lidl",
@@ -415,9 +419,7 @@ class CategorySettingTests(TestCase, TestMixin):
 
     def test_learned_category_no_longer_for_expenditures_is_ignored(self, localdate):
         income = self.create_category(name="Income", transaction_type=INCOME)
-        MerchantCategoryRule.objects.create(
-            user=self.user, merchant="lidl", category=income
-        )
+        learn(self.user, "lidl", income)
         fields = self.suggest(merchant="Lidl", category_id=str(self.category.pk))[
             "fields"
         ]

@@ -160,6 +160,9 @@ class CategoryRule(TimestampModel):
         normalised with normalize_text."""
         if self.transaction_type not in (constants.ALL, transaction_type):
             return False
+        # The category's type can change after the rule was made.
+        if self.category.transaction_type not in (constants.ALL, transaction_type):
+            return False
         if self.account_id and (account is None or account.pk != self.account_id):
             return False
         if self.amount_min is not None and (amount is None or amount < self.amount_min):

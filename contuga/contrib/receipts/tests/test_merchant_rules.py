@@ -2,10 +2,10 @@ from django.test import TestCase
 from django.urls import reverse
 
 from contuga.contrib.categories.constants import EXPENDITURE, INCOME
+from contuga.contrib.categories.models import CategoryRule
 from contuga.mixins import TestMixin
 
 from ..merchant_rules import learned_category, normalize_merchant, remember_category
-from ..models import MerchantCategoryRule
 
 
 class MerchantRuleTests(TestCase, TestMixin):
@@ -25,19 +25,27 @@ class MerchantRuleTests(TestCase, TestMixin):
 
         remember_category(self.user, " lidl ", self.home)
         self.assertEqual(learned_category(self.user, "Lidl"), self.home)
-        self.assertEqual(MerchantCategoryRule.objects.count(), 1)
+        self.assertEqual(CategoryRule.objects.count(), 1)
 
     def test_blank_merchant_or_category_is_ignored(self):
         remember_category(self.user, "  ", self.food)
         remember_category(self.user, "Lidl", None)
-        self.assertFalse(MerchantCategoryRule.objects.exists())
+        self.assertFalse(CategoryRule.objects.exists())
         self.assertIsNone(learned_category(self.user, ""))
 
     def test_other_users_category_is_ignored(self):
         other = self.create_user(email="other@example.com")
         theirs = self.create_category(author=other, transaction_type=EXPENDITURE)
         remember_category(self.user, "Lidl", theirs)
-        self.assertFalse(MerchantCategoryRule.objects.exists())
+        self.assertFalse(CategoryRule.objects.exists())
+
+    def test_a_manual_rule_wins_over_a_learned_one(self):
+        remember_category(self.user, "Lidl Sofia", self.food)
+        CategoryRule.objects.create(
+            author=self.user, pattern="lidl", category=self.home
+        )
+
+        self.assertEqual(learned_category(self.user, "Lidl Sofia"), self.home)
 
     def test_rules_are_per_user(self):
         other = self.create_user(email="other@example.com")
@@ -67,9 +75,10 @@ class LearnOnSaveTests(TestCase, TestMixin):
 
     def test_create_learns_the_category(self):
         self.post(reverse("transactions:create"), receipt_merchant="Lidl")
-        rule = MerchantCategoryRule.objects.get()
+        rule = CategoryRule.objects.get()
         self.assertEqual(
-            (rule.user, rule.merchant, rule.category), (self.user, "lidl", self.food)
+            (rule.author, rule.pattern, rule.category, rule.source, rule.match_type),
+            (self.user, "lidl", self.food, CategoryRule.LEARNED, CategoryRule.EQUALS),
         )
 
     def test_update_relearns_the_category(self):
@@ -81,11 +90,11 @@ class LearnOnSaveTests(TestCase, TestMixin):
             category=home.pk,
             receipt_merchant="Lidl",
         )
-        self.assertEqual(MerchantCategoryRule.objects.get().category, home)
+        self.assertEqual(CategoryRule.objects.get().category, home)
 
     def test_without_merchant_nothing_is_learned(self):
         self.post(reverse("transactions:create"))
-        self.assertFalse(MerchantCategoryRule.objects.exists())
+        self.assertFalse(CategoryRule.objects.exists())
 
     def test_income_is_not_learned(self):
         salary = self.create_category(name="Salary", transaction_type=INCOME)
@@ -95,4 +104,4 @@ class LearnOnSaveTests(TestCase, TestMixin):
             category=salary.pk,
             receipt_merchant="Lidl",
         )
-        self.assertFalse(MerchantCategoryRule.objects.exists())
+        self.assertFalse(CategoryRule.objects.exists())
