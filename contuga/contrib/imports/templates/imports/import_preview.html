@@ -10,7 +10,7 @@
       <h1>{% trans "Check the rows" %}</h1>
       <p class="text-muted">
         {{ batch.file_name }} → {{ batch.account }}
-        · <a href="{% url 'imports:mapping' batch.pk %}">{% trans "Change the columns" %}</a>
+        {% if batch.table %}· <a href="{% url 'imports:mapping' batch.pk %}">{% trans "Change the columns" %}</a>{% endif %}
       </p>
       <p id="importSummary">
         {% with counts=batch.counts %}
@@ -43,7 +43,7 @@
                     {% endif %}
                   </div>
                   <div class="small text-muted">
-                    {% trans "Line" %} {{ row.line }}{% if row.date %} · {{ row.date }}{% endif %}
+                    {% if row.line %}{% trans "Line" %} {{ row.line }}{% endif %}{% if row.line and row.date %} · {% endif %}{{ row.date|default:"" }}
                     {% if row.state == 'duplicate' %}· <span class="badge bg-secondary">{% trans "Imported before" %}</span>{% endif %}
                     {% if row.state == 'skipped' %}· {{ row.message }}{% endif %}
                     {% if row.state == 'error' %}· <span class="text-danger">{{ row.message }}</span>{% endif %}

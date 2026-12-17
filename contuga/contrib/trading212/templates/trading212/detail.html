@@ -1,0 +1,116 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}Trading 212{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-lg-8">
+      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+        <h1>Trading 212</h1>
+        <button type="button" class="btn btn-primary" id="sync" data-url="{% url 'trading212:sync' %}">
+          <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+          {% trans "Sync" context "verb" %}
+        </button>
+      </div>
+      {% csrf_token %}
+      <p class="text-muted" id="syncStatus" role="status">
+        {% if connection.last_synced_at %}
+          {% blocktrans with when=connection.last_synced_at %}Last synced: {{ when }}{% endblocktrans %}
+        {% else %}
+          {% trans "Not synced yet. The first sync can take a few minutes, because Trading 212 limits how fast the history can be read." %}
+        {% endif %}
+      </p>
+      <div class="alert alert-danger d-none" id="syncError" role="alert"></div>
+
+      {% if connection.total is not None %}
+        <h2 class="h4">{% trans "Value" %}</h2>
+        <dl class="row" id="snapshot">
+          <dt class="col-6 col-md-4">{% trans "Total" %}</dt>
+          <dd class="col-6 col-md-8">{{ connection.total }} {{ connection.currency_code }}</dd>
+          <dt class="col-6 col-md-4">{% trans "Free cash" %}</dt>
+          <dd class="col-6 col-md-8">{{ connection.free }} {{ connection.currency_code }}</dd>
+          <dt class="col-6 col-md-4">{% trans "Invested" %}</dt>
+          <dd class="col-6 col-md-8">{{ connection.invested }} {{ connection.currency_code }}</dd>
+          <dt class="col-6 col-md-4">{% trans "Unrealised profit or loss" %}</dt>
+          <dd class="col-6 col-md-8 {% if connection.profit < 0 %}text-danger{% else %}text-success{% endif %}">{{ connection.profit }} {{ connection.currency_code }}</dd>
+        </dl>
+        <p class="small text-muted">{% trans "Investments aren't part of your account balances or reports. Those only include money that moved: deposits, withdrawals, interest, fees and dividends." %}</p>
+      {% endif %}
+
+      {% if drafts %}
+        <h2 class="h4 mt-4">{% trans "Ready to import" %}</h2>
+        <ul class="list-group" id="drafts">
+          {% for batch in drafts %}
+            <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+              <span class="min-w-0 text-break">{{ batch.file_name }} → {{ batch.account }}</span>
+              <a class="btn btn-sm btn-outline-primary text-nowrap" href="{{ batch.get_absolute_url }}">{% trans "Check and import" %}</a>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="small text-muted mt-2">
+          {% trans "Rows you leave out of an import aren't offered again." %}
+          <a href="{% url 'categories:rules' %}">{% trans "Add category rules first to fill in the categories." %}</a>
+        </p>
+      {% endif %}
+
+      {% if currencies %}
+        <h2 class="h4 mt-4">{% trans "Accounts" %}</h2>
+        <table class="table" id="currencies">
+          <tbody>
+            {% for currency in currencies %}
+              <tr>
+                <th scope="row">{{ currency.code }}</th>
+                <td>{{ currency.account|default:_("Not imported") }}</td>
+                <td class="text-end">{% blocktrans count count=currency.waiting %}{{ count }} waiting{% plural %}{{ count }} waiting{% endblocktrans %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <a class="btn btn-outline-primary" href="{% url 'trading212:accounts' %}">{% trans "Choose accounts" %}</a>
+      {% endif %}
+
+      <p class="mt-4">
+        <a href="{% url 'trading212:connect' %}">{% trans "Replace the API key" %}</a> ·
+        <a class="text-danger" href="{% url 'trading212:disconnect' %}">{% trans "Disconnect" %}</a>
+      </p>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block js %}
+{{ block.super }}
+<script type="text/javascript">
+  jQuery(function($) {
+    var $button = $("#sync");
+    var $error = $("#syncError");
+    var progress = "{% trans 'Syncing. Entries read so far:' as msg %}{{ msg|escapejs }}";
+    var genericError = "{% trans 'The sync stopped. Please try again; it continues where it left off.' as msg %}{{ msg|escapejs }}";
+
+    function next(data) {
+      data.csrfmiddlewaretoken = $("input[name=csrfmiddlewaretoken]").val();
+      $.ajax({url: $button.data("url"), method: "POST", data: data, dataType: "json"})
+        .done(function(response) {
+          if (response.done) {
+            window.location.reload();
+            return;
+          }
+          $("#syncStatus").text(progress + " " + response.count);
+          setTimeout(function() { next({}); }, response.wait * 1000);
+        })
+        .fail(function(xhr) {
+          $error.text((xhr.responseJSON && xhr.responseJSON.error) || genericError).removeClass("d-none");
+          $button.prop("disabled", false).find(".spinner-border").addClass("d-none");
+        });
+    }
+
+    $button.on("click", function() {
+      $error.addClass("d-none");
+      $button.prop("disabled", true).find(".spinner-border").removeClass("d-none");
+      next({start: 1});
+    });
+  });
+</script>
+{% endblock %}

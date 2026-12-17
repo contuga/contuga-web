@@ -97,12 +97,19 @@ def prepare(batch, mapping=None):
     for row, fingerprint in zip(ok_dicts, fingerprints(batch.account, readable)):
         row["fingerprint"] = fingerprint
 
-    classify(batch.account, ok_dicts)
-    find_transfers(batch.account, ok_dicts)
-    suggest(batch.author, batch.account, ok_dicts)
+    batch.warnings = result.warnings
+    return review(batch, rows, ok_dicts)
+
+
+def review(batch, rows, transferable):
+    """Marks the rows for the preview and saves the draft. Only the
+    transferable ones are compared with the user's other accounts."""
+    readable = [row for row in rows if row["status"] == parsing.OK]
+    classify(batch.account, readable)
+    find_transfers(batch.account, transferable)
+    suggest(batch.author, batch.account, readable)
 
     batch.rows = rows
-    batch.warnings = result.warnings
     batch.counts = count(rows)
     batch.save()
     return batch
@@ -307,11 +314,12 @@ def commit(batch, choices, tag_name=""):
     record_rule_hits(chosen)
     recalculate_balances(user)
 
-    header = batch.table[batch.mapping.get("header_row", 0)]
-    ImportProfile.objects.update_or_create(
-        account=account,
-        defaults={"author": user, "mapping": {**batch.mapping, "header": header}},
-    )
+    if batch.table:
+        header = batch.table[batch.mapping.get("header_row", 0)]
+        ImportProfile.objects.update_or_create(
+            account=account,
+            defaults={"author": user, "mapping": {**batch.mapping, "header": header}},
+        )
 
     batch.status = ImportBatch.IMPORTED
     batch.imported_at = timezone.now()

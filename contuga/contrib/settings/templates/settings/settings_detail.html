@@ -63,6 +63,10 @@
         <i class="fa fa-pencil"></i> {% trans "Edit" context "verb" %}
       </a>
 
+      <h2 class="h4 mt-5">Trading 212</h2>
+      <p>{% trans "Import deposits, withdrawals, interest, fees and dividends from your Trading 212 account." %}</p>
+      <a class="btn btn-outline-primary" href="{% url 'trading212:detail' %}">{% if user.trading212 %}{% trans "Open" context "verb" %}{% else %}{% trans "Connect" context "verb" %}{% endif %}</a>
+
       <h2 class="h4 mt-5">{% trans "Receipt scanning" %}</h2>
       <p>
         {% trans "Active provider" %}:

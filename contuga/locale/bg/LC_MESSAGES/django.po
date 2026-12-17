@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 00:55+0200\n"
+"POT-Creation-Date: 2026-12-17 19:33+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Hristo Gatsinski <gatsinski@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -90,8 +90,9 @@ msgstr "Сметка"
 #: contuga/contrib/accounts/templates/accounts/account_list.html:38
 #: contuga/contrib/analytics/constants.py:13
 #: contuga/contrib/analytics/views.py:194
+#: contuga/contrib/trading212/templates/trading212/detail.html:59
 #: contuga/templates/base/includes/footer.html:46
-#: contuga/templates/base/includes/navigation.html:48
+#: contuga/templates/base/includes/navigation.html:49
 msgid "Accounts"
 msgstr "Сметки"
 
@@ -233,7 +234,7 @@ msgstr "Категория"
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:65
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_list.html:24
 #: contuga/templates/base/includes/footer.html:94
-#: contuga/templates/base/includes/navigation.html:81
+#: contuga/templates/base/includes/navigation.html:82
 #: contuga/tests/mixins/transaction_detail_page_mixin.py:72
 msgid "Tags"
 msgstr "Тагове"
@@ -288,6 +289,7 @@ msgstr "Добави сметка"
 #: contuga/contrib/currencies/templates/currencies/exchangerate_form.html:23
 #: contuga/contrib/settings/templates/settings/settings_form.html:24
 #: contuga/contrib/tags/templates/tags/tag_form.html:14
+#: contuga/contrib/trading212/templates/trading212/accounts.html:20
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_create_form.html:46
 #: contuga/contrib/transactions/templates/transactions/transaction_form.html:44
 msgctxt "verb"
@@ -385,7 +387,7 @@ msgstr "Месеци"
 #: contuga/contrib/categories/templates/categories/category_list.html:4
 #: contuga/contrib/categories/templates/categories/category_list.html:35
 #: contuga/templates/base/includes/footer.html:65
-#: contuga/templates/base/includes/navigation.html:61
+#: contuga/templates/base/includes/navigation.html:62
 msgid "Categories"
 msgstr "Категории"
 
@@ -444,7 +446,7 @@ msgstr "Началната дата не може да бъде след кра�
 
 #: contuga/contrib/analytics/templates/analytics/analytics.html:10
 #: contuga/templates/base/includes/footer.html:132
-#: contuga/templates/base/includes/navigation.html:111
+#: contuga/templates/base/includes/navigation.html:112
 msgid "Statistics"
 msgstr "Статистика"
 
@@ -471,7 +473,7 @@ msgid "Uncategorised"
 msgstr "Без категория"
 
 #: contuga/contrib/analytics/templates/analytics/analytics.html:156
-#: contuga/settings/components/base.py:149
+#: contuga/settings/components/base.py:150
 msgid "Other"
 msgstr "Други"
 
@@ -829,7 +831,7 @@ msgstr "Бюджет"
 #: contuga/contrib/budgets/templates/budgets/budget_list.html:4
 #: contuga/contrib/budgets/templates/budgets/budget_list.html:10
 #: contuga/templates/base/includes/footer.html:81
-#: contuga/templates/base/includes/navigation.html:72
+#: contuga/templates/base/includes/navigation.html:73
 msgid "Budgets"
 msgstr "Бюджети"
 
@@ -1202,7 +1204,7 @@ msgstr "Номинал"
 #: contuga/contrib/currencies/models.py:28
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:4
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:38
-#: contuga/templates/base/includes/navigation.html:94
+#: contuga/templates/base/includes/navigation.html:95
 msgid "Currencies"
 msgstr "Валути"
 
@@ -1224,7 +1226,7 @@ msgstr "Обменен курс"
 #: contuga/contrib/currencies/models.py:74
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:4
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:10
-#: contuga/templates/base/includes/navigation.html:105
+#: contuga/templates/base/includes/navigation.html:106
 msgid "Exchange rates"
 msgstr "Обменни курсове"
 
@@ -1382,7 +1384,8 @@ msgstr "С това темпо наличността пада под нула �
 #: contuga/contrib/dashboard/templates/dashboard/dashboard.html:82
 msgid ""
 "Everyday spending isn't included until there are two weeks of transactions."
-msgstr "Ежедневните разходи се включват, след като има трансакции за две седмици."
+msgstr ""
+"Ежедневните разходи се включват, след като има трансакции за две седмици."
 
 #: contuga/contrib/dashboard/templates/dashboard/dashboard.html:89
 #, python-format
@@ -1860,6 +1863,8 @@ msgstr "Тези са променени след импортирането и 
 #: contuga/contrib/imports/templates/imports/import_undo.html:26
 #: contuga/contrib/receipts/templates/receipts/credential_confirm_delete.html:18
 #: contuga/contrib/receipts/templates/receipts/credential_form.html:40
+#: contuga/contrib/trading212/templates/trading212/accounts.html:21
+#: contuga/contrib/trading212/templates/trading212/disconnect.html:15
 msgid "Cancel"
 msgstr "Отказ"
 
@@ -1873,33 +1878,33 @@ msgstr ""
 "тук. Ще видите всеки ред, преди нещо да бъде записано, а импортирането може "
 "да бъде отменено в рамките на 30 дни."
 
-#: contuga/contrib/imports/views.py:84
+#: contuga/contrib/imports/views.py:85
 msgid "Too many imports. Please try again later."
 msgstr "Твърде много импортирания. Опитайте отново по-късно."
 
-#: contuga/contrib/imports/views.py:167
+#: contuga/contrib/imports/views.py:171
 #, python-format
 msgid "%(count)d transaction was imported."
 msgid_plural "%(count)d transactions were imported."
 msgstr[0] "%(count)d трансакция беше импортирана."
 msgstr[1] "%(count)d трансакции бяха импортирани."
 
-#: contuga/contrib/imports/views.py:202 contuga/contrib/imports/views.py:311
+#: contuga/contrib/imports/views.py:206 contuga/contrib/imports/views.py:315
 msgid "This import can no longer be undone."
 msgstr "Това импортиране вече не може да бъде отменено."
 
-#: contuga/contrib/imports/views.py:207
+#: contuga/contrib/imports/views.py:211
 #, python-format
 msgid "The import was undone: %(count)d transaction was deleted."
 msgid_plural "The import was undone: %(count)d transactions were deleted."
 msgstr[0] "Импортирането беше отменено: %(count)d трансакция беше изтрита."
 msgstr[1] "Импортирането беше отменено: %(count)d трансакции бяха изтрити."
 
-#: contuga/contrib/imports/views.py:252
+#: contuga/contrib/imports/views.py:256
 msgid "Only a draft can be changed."
 msgstr "Може да се променя само чернова."
 
-#: contuga/contrib/imports/views.py:284
+#: contuga/contrib/imports/views.py:288
 msgid "Choose the columns first."
 msgstr "Първо изберете колоните."
 
@@ -1974,8 +1979,8 @@ msgstr[1] "Contuga: %(count)s напомняния"
 
 #: contuga/contrib/notifications/templates/notifications/notification_list.html:4
 #: contuga/contrib/notifications/templates/notifications/notification_list.html:11
-#: contuga/templates/base/includes/navigation.html:117
-#: contuga/templates/base/includes/navigation.html:119
+#: contuga/templates/base/includes/navigation.html:118
+#: contuga/templates/base/includes/navigation.html:120
 msgid "Notifications"
 msgstr "Известия"
 
@@ -2227,12 +2232,12 @@ msgid "The model's answer could not be read."
 msgstr "Отговорът на модела не може да бъде прочетен."
 
 #: contuga/contrib/receipts/forms.py:10
-#: contuga/contrib/settings/templates/settings/settings_detail.html:77
+#: contuga/contrib/settings/templates/settings/settings_detail.html:81
 msgid "API key"
 msgstr "API ключ"
 
 #: contuga/contrib/receipts/forms.py:16 contuga/contrib/receipts/models.py:24
-#: contuga/contrib/settings/templates/settings/settings_detail.html:78
+#: contuga/contrib/settings/templates/settings/settings_detail.html:82
 msgid "Model"
 msgstr "Модел"
 
@@ -2255,7 +2260,7 @@ msgid "Preset"
 msgstr "Готова настройка"
 
 #: contuga/contrib/receipts/forms.py:53 contuga/contrib/receipts/models.py:25
-#: contuga/contrib/settings/templates/settings/settings_detail.html:79
+#: contuga/contrib/settings/templates/settings/settings_detail.html:83
 msgid "Base URL"
 msgstr "Базов URL адрес"
 
@@ -2273,12 +2278,12 @@ msgid "Upload a valid image. The file is not an image or is corrupted."
 msgstr "Качете валидно изображение. Файлът не е изображение или е повреден."
 
 #: contuga/contrib/receipts/models.py:18 contuga/contrib/receipts/models.py:92
-#: contuga/contrib/users/models.py:35
+#: contuga/contrib/trading212/models.py:19 contuga/contrib/users/models.py:35
 msgid "User"
 msgstr "Потребител"
 
 #: contuga/contrib/receipts/models.py:21
-#: contuga/contrib/settings/templates/settings/settings_detail.html:76
+#: contuga/contrib/settings/templates/settings/settings_detail.html:80
 msgid "Provider"
 msgstr "Доставчик"
 
@@ -2287,7 +2292,7 @@ msgid "Encrypted API key"
 msgstr "Криптиран API ключ"
 
 #: contuga/contrib/receipts/models.py:27
-#: contuga/contrib/settings/templates/settings/settings_detail.html:80
+#: contuga/contrib/settings/templates/settings/settings_detail.html:84
 msgid "Last verified at"
 msgstr "Последно проверен на"
 
@@ -2329,6 +2334,7 @@ msgid "Merchant category rules"
 msgstr "Категории за търговци"
 
 #: contuga/contrib/receipts/parsing.py:36 contuga/contrib/receipts/views.py:170
+#: contuga/contrib/trading212/views.py:62
 msgid "Too many requests. Try again later."
 msgstr "Твърде много заявки. Опитайте отново по-късно."
 
@@ -2397,6 +2403,7 @@ msgid "Load models"
 msgstr "Зареди моделите"
 
 #: contuga/contrib/receipts/templates/receipts/credential_form.html:38
+#: contuga/contrib/trading212/templates/trading212/connect.html:21
 msgid "Verify and save"
 msgstr "Провери и запиши"
 
@@ -2424,7 +2431,7 @@ msgstr "Адресът на сървъра не може да бъде откр�
 msgid "The URL points to a private or reserved network address."
 msgstr "URL адресът сочи към частен или резервиран мрежов адрес."
 
-#: contuga/contrib/receipts/views.py:102
+#: contuga/contrib/receipts/views.py:102 contuga/contrib/trading212/views.py:72
 msgid "The API key was verified and saved."
 msgstr "API ключът е проверен и записан."
 
@@ -2553,7 +2560,7 @@ msgstr "Добавете API ключ за този доставчик, пред
 #: contuga/contrib/settings/templates/settings/settings_detail.html:4
 #: contuga/contrib/settings/templates/settings/settings_detail.html:10
 #: contuga/templates/base/includes/footer.html:119
-#: contuga/templates/base/includes/navigation.html:132
+#: contuga/templates/base/includes/navigation.html:133
 msgid "Settings"
 msgstr "Настройки"
 
@@ -2576,35 +2583,53 @@ msgid "No"
 msgstr "Не"
 
 #: contuga/contrib/settings/templates/settings/settings_detail.html:45
-#: contuga/contrib/settings/templates/settings/settings_detail.html:69
+#: contuga/contrib/settings/templates/settings/settings_detail.html:73
 msgid "Disabled"
 msgstr "Изключено"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:66
+#: contuga/contrib/settings/templates/settings/settings_detail.html:67
+msgid ""
+"Import deposits, withdrawals, interest, fees and dividends from your Trading "
+"212 account."
+msgstr ""
+"Импортирайте депозити, тегления, лихви, такси и дивиденти от сметката си в "
+"Trading 212."
+
+#: contuga/contrib/settings/templates/settings/settings_detail.html:68
+msgctxt "verb"
+msgid "Open"
+msgstr "Отвори"
+
+#: contuga/contrib/settings/templates/settings/settings_detail.html:68
+msgctxt "verb"
+msgid "Connect"
+msgstr "Свържи"
+
+#: contuga/contrib/settings/templates/settings/settings_detail.html:70
 msgid "Receipt scanning"
 msgstr "Сканиране на касови бележки"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:68
+#: contuga/contrib/settings/templates/settings/settings_detail.html:72
 msgid "Active provider"
 msgstr "Активен доставчик"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:96
+#: contuga/contrib/settings/templates/settings/settings_detail.html:100
 msgid "Replace"
 msgstr "Замени"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:96
+#: contuga/contrib/settings/templates/settings/settings_detail.html:100
 msgid "Add"
 msgstr "Добави"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:101
+#: contuga/contrib/settings/templates/settings/settings_detail.html:105
 msgid "Test"
 msgstr "Провери"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:104
+#: contuga/contrib/settings/templates/settings/settings_detail.html:108
 msgid "Remove"
 msgstr "Премахни"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:115
+#: contuga/contrib/settings/templates/settings/settings_detail.html:119
 msgid ""
 "Receipt images are sent to the provider you choose. Gemini's free tier and "
 "some OpenAI-compatible hosts may use submitted data for training. A local "
@@ -2615,11 +2640,11 @@ msgstr ""
 "използват изпратените данни за обучение. С локален Ollama данните ви остават "
 "на вашия компютър."
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:118
+#: contuga/contrib/settings/templates/settings/settings_detail.html:122
 msgid "Get a Gemini key from"
 msgstr "Вземете ключ за Gemini от"
 
-#: contuga/contrib/settings/templates/settings/settings_detail.html:120
+#: contuga/contrib/settings/templates/settings/settings_detail.html:124
 msgid "or a Claude key from the"
 msgstr "или ключ за Claude от"
 
@@ -2660,6 +2685,237 @@ msgstr "Създай таг"
 #: contuga/contrib/tags/templates/tags/tag_list.html:38
 msgid "No tags"
 msgstr "Няма тагове"
+
+#: contuga/contrib/trading212/client.py:90
+msgid "Trading 212 can't be reached."
+msgstr "Няма връзка с Trading 212."
+
+#: contuga/contrib/trading212/client.py:111
+msgid "Trading 212 didn't accept the API key."
+msgstr "Trading 212 не прие API ключа."
+
+#: contuga/contrib/trading212/client.py:115
+msgid ""
+"The API key isn't allowed to read this. Turn on account data, history, "
+"dividends and transactions for it in Trading 212."
+msgstr ""
+"API ключът няма право да чете тези данни. Разрешете му достъп до данните за "
+"сметката, историята, дивидентите и трансакциите в Trading 212."
+
+#: contuga/contrib/trading212/client.py:121
+msgid "Trading 212 received too many requests. Please try again in a minute."
+msgstr "Trading 212 получи твърде много заявки. Опитайте отново след минута."
+
+#: contuga/contrib/trading212/client.py:125
+#, python-format
+msgid "Trading 212 answered with an error (%(code)d)."
+msgstr "Trading 212 върна грешка (%(code)d)."
+
+#: contuga/contrib/trading212/client.py:130
+msgid "Trading 212 sent an unexpected answer."
+msgstr "Trading 212 върна неочакван отговор."
+
+#: contuga/contrib/trading212/forms.py:9
+msgid "API key ID"
+msgstr "Идентификатор на API ключа"
+
+#: contuga/contrib/trading212/forms.py:14
+msgid "Secret key"
+msgstr "Таен ключ"
+
+#: contuga/contrib/trading212/forms.py:38
+msgid "Don't import"
+msgstr "Не импортирай"
+
+#: contuga/contrib/trading212/models.py:35
+msgid "Trading 212 connection"
+msgstr "Връзка с Trading 212"
+
+#: contuga/contrib/trading212/models.py:36
+msgid "Trading 212 connections"
+msgstr "Връзки с Trading 212"
+
+#: contuga/contrib/trading212/models.py:54
+msgid "The saved API key can't be read. Please enter it again."
+msgstr ""
+"Записаният API ключ не може да бъде прочетен. Моля, въведете го отново."
+
+#: contuga/contrib/trading212/services.py:40
+msgid ""
+"This key is for another Trading 212 account. Disconnect the current one "
+"first."
+msgstr ""
+"Този ключ е за друга сметка в Trading 212. Първо прекъснете връзката с "
+"текущата."
+
+#: contuga/contrib/trading212/services.py:232
+#, python-format
+msgid "Dividend: %(name)s"
+msgstr "Дивидент: %(name)s"
+
+#: contuga/contrib/trading212/services.py:234
+msgid "Trading 212 deposit"
+msgstr "Trading 212 депозит"
+
+#: contuga/contrib/trading212/services.py:235
+msgid "Trading 212 withdrawal"
+msgstr "Trading 212 теглене"
+
+#: contuga/contrib/trading212/services.py:236
+msgid "Trading 212 fee"
+msgstr "Trading 212 такса"
+
+#: contuga/contrib/trading212/services.py:237
+msgid "Trading 212 interest"
+msgstr "Trading 212 лихва"
+
+#: contuga/contrib/trading212/templates/trading212/accounts.html:4
+#: contuga/contrib/trading212/templates/trading212/accounts.html:10
+#: contuga/contrib/trading212/templates/trading212/detail.html:71
+msgid "Choose accounts"
+msgstr "Изберете сметки"
+
+#: contuga/contrib/trading212/templates/trading212/accounts.html:12
+msgid ""
+"Choose which account receives the transactions in each currency. Only "
+"accounts in the same currency are listed."
+msgstr ""
+"Изберете в коя сметка да влизат трансакциите във всяка валута. Показани са "
+"само сметките в същата валута."
+
+#: contuga/contrib/trading212/templates/trading212/accounts.html:13
+msgid "Add a new account"
+msgstr "Добавете нова сметка"
+
+#: contuga/contrib/trading212/templates/trading212/connect.html:4
+#: contuga/contrib/trading212/templates/trading212/connect.html:10
+msgid "Connect Trading 212"
+msgstr "Свързване с Trading 212"
+
+#: contuga/contrib/trading212/templates/trading212/connect.html:12
+msgid ""
+"Create an API key in Trading 212 under Settings → API, with access to "
+"account data, history, dividends and transactions only. Contuga never places "
+"orders, so leave those permissions off. Your key is stored encrypted."
+msgstr ""
+"Създайте API ключ в Trading 212 от Настройки → API с достъп само до данните "
+"за сметката, историята, дивидентите и трансакциите. Contuga никога не подава "
+"поръчки, затова не разрешавайте този достъп. Ключът Ви се съхранява "
+"криптиран."
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:14
+msgctxt "verb"
+msgid "Sync"
+msgstr "Синхронизирай"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:20
+#, python-format
+msgid "Last synced: %(when)s"
+msgstr "Последна синхронизация: %(when)s"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:22
+msgid ""
+"Not synced yet. The first sync can take a few minutes, because Trading 212 "
+"limits how fast the history can be read."
+msgstr ""
+"Все още няма синхронизация. Първата може да отнеме няколко минути, защото "
+"Trading 212 ограничава скоростта на четене на историята."
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:28
+msgid "Value"
+msgstr "Стойност"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:30
+#: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_statistics.html:46
+msgid "Total"
+msgstr "Общо"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:32
+msgid "Free cash"
+msgstr "Свободни средства"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:34
+msgid "Invested"
+msgstr "Инвестирани"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:36
+msgid "Unrealised profit or loss"
+msgstr "Нереализирана печалба или загуба"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:39
+msgid ""
+"Investments aren't part of your account balances or reports. Those only "
+"include money that moved: deposits, withdrawals, interest, fees and "
+"dividends."
+msgstr ""
+"Инвестициите не влизат в балансите на сметките и в справките. Там са само "
+"реалните движения на пари: депозити, тегления, лихви, такси и дивиденти."
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:43
+msgid "Ready to import"
+msgstr "Готови за импортиране"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:48
+msgid "Check and import"
+msgstr "Прегледай и импортирай"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:53
+msgid "Rows you leave out of an import aren't offered again."
+msgstr "Редовете, които пропуснете при импортиране, не се предлагат отново."
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:54
+msgid "Add category rules first to fill in the categories."
+msgstr "Първо добавете правила за категории, за да се попълнят категориите."
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:65
+msgid "Not imported"
+msgstr "Не се импортира"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:66
+#, python-format
+msgid "%(count)s waiting"
+msgid_plural "%(count)s waiting"
+msgstr[0] "%(count)s чакаща"
+msgstr[1] "%(count)s чакащи"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:75
+msgid "Replace the API key"
+msgstr "Смени API ключа"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:76
+#: contuga/contrib/trading212/templates/trading212/disconnect.html:14
+msgid "Disconnect"
+msgstr "Прекъсни връзката"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:89
+msgid "Syncing. Entries read so far:"
+msgstr "Синхронизиране. Прочетени записи досега:"
+
+#: contuga/contrib/trading212/templates/trading212/detail.html:90
+msgid "The sync stopped. Please try again; it continues where it left off."
+msgstr ""
+"Синхронизирането спря. Опитайте отново и ще продължи оттам, докъдето е "
+"стигнало."
+
+#: contuga/contrib/trading212/templates/trading212/disconnect.html:4
+msgid "Disconnect Trading 212"
+msgstr "Прекъсване на връзката с Trading 212"
+
+#: contuga/contrib/trading212/templates/trading212/disconnect.html:12
+msgid "Disconnect Trading 212?"
+msgstr "Да се прекъсне ли връзката с Trading 212?"
+
+#: contuga/contrib/trading212/templates/trading212/disconnect.html:13
+msgid ""
+"The API key and the synced history are deleted. Transactions you already "
+"imported stay."
+msgstr ""
+"API ключът и синхронизираната история ще бъдат изтрити. Вече импортираните "
+"трансакции остават."
+
+#: contuga/contrib/trading212/views.py:125
+msgid "Trading 212 was disconnected."
+msgstr "Връзката с Trading 212 е прекъсната."
 
 #: contuga/contrib/transactions/admin.py:23
 #: contuga/contrib/transactions/models.py:56
@@ -2794,10 +3050,6 @@ msgstr "Изтегли касовата бележка (текст)"
 msgid "Additional details"
 msgstr "Допълнителна информация"
 
-#: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_statistics.html:46
-msgid "Total"
-msgstr "Общо"
-
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_list.html:25
 msgctxt "transaction"
 msgid "Date"
@@ -2855,9 +3107,9 @@ msgstr "Добави трансакция"
 
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:13
 #: contuga/templates/base/includes/navigation.html:32
-#: contuga/templates/base/includes/navigation.html:55
-#: contuga/templates/base/includes/navigation.html:68
-#: contuga/templates/base/includes/navigation.html:101
+#: contuga/templates/base/includes/navigation.html:56
+#: contuga/templates/base/includes/navigation.html:69
+#: contuga/templates/base/includes/navigation.html:102
 msgctxt "feminine"
 msgid "Add new"
 msgstr "Добави нова"
@@ -2945,7 +3197,7 @@ msgstr "Активирай акаунта"
 #: contuga/contrib/users/templates/users/login.html:25
 #: contuga/contrib/users/templates/users/registration_form.html:19
 #: contuga/templates/base/includes/footer.html:141
-#: contuga/templates/base/includes/navigation.html:166
+#: contuga/templates/base/includes/navigation.html:167
 msgid "Login"
 msgstr "Вход"
 
@@ -2956,7 +3208,7 @@ msgstr "Все още нямате акаунт?"
 #: contuga/contrib/users/templates/users/login.html:23
 #: contuga/contrib/users/templates/users/registration_form.html:22
 #: contuga/templates/base/includes/footer.html:148
-#: contuga/templates/base/includes/navigation.html:171
+#: contuga/templates/base/includes/navigation.html:172
 msgid "Register"
 msgstr "Регистрация"
 
@@ -3143,23 +3395,23 @@ msgstr ""
 "Открит е цикъл на препращане. Проверете дали LOGIN_REDIRECT_URL не води към "
 "регистрационната форма."
 
-#: contuga/settings/components/base.py:144
+#: contuga/settings/components/base.py:145
 msgid "Food and drinks"
 msgstr "Храни и напитки"
 
-#: contuga/settings/components/base.py:145
+#: contuga/settings/components/base.py:146
 msgid "Entertainment"
 msgstr "Забавления"
 
-#: contuga/settings/components/base.py:146
+#: contuga/settings/components/base.py:147
 msgid "Bills"
 msgstr "Сметки"
 
-#: contuga/settings/components/base.py:147
+#: contuga/settings/components/base.py:148
 msgid "Transport"
 msgstr "Транспорт"
 
-#: contuga/settings/components/base.py:148
+#: contuga/settings/components/base.py:149
 msgid "Drugs and pharmaceuticals"
 msgstr "Лекарства и козметика"
 
@@ -3219,38 +3471,38 @@ msgid "Add new tag"
 msgstr "Добави нов таг"
 
 #: contuga/templates/base/includes/footer.html:113
-#: contuga/templates/base/includes/navigation.html:129
+#: contuga/templates/base/includes/navigation.html:130
 msgid "Profile"
 msgstr "Профил"
 
 #: contuga/templates/base/includes/footer.html:124
-#: contuga/templates/base/includes/navigation.html:135
+#: contuga/templates/base/includes/navigation.html:136
 msgid "Change password"
 msgstr "Промени парола"
 
 #: contuga/templates/base/includes/footer.html:155
-#: contuga/templates/base/includes/navigation.html:176
+#: contuga/templates/base/includes/navigation.html:177
 msgid "Reset password"
 msgstr "Забравена парола"
 
 #: contuga/templates/base/includes/navigation.html:29
-#: contuga/templates/base/includes/navigation.html:52
-#: contuga/templates/base/includes/navigation.html:65
-#: contuga/templates/base/includes/navigation.html:85
-#: contuga/templates/base/includes/navigation.html:98
+#: contuga/templates/base/includes/navigation.html:53
+#: contuga/templates/base/includes/navigation.html:66
+#: contuga/templates/base/includes/navigation.html:86
+#: contuga/templates/base/includes/navigation.html:99
 msgid "View all"
 msgstr "Виж всички"
 
-#: contuga/templates/base/includes/navigation.html:75
+#: contuga/templates/base/includes/navigation.html:76
 msgid "Rules"
 msgstr "Правила"
 
-#: contuga/templates/base/includes/navigation.html:88
+#: contuga/templates/base/includes/navigation.html:89
 msgctxt "masculine"
 msgid "Add new"
 msgstr "Добави нов"
 
-#: contuga/templates/base/includes/navigation.html:156
+#: contuga/templates/base/includes/navigation.html:157
 msgid "Logout"
 msgstr "Изход"
 

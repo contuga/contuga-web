@@ -1,0 +1,26 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Choose accounts" %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-8 col-xl-6">
+      <h1>{% trans "Choose accounts" %}</h1>
+      <p class="text-muted">
+        {% trans "Choose which account receives the transactions in each currency. Only accounts in the same currency are listed." %}
+        <a href="{% url 'accounts:create' %}">{% trans "Add a new account" %}</a>
+      </p>
+      <form method="POST" id="accountsForm">
+        {% csrf_token %}
+        {% for field in form %}
+          {% include 'contuga/forms/field.html' with field=field %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">{% trans "Save" context "verb" %}</button>
+        <a class="btn btn-link" href="{% url 'trading212:detail' %}">{% trans "Cancel" %}</a>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import mixins
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -93,6 +94,9 @@ class ImportMappingView(BatchMixin, generic.FormView):
     form_class = forms.MappingForm
 
     def get_form_kwargs(self):
+        if not self.batch.table:
+            # A synced draft has no columns.
+            raise Http404
         return {**super().get_form_kwargs(), "table": services.get_table(self.batch)}
 
     def get_initial(self):

@@ -1,0 +1,26 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Connect Trading 212" %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-8 col-xl-6">
+      <h1>{% trans "Connect Trading 212" %}</h1>
+      <p class="text-muted">
+        {% trans "Create an API key in Trading 212 under Settings → API, with access to account data, history, dividends and transactions only. Contuga never places orders, so leave those permissions off. Your key is stored encrypted." %}
+      </p>
+      <form method="POST" autocomplete="off" id="connectForm">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+        {% endif %}
+        {% include 'contuga/forms/field.html' with field=form.key_id %}
+        {% include 'contuga/forms/field.html' with field=form.secret %}
+        <button type="submit" class="btn btn-primary">{% trans "Verify and save" %}</button>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

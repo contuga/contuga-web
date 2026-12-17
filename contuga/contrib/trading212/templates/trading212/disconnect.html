@@ -1,0 +1,20 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Disconnect Trading 212" %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-8 pt-3">
+      <form method="POST">
+        {% csrf_token %}
+        <p class="h3">{% trans "Disconnect Trading 212?" %}</p>
+        <p>{% trans "The API key and the synced history are deleted. Transactions you already imported stay." %}</p>
+        <button type="submit" class="btn btn-danger">{% trans "Disconnect" %}</button>
+        <a class="btn btn-link" href="{% url 'trading212:detail' %}">{% trans "Cancel" %}</a>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}
