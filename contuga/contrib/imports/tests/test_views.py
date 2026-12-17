@@ -203,6 +203,16 @@ class PreviewTestCase(ImportViewTestCase):
         )
         self.assertTrue(ImportProfile.objects.filter(account=self.account).exists())
 
+    def test_import_a_long_statement(self):
+        lines = [f"2026-11-{n % 28 + 1:02},Shop {n},-1.00" for n in range(600)]
+        response = self.upload(
+            "long.csv", "\n".join(["Date,Description,Amount", *lines]).encode()
+        )
+
+        self.client.post(response["Location"], self.all_rows(self.batch()))
+
+        self.assertEqual(self.user.transactions.count(), 600)
+
     def test_link_a_transfer(self):
         savings = self.create_account(name="Savings")
         other_half = self.create_income(

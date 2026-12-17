@@ -176,3 +176,7 @@ SPECTACULAR_SETTINGS = {
 
 # (max uploads, window in seconds) per user for bank statement imports.
 IMPORT_RATE_LIMIT = (30, 3600)
+
+# The import preview posts up to three fields for each of its 10,000 rows;
+# Django's default of 1,000 fields rejects statements over a few hundred rows.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 30_100
