@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 19:33+0200\n"
+"POT-Creation-Date: 2026-12-20 00:38+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Hristo Gatsinski <gatsinski@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -212,7 +212,7 @@ msgstr "Сума"
 #: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:34
 #: contuga/contrib/budgets/models.py:24 contuga/contrib/categories/models.py:33
 #: contuga/contrib/categories/models.py:105
-#: contuga/contrib/imports/templates/imports/import_preview.html:70
+#: contuga/contrib/imports/templates/imports/import_preview.html:71
 #: contuga/contrib/receipts/models.py:99
 #: contuga/contrib/transactions/export.py:28
 #: contuga/contrib/transactions/models.py:46
@@ -1065,7 +1065,7 @@ msgstr[0] "%(count)s трансакция ще бъде променена:"
 msgstr[1] "%(count)s трансакции ще бъдат променени:"
 
 #: contuga/contrib/categories/templates/categories/categoryrule_apply.html:45
-#: contuga/contrib/imports/templates/imports/import_preview.html:71
+#: contuga/contrib/imports/templates/imports/import_preview.html:72
 msgid "No category"
 msgstr "Без категория"
 
@@ -1563,7 +1563,7 @@ msgstr "Файл"
 
 #: contuga/contrib/imports/models.py:82
 #: contuga/contrib/imports/templates/imports/import_preview.html:36
-#: contuga/contrib/imports/templates/imports/import_preview.html:90
+#: contuga/contrib/imports/templates/imports/import_preview.html:91
 msgid "Import"
 msgstr "Импортирай"
 
@@ -1831,19 +1831,26 @@ msgstr "Прилича на превод от %(account)s на %(date)s."
 msgid "Looks like a transfer to %(account)s on %(date)s."
 msgstr "Прилича на превод към %(account)s на %(date)s."
 
-#: contuga/contrib/imports/templates/imports/import_preview.html:65
+#: contuga/contrib/imports/templates/imports/import_preview.html:63
+msgid ""
+"It's a currency conversion. The two halves are linked once both are imported."
+msgstr ""
+"Това е обмяна на валута. Двете части се свързват, след като импортирате и "
+"двете."
+
+#: contuga/contrib/imports/templates/imports/import_preview.html:66
 msgid "Link as a transfer, so it isn't counted as income or spending"
 msgstr "Свържи като превод, за да не се брои за приход или разход"
 
-#: contuga/contrib/imports/templates/imports/import_preview.html:85
+#: contuga/contrib/imports/templates/imports/import_preview.html:86
 msgid "Tag all imported transactions"
 msgstr "Таг за всички импортирани трансакции"
 
-#: contuga/contrib/imports/templates/imports/import_preview.html:86
+#: contuga/contrib/imports/templates/imports/import_preview.html:87
 msgid "Optional"
 msgstr "По желание"
 
-#: contuga/contrib/imports/templates/imports/import_preview.html:92
+#: contuga/contrib/imports/templates/imports/import_preview.html:93
 msgid "There is nothing new to import."
 msgstr "Няма нищо ново за импортиране."
 
@@ -2740,7 +2747,7 @@ msgid "The saved API key can't be read. Please enter it again."
 msgstr ""
 "Записаният API ключ не може да бъде прочетен. Моля, въведете го отново."
 
-#: contuga/contrib/trading212/services.py:40
+#: contuga/contrib/trading212/services.py:42
 msgid ""
 "This key is for another Trading 212 account. Disconnect the current one "
 "first."
@@ -2748,24 +2755,24 @@ msgstr ""
 "Този ключ е за друга сметка в Trading 212. Първо прекъснете връзката с "
 "текущата."
 
-#: contuga/contrib/trading212/services.py:232
+#: contuga/contrib/trading212/services.py:285
 #, python-format
 msgid "Dividend: %(name)s"
 msgstr "Дивидент: %(name)s"
 
-#: contuga/contrib/trading212/services.py:234
+#: contuga/contrib/trading212/services.py:287
 msgid "Trading 212 deposit"
 msgstr "Trading 212 депозит"
 
-#: contuga/contrib/trading212/services.py:235
+#: contuga/contrib/trading212/services.py:288
 msgid "Trading 212 withdrawal"
 msgstr "Trading 212 теглене"
 
-#: contuga/contrib/trading212/services.py:236
+#: contuga/contrib/trading212/services.py:289
 msgid "Trading 212 fee"
 msgstr "Trading 212 такса"
 
-#: contuga/contrib/trading212/services.py:237
+#: contuga/contrib/trading212/services.py:290
 msgid "Trading 212 interest"
 msgstr "Trading 212 лихва"
 

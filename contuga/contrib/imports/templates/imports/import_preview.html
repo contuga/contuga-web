@@ -60,6 +60,7 @@
                       {% else %}
                         {% blocktrans with account=row.transfer.account date=row.transfer.date %}Looks like a transfer to {{ account }} on {{ date }}.{% endblocktrans %}
                       {% endif %}
+                      {% if row.transfer.fingerprint %}{% trans "It's a currency conversion. The two halves are linked once both are imported." %}{% endif %}
                       <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="link_{{ index }}" id="link_{{ index }}"{% if row.link %} checked{% endif %}>
                         <label class="form-check-label" for="link_{{ index }}">{% trans "Link as a transfer, so it isn't counted as income or spending" %}</label>

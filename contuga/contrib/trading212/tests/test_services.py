@@ -236,6 +236,114 @@ class DraftTestCase(SyncTestCase):
         self.assertEqual(self.draft().rows[0]["category"], str(category.pk))
 
 
+class ConversionTestCase(SyncTestCase):
+    def setUp(self):
+        super().setUp()
+        dollar = self.create_currency(name="Dollar", code="USD")
+        self.dollars = self.create_account(name="Dollars", currency=dollar)
+
+    def sync_conversion(self, *extra):
+        self.use(
+            FakeTrading212(
+                [
+                    *extra,
+                    item("in", "11", currency="USD"),
+                    item("out", "-10", type="WITHDRAW"),
+                ]
+            )
+        )
+        self.sync()
+
+    def build(self, **accounts):
+        services.link_accounts(
+            self.connection, accounts or {"EUR": self.account, "USD": self.dollars}
+        )
+        services.build_drafts(self.connection)
+        return {
+            batch.account.currency.code: batch
+            for batch in services.drafts(self.connection)
+        }
+
+    def transactions(self):
+        return {t.account.name: t for t in self.user.transactions.all()}
+
+    def test_the_halves_are_linked_once_both_are_imported(self):
+        for order in (("EUR", "USD"), ("USD", "EUR")):
+            with self.subTest(order):
+                self.sync_conversion()
+                batches = self.build()
+                self.assertEqual(batches["EUR"].counts, {"transfer": 1})
+                self.assertEqual(
+                    batches["EUR"].rows[0]["transfer"]["account"], "Dollars"
+                )
+
+                import_services.commit(batches[order[0]], {})
+                self.assertFalse(
+                    any(t.is_part_of_transfer for t in self.transactions().values())
+                )
+                import_services.commit(batches[order[1]], {})
+
+                halves = self.transactions()
+                self.assertEqual(
+                    halves["Dollars"].expenditure_counterpart, halves["Broker"]
+                )
+                self.user.transactions.all().delete()
+                services.disconnect(self.connection)
+                self.connection = self.create_connection()
+
+    def test_an_undone_half_is_linked_when_imported_again(self):
+        self.sync_conversion()
+        batches = self.build()
+        for batch in batches.values():
+            import_services.commit(batch, {})
+        import_services.undo(batches["EUR"])
+        self.assertFalse(self.transactions()["Dollars"].is_part_of_transfer)
+
+        import_services.commit(self.build()["EUR"], {})
+
+        self.assertTrue(self.transactions()["Dollars"].is_part_of_transfer)
+
+    def test_the_user_can_keep_the_halves_apart(self):
+        self.sync_conversion()
+        for batch in self.build().values():
+            import_services.commit(batch, {0: (True, None, False)})
+
+        self.assertFalse(self.transactions()["Dollars"].is_part_of_transfer)
+
+    def test_not_a_transfer_without_the_other_half(self):
+        self.sync_conversion()
+        self.assertEqual(self.build(EUR=self.account)["EUR"].counts, {"new": 1})
+
+        # Left out of its import, so it's never going to be there.
+        import_services.commit(self.build()["USD"], {0: (False, None, False)})
+        self.assertEqual(self.build()["EUR"].counts, {"new": 1})
+
+    def test_unclear_pairs_are_not_linked(self):
+        cases = {
+            "two deposits": [
+                item("a", "11", currency="USD"),
+                item("b", "5", currency="USD"),
+                item("c", "-10", type="WITHDRAW"),
+            ],
+            "another moment": [
+                item("a", "11", currency="USD", when="2026-11-11"),
+                item("c", "-10", type="WITHDRAW"),
+            ],
+            "the same currency": [item("a", "10"), item("c", "-10", type="WITHDRAW")],
+            "interest": [
+                item("a", "11", currency="USD", type="INTEREST_ON_FREE_CASH"),
+                item("c", "-10", type="WITHDRAW"),
+            ],
+        }
+        for name, items in cases.items():
+            with self.subTest(name):
+                self.connection.entries.all().delete()
+                self.use(FakeTrading212(items))
+                self.sync()
+                self.build()
+                self.assertEqual(services.conversions(self.connection), {})
+
+
 class ConnectTestCase(TestCase, TestMixin, Trading212Mixin):
     def setUp(self):
         self.user = self.create_user()

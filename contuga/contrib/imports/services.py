@@ -101,11 +101,17 @@ def prepare(batch, mapping=None):
     return review(batch, rows, ok_dicts)
 
 
-def review(batch, rows, transferable):
+def review(batch, rows, transferable, known_transfers=None):
     """Marks the rows for the preview and saves the draft. Only the
-    transferable ones are compared with the user's other accounts."""
+    transferable ones are compared with the user's other accounts.
+    known_transfers maps fingerprints to the other half of a transfer that
+    needs no guessing; those are linked unless the user objects."""
     readable = [row for row in rows if row["status"] == parsing.OK]
     classify(batch.account, readable)
+    for row in readable:
+        transfer = (known_transfers or {}).get(row["fingerprint"])
+        if transfer and row["state"] == NEW:
+            row["state"], row["transfer"], row["link"] = TRANSFER, transfer, True
     find_transfers(batch.account, transferable)
     suggest(batch.author, batch.account, readable)
 
@@ -332,13 +338,17 @@ def commit(batch, choices, tag_name=""):
 
 def link_transfers(user, created, chosen):
     """Pairs each row the user linked with the other half of the transfer,
-    if that is still unpaired."""
+    if that is still unpaired. A half known by its fingerprint may not be
+    imported yet; importing it makes the link."""
     for transaction, (row, _category) in zip(created, chosen):
         if not row["link"]:
             continue
-        other = unpaired(
-            Transaction.objects.filter(author=user, pk=row["transfer"]["pk"])
-        ).first()
+        transfer = row["transfer"]
+        if transfer.get("fingerprint"):
+            lookup = {"import_fingerprint": transfer["fingerprint"]}
+        else:
+            lookup = {"pk": transfer["pk"]}
+        other = unpaired(Transaction.objects.filter(author=user, **lookup)).first()
         if other is None or other.type == transaction.type:
             continue
         if transaction.type == INCOME:

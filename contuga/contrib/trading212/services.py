@@ -2,6 +2,7 @@
 because of the API's rate limits, then offered as draft imports."""
 
 import hashlib
+from collections import defaultdict
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
@@ -15,6 +16,7 @@ from contuga.contrib.imports import parsing
 from contuga.contrib.imports import services as import_services
 from contuga.contrib.imports.models import ImportBatch
 from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
+from contuga.contrib.transactions.models import Transaction
 
 from .client import Client, unexpected_answer
 from .models import Connection, Entry, LinkedAccount
@@ -182,6 +184,7 @@ def build_drafts(connection):
     """Replaces the connection's drafts with one for each linked account
     that has something to import."""
     drafts(connection).delete()
+    transfers = conversions(connection)
     for linked in connection.linked_accounts.select_related("account__currency"):
         entries = list(
             waiting(connection).filter(currency_code=linked.currency_code)[
@@ -208,10 +211,60 @@ def build_drafts(connection):
                 for row, (entry, _row) in zip(rows, pairs)
                 if entry.type in TRANSFER_TYPES
             ],
+            transfers,
         )
         Entry.objects.filter(
             connection=connection, pk__in=[entry.pk for entry, _row in pairs]
         ).update(batch=batch)
+
+
+def conversions(connection):
+    """The other half of each currency conversion, by fingerprint. Trading
+    212 reports a conversion as a withdrawal and a deposit in different
+    currencies at the very same moment."""
+    moments = defaultdict(list)
+    for entry in connection.entries.filter(type__in=["DEPOSIT", "WITHDRAW"]):
+        moments[entry.occurred_at].append(entry)
+    pairs = [
+        entries
+        for entries in moments.values()
+        if len(entries) == 2
+        and entries[0].amount * entries[1].amount < 0
+        and entries[0].currency_code != entries[1].currency_code
+    ]
+
+    accounts = {
+        linked.currency_code: linked.account.name
+        for linked in connection.linked_accounts.select_related("account")
+    }
+    offered = set(waiting(connection).values_list("pk", flat=True))
+    imported = {
+        transaction.import_fingerprint: transaction.account.name
+        for transaction in import_services.unpaired(
+            Transaction.objects.filter(
+                author=connection.user,
+                import_fingerprint__in=[
+                    fingerprint(entry) for pair in pairs for entry in pair
+                ],
+            )
+        ).select_related("account")
+    }
+    result = {}
+    for pair in pairs:
+        for entry, other in (pair, reversed(pair)):
+            key = fingerprint(other)
+            account = imported.get(key)
+            if account is None and other.pk in offered:
+                account = accounts.get(other.currency_code)
+            if account is None:
+                continue
+            result[fingerprint(entry)] = {
+                "fingerprint": key,
+                "account": account,
+                "date": timezone.localdate(other.occurred_at).isoformat(),
+                "description": describe(other),
+            }
+    return result
 
 
 def read_row(entry):
