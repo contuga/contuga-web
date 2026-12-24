@@ -11,7 +11,7 @@ from rest_framework import permissions, viewsets
 
 from . import forms
 from . import permissions as custom_permissions
-from . import serializers
+from . import serializers, throttling
 
 UserModel = get_user_model()
 
@@ -114,6 +114,10 @@ class UserViewSet(viewsets.ModelViewSet):
 
         return serializer_class
 
+    def perform_create(self, serializer):
+        user = serializer.save(is_active=False)
+        RegistrationView(request=self.request).send_activation_email(user)
+
     def get_authenticators(self):
         # drf-spectacular builds its mock request before setting self.request.
         if getattr(self.request, "method", None) == "POST":
@@ -121,11 +125,18 @@ class UserViewSet(viewsets.ModelViewSet):
 
         return super().get_authenticators()
 
+    def get_throttles(self):
+        if self.request.method == "POST":
+            return [throttling.RegistrationThrottle()]
+
+        return super().get_throttles()
+
     def get_permissions(self):
         permission_classes = super().get_permissions()
 
         if self.request.method == "POST":
             permission_classes.append(custom_permissions.IsNotAuthenticated())
+            permission_classes.append(custom_permissions.IsRegistrationOpen())
         else:
             permission_classes.append(permissions.IsAuthenticated())
 

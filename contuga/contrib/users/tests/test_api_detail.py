@@ -87,6 +87,32 @@ class UserDetailTestCase(APITestCase, TestMixin):
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("password"))
 
+    def test_both_passwords_are_required(self):
+        url = reverse("user-detail", args=[self.user.pk])
+        passwords = {"current_password": "password", "new_password": "Secret123+"}
+
+        for missing in ("current_password", "new_password"):
+            data = {name: passwords[name] for name in passwords if name != missing}
+            for method in (self.client.patch, self.client.put):
+                with self.subTest(missing=missing, method=method.__name__):
+                    response = method(url, data=data, format="json")
+
+                    self.assertEqual(response.status_code, 400)
+                    self.assertEqual(list(response.json()), [missing])
+                    self.user.refresh_from_db()
+                    self.assertTrue(self.user.check_password("password"))
+
+    def test_weak_new_passwords_are_refused(self):
+        url = reverse("user-detail", args=[self.user.pk])
+
+        for weak in ("12345", "password", "john.doe@example.com"):
+            with self.subTest(password=weak):
+                data = {"current_password": "password", "new_password": weak}
+                response = self.client.patch(url, data=data, format="json")
+
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("new_password", response.json())
+
     def test_cannot_patch_other_users(self):
         user = self.create_user(email="richard.roe@example.com", password="password")
 

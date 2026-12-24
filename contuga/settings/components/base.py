@@ -163,6 +163,9 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
         "rest_framework.authentication.TokenAuthentication",
     ),
+    # nginx adds the client's address to X-Forwarded-For. Anything before it
+    # comes from the client, who could fake it to avoid the limits per address.
+    "NUM_PROXIES": 1,
 }
 
 SPECTACULAR_SETTINGS = {
@@ -176,6 +179,9 @@ SPECTACULAR_SETTINGS = {
         "BudgetStatusEnum": "contuga.contrib.budgets.utils.STATUSES",
     },
 }
+
+# (max attempts, window in seconds) per IP address for registering in the API.
+REGISTRATION_RATE_LIMIT = (10, 3600)
 
 # (max uploads, window in seconds) per user for bank statement imports.
 IMPORT_RATE_LIMIT = (30, 3600)

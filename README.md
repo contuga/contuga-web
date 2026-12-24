@@ -125,6 +125,7 @@ A notice appears under the bell when a budget is nearly spent or over, and in th
 The API covers transactions, accounts, categories, category rules, tags, currencies, exchange rates, budgets, imports, statistics, settings and AI credentials, and gives read-only access to investments. Its paths start with the language, such as `/en/api/`:
 
 - `/en/api/docs/` has interactive documentation, and `/en/api/schema/` the OpenAPI schema.
+- `POST /en/api/users/` with `email` and `password` registers an account. It can be used once the link sent to the email is opened and confirmed. Each IP address can try 10 times an hour.
 - `POST /en/api/token/` with `username` (the email) and `password` returns a token, to be sent as `Authorization: Token <token>`. Browser sessions work too.
 
 ## Setup
@@ -173,6 +174,8 @@ poetry run python -c "from cryptography.fernet import Fernet; print(Fernet.gener
 Production also needs these in `local.py`: `SECRET_KEY`, `ALLOWED_HOSTS`, `RECAPTCHA_PUBLIC_KEY` and `RECAPTCHA_PRIVATE_KEY`, the Mailjet keys in `ANYMAIL`, and `GOOGLE_TRACKING_CODE` for Google Analytics (or `IS_TRACKING_ENABLED = False`).
 
 In production the rate limits and other short-lived data are cached in the database, so that every worker sees them. `make migrate` and the Docker image create the table; otherwise run `./manage.py createcachetable` once.
+
+`REGISTRATION_OPEN = False` closes registration on the website and in the API. The limit on registrations in the API is per IP address and expects exactly one proxy, such as the included nginx, in front of the app. With a different number, change `NUM_PROXIES` in `REST_FRAMEWORK`.
 
 The limits for uploads and requests, the default AI models, and whether private addresses such as a local Ollama are allowed are set in [`base.py`](contuga/settings/components/base.py) and [`receipts.py`](contuga/settings/components/receipts.py).
 

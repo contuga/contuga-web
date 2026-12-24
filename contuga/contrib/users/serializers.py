@@ -1,4 +1,6 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
@@ -11,11 +13,18 @@ class UserSerializer(serializers.HyperlinkedModelSerializer):
         fields = ("url", "email", "password", "last_login", "date_joined")
         extra_kwargs = {"password": {"write_only": True}}
 
+    def validate(self, attrs):
+        # The password is also compared with the email, so both are needed.
+        try:
+            validate_password(attrs["password"], UserModel(email=attrs["email"]))
+        except ValidationError as error:
+            raise serializers.ValidationError({"password": error.messages})
+        return attrs
+
     def create(self, validated_data):
-        password = validated_data.pop("password", None)
+        password = validated_data.pop("password")
         instance = self.Meta.model(**validated_data)
-        if password is not None:
-            instance.set_password(password)
+        instance.set_password(password)
         instance.save()
         return instance
 
@@ -36,8 +45,20 @@ class UserUpdateSerializer(serializers.HyperlinkedModelSerializer):
         )
         extra_kwargs = {"email": {"read_only": True}}
 
+    def validate(self, attrs):
+        # A PATCH doesn't check for missing fields.
+        missing = {"current_password", "new_password"} - attrs.keys()
+        if missing:
+            message = self.fields["new_password"].error_messages["required"]
+            raise serializers.ValidationError({name: message for name in missing})
+        return attrs
+
+    def validate_new_password(self, value):
+        validate_password(value, self.instance)
+        return value
+
     def update(self, instance, validated_data):
-        new_password = validated_data.get("new_password")
+        new_password = validated_data["new_password"]
         instance.set_password(new_password)
         instance.save()
         return instance
