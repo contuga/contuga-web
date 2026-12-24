@@ -40,6 +40,12 @@ urlpatterns = [
         views.PaymentDeleteView.as_view(),
         name="payment_delete",
     ),
+    path("sectors/", views.SectorsView.as_view(), name="sectors"),
+    path(
+        "sectors/suggest/",
+        views.SuggestSectorsView.as_view(),
+        name="suggest_sectors",
+    ),
     path(
         "instruments/<uuid:pk>/",
         views.InstrumentUpdateView.as_view(),

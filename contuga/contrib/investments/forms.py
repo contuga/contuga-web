@@ -374,6 +374,9 @@ class PriceForm(forms.ModelForm):
 PriceFormSet = forms.modelformset_factory(Holding, form=PriceForm, extra=0)
 
 
+SectorFormSet = forms.modelformset_factory(Instrument, fields=("sector",), extra=0)
+
+
 def end_of(day):
     """Trades entered by date sort after those already on it."""
     return timezone.make_aware(datetime.combine(day, time(23, 59)))

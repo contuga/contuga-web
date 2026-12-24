@@ -5,7 +5,7 @@ from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _
 
 from .. import constants
-from ..exceptions import InvalidCredentials, NotConfigured
+from ..exceptions import InvalidCredentials, NotConfigured, ReceiptError
 from .base import ParsedReceipt, ReceiptExtractor
 from .fake import FakeExtractor
 
@@ -15,6 +15,7 @@ __all__ = [
     "FakeExtractor",
     "get_extractor",
     "get_extractor_for_credential",
+    "is_available",
 ]
 
 # Imported lazily: the SDKs are slow to import and only one is needed.
@@ -36,7 +37,7 @@ def get_extractor_class(provider):
     try:
         path = EXTRACTOR_CLASSES[provider]
     except KeyError:
-        raise NotConfigured(_("Unknown receipt scanning provider.")) from None
+        raise NotConfigured(_("Unknown AI provider.")) from None
     return import_string(path)
 
 
@@ -52,9 +53,7 @@ def get_extractor_for_credential(credential):
             _("The stored API key can't be read. Please enter it again.")
         ) from None
     except ImproperlyConfigured:
-        raise NotConfigured(
-            _("Receipt scanning isn't set up on this server.")
-        ) from None
+        raise NotConfigured(_("AI features aren't set up on this server.")) from None
 
 
 def get_extractor(user):
@@ -74,7 +73,7 @@ def get_extractor(user):
     user_settings = Settings.objects.filter(user=user).first()
     provider = user_settings.receipt_provider if user_settings else ""
     if not provider:
-        raise NotConfigured(_("Receipt scanning is not enabled in your settings."))
+        raise NotConfigured(_("No AI provider is chosen in your settings."))
 
     credential = AIProviderCredential.objects.filter(
         user=user, provider=provider
@@ -82,3 +81,12 @@ def get_extractor(user):
     if credential is None:
         raise NotConfigured(_("Add an API key for this provider in your settings."))
     return get_extractor_for_credential(credential)
+
+
+def is_available(user):
+    """Whether the user has a provider set up, without asking the provider."""
+    try:
+        get_extractor(user)
+    except ReceiptError:
+        return False
+    return True

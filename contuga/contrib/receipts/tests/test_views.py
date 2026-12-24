@@ -206,6 +206,25 @@ class OpenAICompatibleViewTests(TestCase, TestMixin):
         self.assertEqual(credential.base_url, "https://example.com/v1")
         self.assertEqual(credential.model, "llava")
 
+    def test_a_new_base_url_needs_the_key_again(self):
+        data = {"base_url": "https://example.com/v1", "model": "llava"}
+        with mock.patch("socket.getaddrinfo", return_value=PUBLIC_ADDRINFO):
+            self.client.post(self.url, {**data, "api_key": "sk-old"})
+            data["base_url"] = "https://other.example.com/v1"
+            with mock.patch(
+                "contuga.contrib.receipts.services.verify_credential"
+            ) as verify:
+                response = self.client.post(self.url, {**data, "api_key": ""})
+            verify.assert_not_called()
+            self.assertIn("api_key", response.context["form"].errors)
+            credential = self.user.ai_credentials.get()
+            self.assertEqual(credential.base_url, "https://example.com/v1")
+
+            self.client.post(self.url, {**data, "api_key": "sk-new"})
+        credential.refresh_from_db()
+        self.assertEqual(credential.base_url, "https://other.example.com/v1")
+        self.assertEqual(credential.api_key, "sk-new")
+
     def test_base_url_without_a_scheme_gets_https(self):
         with mock.patch("socket.getaddrinfo", return_value=PUBLIC_ADDRINFO):
             self.client.post(

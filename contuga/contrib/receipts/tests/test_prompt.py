@@ -387,12 +387,29 @@ class ToParsedReceiptTests(SimpleTestCase):
         self.assertEqual(parsed, ParsedReceipt())
 
     def test_total_that_is_not_a_number(self):
-        with self.assertRaises(ExtractionFailed):
-            to_parsed_receipt({**VALID, "total": "twelve"})
+        for value in ("twelve", "1.234,56", "12,50", ""):
+            with self.subTest(value=value):
+                parsed = to_parsed_receipt({**VALID, "total": value})
+                self.assertIsNone(parsed.total)
+                self.assertEqual(parsed.unreadable, ("total",))
+                self.assertEqual(parsed.merchant, "Лидл България")
+
+    def test_a_quoted_total_is_read(self):
+        parsed = to_parsed_receipt({**VALID, "total": " 12.50 "})
+        self.assertEqual(parsed.total, Decimal("12.50"))
+        self.assertEqual(parsed.unreadable, ())
+
+    def test_an_answer_with_nothing_usable_is_an_error(self):
+        nothing = {key: None for key in VALID}
+        for data in ({"total": "twelve"}, {"date": "soon", "confidence": 0.9}):
+            with self.subTest(data=data):
+                with self.assertRaises(ExtractionFailed):
+                    to_parsed_receipt({**nothing, **data})
 
     def test_non_finite_total(self):
-        with self.assertRaises(ExtractionFailed):
-            to_parsed_receipt({**VALID, "total": Decimal("NaN")})
+        parsed = to_parsed_receipt({**VALID, "total": Decimal("NaN")})
+        self.assertIsNone(parsed.total)
+        self.assertEqual(parsed.unreadable, ("total",))
 
     def test_date_must_be_iso(self):
         for value in (
@@ -403,18 +420,22 @@ class ToParsedReceiptTests(SimpleTestCase):
             "2026-03-05T10:00",
         ):
             with self.subTest(value=value):
-                with self.assertRaises(ExtractionFailed):
-                    self.parse(date=value)
+                parsed = self.parse(date=value)
+                self.assertIsNone(parsed.date)
+                self.assertEqual(parsed.unreadable, ("date",))
+                self.assertEqual(parsed.total, Decimal("23.45"))
         self.assertEqual(
             self.parse(date=" 2026-03-05 ").date, datetime.date(2026, 3, 5)
         )
 
     def test_currency(self):
         self.assertEqual(self.parse(currency_code="bgn").currency_code, "BGN")
-        for value in ("лв.", "€", "EURO", "E1R", ""):
+        for value in ("лв.", "€", "EURO", "E1R"):
             with self.subTest(value=value):
-                with self.assertRaises(ExtractionFailed):
-                    self.parse(currency_code=value)
+                parsed = self.parse(currency_code=value)
+                self.assertIsNone(parsed.currency_code)
+                self.assertEqual(parsed.unreadable, ("currency_code",))
+        self.assertEqual(self.parse(currency_code="").unreadable, ())
 
     def test_text_is_cleaned_and_trimmed(self):
         parsed = self.parse(merchant="  Big \n Shop ", description="x" * 500)

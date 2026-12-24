@@ -118,6 +118,15 @@ class Settings(models.Model):
             max_length=RECEIPT_INSTRUCTIONS_MAX_LENGTH,
         ),
     )
+    analytics_summary = models.BooleanField(
+        _("Written summaries in statistics"),
+        default=False,
+        help_text=_(
+            "Adds a button that asks your AI provider to describe the chosen "
+            "period. It is sent your totals and the names and amounts of your "
+            "largest spending categories, only when you press the button."
+        ),
+    )
     dividend_tax_rate = models.DecimalField(
         _("Tax rate on dividends"),
         max_digits=5,

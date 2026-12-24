@@ -1,10 +1,14 @@
+import datetime
 import socket
+import time
 from unittest import mock
 
 import httpx2
 from django.core.cache import cache
+from django.core.management import call_command
 from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from google.genai import errors as genai_errors
 from google.genai import types
 
@@ -461,11 +465,26 @@ class HitRateLimitTests(TestCase, TestMixin):
         self.assertTrue(hit_rate_limit("b", self.user, limit))
         self.assertTrue(hit_rate_limit("a", other, limit))
 
-    def test_counter_expiring_between_add_and_incr_restarts_the_window(self):
-        limit = (2, 60)
-        with mock.patch(
-            "contuga.contrib.receipts.rate_limit.cache.incr", side_effect=ValueError
+    def test_the_database_cache_of_production(self):
+        limit = (2, 3600)
+        with override_settings(
+            CACHES={
+                "default": {
+                    "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+                    "LOCATION": "test_cache",
+                }
+            }
         ):
+            call_command("createcachetable")
             self.assertTrue(hit_rate_limit("a", self.user, limit))
-        self.assertTrue(hit_rate_limit("a", self.user, limit))
-        self.assertFalse(hit_rate_limit("a", self.user, limit))
+            self.assertTrue(hit_rate_limit("a", self.user, limit))
+            # Past the 5 minutes that incr() would have reset the expiry to.
+            later = time.time() + 1800
+            with (
+                mock.patch(
+                    "django.core.cache.backends.db.tz_now",
+                    return_value=timezone.now() + datetime.timedelta(seconds=1800),
+                ),
+                mock.patch("time.time", return_value=later),
+            ):
+                self.assertFalse(hit_rate_limit("a", self.user, limit))

@@ -118,6 +118,8 @@ class ClaudeExtractor(base.ReceiptExtractor):
             return base.rate_limited_error()
         if status in (400, 422) and base.looks_like_image_error(error.message):
             return base.no_images_error()
+        if status in (400, 422) and base.looks_like_length_error(error.message):
+            return base.too_long_error()
         if status >= 500:
             return base.provider_error()
         return base.rejected_request_error()

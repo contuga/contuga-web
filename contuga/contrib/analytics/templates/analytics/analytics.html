@@ -103,6 +103,40 @@
       }
     })();
   </script>
+  {% if summary_enabled %}
+    <script type="text/javascript">
+      jQuery(function($) {
+        const $form = $('#summaryForm');
+        const $button = $form.find('button');
+        const $spinner = $form.find('.spinner-border');
+        const $result = $('#summaryResult');
+
+        function show(kind, text) {
+          $result.empty().append($('<div class="alert mb-2"></div>').addClass(`alert-${kind}`).text(text));
+          $('#summaryNote').toggleClass('d-none', kind !== 'light');
+        }
+
+        $form.on('submit', function(event) {
+          event.preventDefault();
+          $button.prop('disabled', true);
+          $spinner.removeClass('d-none');
+          $.ajax({
+            url: $form.attr('action'),
+            method: 'POST',
+            data: $form.serialize(),
+            dataType: 'json',
+          }).done(function(result) {
+            show('light', result.summary);
+          }).fail(function(xhr) {
+            show('danger', (xhr.responseJSON || {}).message || $form.data('msg-error'));
+          }).always(function() {
+            $button.prop('disabled', false);
+            $spinner.addClass('d-none');
+          });
+        });
+      });
+    </script>
+  {% endif %}
   {% if overview or reports %}
     <script type="text/javascript">
       // Shared by the charts on every tab.

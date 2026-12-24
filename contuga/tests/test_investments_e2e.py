@@ -83,6 +83,31 @@ class InvestmentsTestCase(
         Select(self.find("[name=EUR]")).select_by_visible_text("Broker")
         self.click_and_wait_for_next_page(self.find("#accountsForm [type=submit]"))
 
+    def test_fills_in_the_missing_sectors(self):
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.sync_and_link()
+
+        self.selenium.get(
+            f"{self.live_server_url}{reverse('investments:analytics')}?tab=allocation"
+        )
+        self.click_and_wait_for_next_page(self.find("#missingSectors"))
+        self.click_and_wait_for_next_page(self.find("#suggestSectors"))
+        self.assertIsNone(Instrument.objects.get(owner=self.user).sector)
+        self.assertEqual(
+            Select(self.find("#sectorsForm select")).first_selected_option.text,
+            "Energy",
+        )
+
+        self.click_and_wait_for_next_page(self.find("#sectorsForm [type=submit]"))
+        self.assertIn("The sectors were saved.", self.find("body").text)
+        self.assertEqual(
+            Instrument.objects.get(owner=self.user).sector, constants.ENERGY
+        )
+        self.assertFalse(
+            self.selenium.find_elements(By.CSS_SELECTOR, "#missingSectors")
+        )
+
     def test_from_sync_to_analytics(self):
         self.selenium.get(self.live_server_url)
         self.login()

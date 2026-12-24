@@ -96,6 +96,7 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
                 allow_mode_fallback
                 and e.status_code in (400, 422)
                 and not base.looks_like_image_error(e.message)
+                and not base.looks_like_length_error(e.message)
             ):
                 # Most likely the server doesn't support this response_format.
                 raise _UnsupportedMode() from None
@@ -115,6 +116,8 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
             return base.rate_limited_error()
         if status in (400, 422) and base.looks_like_image_error(error.message):
             return base.no_images_error()
+        if status in (400, 422) and base.looks_like_length_error(error.message):
+            return base.too_long_error()
         if status >= 500:
             return base.provider_error()
         # Includes 3xx: redirects aren't followed.

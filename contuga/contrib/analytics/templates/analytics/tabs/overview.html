@@ -1,4 +1,7 @@
 {% load i18n %}
+{% if summary_enabled %}
+  {% include "analytics/includes/summary.html" %}
+{% endif %}
 {% if converted_cards %}
   <section class="row overview-converted">
     <div class="col-12 col-md-10 offset-md-1">

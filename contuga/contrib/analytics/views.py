@@ -1,9 +1,10 @@
 from decimal import Decimal
 
 from django.contrib.auth import mixins
+from django.http import Http404, JsonResponse
 from django.utils.formats import number_format
 from django.utils.translation import gettext as _
-from django.views.generic.base import TemplateView
+from django.views.generic.base import TemplateView, View
 from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
@@ -11,8 +12,12 @@ from rest_framework.response import Response
 
 from contuga.contrib.pages import constants as page_constants
 from contuga.contrib.pages.models import Page
+from contuga.contrib.receipts.exceptions import ReceiptError
+from contuga.contrib.receipts.parsing import error_payload
 
-from . import api_parameters, constants, export, utils
+from . import api_parameters, constants, export
+from . import summary as period_summary
+from . import utils
 from .forms import ReportsFilterForm
 from .serializers import (
     OverviewSerializer,
@@ -273,6 +278,8 @@ class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
             query["tab"] = tab
             query["export"] = "csv"
             context["export_url"] = f"?{query.urlencode()}"
+        if tab == OVERVIEW_TAB and "overview" in context:
+            context["summary_enabled"] = period_summary.is_enabled(user)
         context["tab"] = tab
         context["tabs"] = self.get_tabs(tab)
         context["form"] = form
@@ -281,6 +288,31 @@ class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
         ).first()
 
         return context
+
+
+class SummaryView(mixins.LoginRequiredMixin, View):
+    """The AI provider's description of the period the filters choose."""
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        if not request.user.settings.analytics_summary:
+            raise Http404
+
+        form = ReportsFilterForm(request.user, request.POST)
+        if not form.is_valid():
+            return JsonResponse({"message": _("The filters are invalid.")}, status=400)
+        overview = generate_filtered_overview(
+            request.user, form, frozenset({overview_utils.SPENDING})
+        )
+        if not overview["currencies"]:
+            return JsonResponse({"message": _("No data")}, status=400)
+        try:
+            text = period_summary.write(request.user, overview)
+        except ReceiptError as error:
+            status, body = error_payload(error)
+            return JsonResponse(body, status=status)
+        return JsonResponse({"summary": text})
 
 
 class AnalyticsViewSet(viewsets.ViewSet):

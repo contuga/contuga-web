@@ -17,10 +17,10 @@ from ..exceptions import (
 
 logger = logging.getLogger("contuga.receipts")
 
-# Client settings shared by the real providers. Gunicorn runs with a 60s
-# timeout (Phase 4), so one attempt plus one retry must fit comfortably.
+# Client settings shared by the real providers. nginx gives up on a request
+# after 60s, and a retry of a timed out attempt wouldn't fit in that.
 REQUEST_TIMEOUT = 30
-MAX_RETRIES = 1
+MAX_RETRIES = 0
 
 
 @dataclass(frozen=True)
@@ -34,6 +34,8 @@ class ParsedReceipt:
     confidence: float | None = None
     merchant_tag: str | None = None
     tags: tuple[str, ...] = ()
+    # Names of the fields the model answered with something unusable.
+    unreadable: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -193,11 +195,15 @@ def rejected_request_error():
 
 
 def refused_error():
-    return ExtractionFailed(_("The model declined to read this receipt."))
+    return ExtractionFailed(_("The model declined to answer."))
 
 
 def truncated_error():
     return ExtractionFailed(_("The model's answer was cut off."))
+
+
+def too_long_error():
+    return ExtractionFailed(_("This is too long for the model to read."))
 
 
 def empty_output_error():
@@ -210,6 +216,21 @@ IMAGE_ERROR_HINTS = ("image", "vision", "multimodal", "modality", "modalities")
 def looks_like_image_error(message):
     message = (message or "").lower()
     return any(hint in message for hint in IMAGE_ERROR_HINTS)
+
+
+LENGTH_ERROR_HINTS = (
+    "context length",
+    "context_length",
+    "context window",
+    "maximum context",
+    "too many tokens",
+    "prompt is too long",
+)
+
+
+def looks_like_length_error(message):
+    message = (message or "").lower()
+    return any(hint in message for hint in LENGTH_ERROR_HINTS)
 
 
 VERIFY_PROMPT = "Reply with one word: OK"

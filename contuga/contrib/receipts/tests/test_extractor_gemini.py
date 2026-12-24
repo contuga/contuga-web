@@ -122,7 +122,7 @@ class GeminiExtractorTests(SimpleTestCase):
         self.assertEqual(client_kwargs["api_key"], API_KEY)
         self.assertIs(client_kwargs["enterprise"], False)
         self.assertEqual(client_kwargs["http_options"].timeout, 30000)
-        self.assertEqual(client_kwargs["http_options"].retry_options.attempts, 2)
+        self.assertEqual(client_kwargs["http_options"].retry_options.attempts, 1)
 
         kwargs = self.generate.call_args.kwargs
         self.assertEqual(kwargs["model"], "gemini-3.5-flash-lite")

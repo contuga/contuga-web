@@ -262,6 +262,20 @@ class BuildFormSuggestionTests(TestCase, TestMixin):
         result = self.suggest(merchant="M" * 600, description="D" * 600)
         self.assertEqual(len(result["fields"]["description"]), 1000)
 
+    # --- What was hard to read -----------------------------------------------
+
+    def test_unreadable_fields_are_explained(self, localdate):
+        result = self.suggest(merchant="Billa", unreadable=("total", "date", "tags"))
+        self.assertEqual(len(result["warnings"]), 2)
+        self.assertIn("total couldn't be read", result["warnings"][0])
+        self.assertIn("date couldn't be read", result["warnings"][1])
+        self.assertEqual(result["fields"]["description"], "Billa")
+
+    def test_low_confidence_asks_for_a_check(self, localdate):
+        self.assertIn("hard to read", self.suggest(confidence=0.4)["warnings"][0])
+        self.assertEqual(self.suggest(confidence=0.7)["warnings"], [])
+        self.assertEqual(self.suggest(confidence=None)["warnings"], [])
+
     # --- Everything together -------------------------------------------------
 
     def test_full_receipt(self, localdate):

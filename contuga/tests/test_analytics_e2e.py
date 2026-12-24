@@ -265,3 +265,23 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.assertTrue(
             self.selenium.current_url.endswith(payments[-1].get_absolute_url())
         )
+
+    def test_describes_the_period_when_asked(self):
+        self.user.settings.analytics_summary = True
+        self.user.settings.save()
+        self.account = self.create_account(currency=self.currency)
+        self.create_expenditure(amount=Decimal("100"))
+
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.selenium.get(f"{self.live_server_url}{reverse('analytics:list')}")
+        result = self.selenium.find_element(By.ID, "summaryResult")
+        note = self.selenium.find_element(By.ID, "summaryNote")
+        self.assertEqual(result.text, "")
+        self.assertFalse(note.is_displayed())
+
+        self.selenium.find_element(By.CSS_SELECTOR, "#summaryForm button").click()
+
+        # What the fake provider answers with.
+        WebDriverWait(self.selenium, 10).until(lambda driver: result.text == "fake")
+        self.assertTrue(note.is_displayed())

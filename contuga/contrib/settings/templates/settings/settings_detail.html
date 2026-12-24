@@ -57,6 +57,10 @@
             <td>{{ settings.receipt_instructions|default:"-"|linebreaksbr }}</td>
           </tr>
           <tr>
+            <th scope="row">{% trans "Written summaries in statistics" %}</th>
+            <td>{% if settings.analytics_summary %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
+          </tr>
+          <tr>
             <th scope="row">{% trans "Tax rate on dividends" %}</th>
             <td>{% if settings.dividend_tax_rate is not None %}{{ settings.dividend_tax_rate|floatformat:"-2" }}%{% else %}-{% endif %}</td>
           </tr>

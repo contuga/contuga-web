@@ -26,6 +26,7 @@ MAX_AMOUNT = Decimal("1000000")
 MAX_FUTURE_DAYS = 1
 MAX_AGE_YEARS = 2
 MAX_TAG_CHOICES = 50
+LOW_CONFIDENCE = 0.7
 
 EXPENDITURE_CATEGORY_TYPES = (category_constants.ALL, category_constants.EXPENDITURE)
 
@@ -138,6 +139,22 @@ def _date(parsed, fields, warnings):
         )
     else:
         fields["date"] = parsed.date.isoformat()
+
+
+def _reading(parsed, warnings):
+    """Warn about what the model couldn't read, or wasn't sure it read right."""
+    messages = {
+        "total": _("The total couldn't be read from the receipt."),
+        "date": _("The date couldn't be read from the receipt."),
+        "currency_code": _("The currency couldn't be read from the receipt."),
+    }
+    warnings.extend(
+        message for name, message in messages.items() if name in parsed.unreadable
+    )
+    if parsed.confidence is not None and parsed.confidence < LOW_CONFIDENCE:
+        warnings.append(
+            _("The receipt was hard to read. Please check the total and the date.")
+        )
 
 
 def _parse_uuid(value):
@@ -276,6 +293,7 @@ def build_form_suggestion(user, parsed):
     fields = {"type": transaction_constants.EXPENDITURE}
     warnings = []
 
+    _reading(parsed, warnings)
     _amount(parsed, fields, warnings)
     _date(parsed, fields, warnings)
     _account(user, user_settings, parsed, fields, warnings)

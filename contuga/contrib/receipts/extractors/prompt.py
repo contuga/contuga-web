@@ -320,13 +320,10 @@ def validate(data, schema=RECEIPT_SCHEMA):
     return data
 
 
-def parse_json_payload(text, schema=RECEIPT_SCHEMA):
-    """Extract the first JSON object from a model's answer and validate it.
+def load_json_object(text):
+    """The first JSON object in a model's answer, not validated.
 
-    Handles Markdown code fences and prose around the object. Models that
-    can't be held to the schema sometimes leave out keys or add their own, so
-    missing properties are treated as null and unknown ones are dropped
-    before validation; the types are then checked strictly.
+    Handles Markdown code fences and prose around the object.
     """
     if not isinstance(text, str) or not text.strip():
         raise _invalid()
@@ -334,21 +331,28 @@ def parse_json_payload(text, schema=RECEIPT_SCHEMA):
     candidates = [match.group(1) for match in _FENCE_RE.finditer(text)]
     candidates.append(text)
 
-    data = None
     for candidate in candidates:
         try:
-            data = _find_json_object(candidate)
-            break
+            return _find_json_object(candidate)
         except ExtractionFailed:
             continue
-    if data is None:
-        raise _invalid()
+    raise _invalid()
 
+
+def parse_json_payload(text, schema=RECEIPT_SCHEMA):
+    """Extract the first JSON object from a model's answer and validate it.
+
+    Models that can't be held to the schema sometimes leave out keys or add
+    their own, so missing properties are treated as null and unknown ones are
+    dropped before validation; the types are then checked strictly.
+    """
+    data = load_json_object(text)
     properties = schema.get("properties", {})
     data = {key: data.get(key) for key in properties}
     return validate(data, schema)
 
 
+_PLAIN_NUMBER_RE = re.compile(r"\d+(\.\d+)?")
 _CURRENCY_RE = re.compile(r"^[A-Za-z]{3}$")
 
 
@@ -372,9 +376,9 @@ def _parse_total(value):
 
 
 def _parse_date(value):
-    if value is None:
+    value = (value or "").strip()
+    if not value:
         return None
-    value = value.strip()
     # Only the plain YYYY-MM-DD form; fromisoformat() also accepts others.
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
         raise _invalid()
@@ -385,9 +389,9 @@ def _parse_date(value):
 
 
 def _parse_currency(value):
-    if value is None:
+    value = (value or "").strip()
+    if not value:
         return None
-    value = value.strip()
     if not _CURRENCY_RE.match(value):
         raise _invalid()
     return value.upper()
@@ -412,26 +416,51 @@ def _parse_tags(value):
     return tuple(tags.values())
 
 
-def to_parsed_receipt(data):
-    """Turn a validated payload into a ParsedReceipt, parsing strictly."""
-    category_id = data.get("category_id")
-    if category_id is not None:
-        category_id = category_id.strip() or None
+_PARSERS = {
+    "merchant": lambda value: _clean_text(value, MAX_MERCHANT_LENGTH),
+    "date": _parse_date,
+    "total": _parse_total,
+    "currency_code": _parse_currency,
+    "category_id": lambda value: (value or "").strip() or None,
+    "description": lambda value: _clean_text(value, MAX_DESCRIPTION_LENGTH),
+    "confidence": _parse_confidence,
+    "merchant_tag": lambda value: _clean_text(value, MAX_MERCHANT_TAG_LENGTH),
+    "tags": _parse_tags,
+}
 
-    return ParsedReceipt(
-        merchant=_clean_text(data.get("merchant"), MAX_MERCHANT_LENGTH),
-        date=_parse_date(data.get("date")),
-        total=_parse_total(data.get("total")),
-        currency_code=_parse_currency(data.get("currency_code")),
-        category_id=category_id,
-        description=_clean_text(data.get("description"), MAX_DESCRIPTION_LENGTH),
-        confidence=_parse_confidence(data.get("confidence")),
-        merchant_tag=_clean_text(data.get("merchant_tag"), MAX_MERCHANT_TAG_LENGTH),
-        tags=_parse_tags(data.get("tags")),
-    )
+
+def to_parsed_receipt(data, schema=RECEIPT_SCHEMA):
+    """Turn a model's answer into a ParsedReceipt.
+
+    Each field is parsed strictly, but one that can't be used is left empty and
+    named in `unreadable` instead of losing the rest of the receipt. Raises
+    ExtractionFailed when nothing usable is left.
+    """
+    fields = {}
+    unreadable = []
+    for name, subschema in schema["properties"].items():
+        value = data.get(name)
+        if name == "total" and isinstance(value, str):
+            # Models that aren't held to the schema quote numbers. Anything
+            # with a comma could be read two ways, so it isn't guessed at.
+            value = value.strip()
+            if _PLAIN_NUMBER_RE.fullmatch(value):
+                value = Decimal(value)
+        try:
+            if not _matches(value, subschema):
+                raise _invalid()
+            fields[name] = _PARSERS[name](value)
+        except ExtractionFailed:
+            unreadable.append(name)
+
+    if unreadable and not any(
+        value for name, value in fields.items() if name != "confidence"
+    ):
+        raise _invalid()
+    return ParsedReceipt(**fields, unreadable=tuple(unreadable))
 
 
 def parse_receipt_text(text, context=None):
     """Parse a model's answer. `context` selects the schema it must match."""
     schema = schema_for(context) if context is not None else RECEIPT_SCHEMA
-    return to_parsed_receipt(parse_json_payload(text, schema))
+    return to_parsed_receipt(load_json_object(text), schema)

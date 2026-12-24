@@ -2,8 +2,10 @@ import uuid
 
 from django.contrib import messages
 from django.contrib.auth import mixins
+from django.core.paginator import Paginator
+from django.db.models import Exists, OuterRef
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.http import urlencode
 from django.utils.translation import gettext as _
 from django.views import generic
@@ -15,6 +17,7 @@ from rest_framework.response import Response
 
 from contuga.contrib.analytics.export import csv_response
 from contuga.contrib.receipts.exceptions import ReceiptError
+from contuga.contrib.receipts.extractors import is_available
 
 from . import (
     constants,
@@ -27,7 +30,7 @@ from . import (
     services,
     summary,
 )
-from .models import Instrument, Payment, Portfolio, Trade
+from .models import Holding, Instrument, Payment, Portfolio, Trade
 
 
 class PortfolioListView(mixins.LoginRequiredMixin, generic.ListView):
@@ -254,7 +257,7 @@ class InstrumentUpdateView(mixins.LoginRequiredMixin, generic.UpdateView):
         return {}
 
     def get_context_data(self, **kwargs):
-        kwargs["suggestions"] = sectors.available(self.request.user)
+        kwargs["suggestions"] = is_available(self.request.user)
         trades = list(self.object.trades.select_related("portfolio"))
         realised = positions.realised(trades)
         for trade in trades:
@@ -293,6 +296,90 @@ class SuggestSectorView(mixins.LoginRequiredMixin, generic.View):
             _("Suggested sector: %(sector)s. Save to keep it.") % {"sector": label},
         )
         return redirect(f"{url}?{urlencode({'sector': sector})}")
+
+
+SECTORS_PER_PAGE = 25
+SECTOR_SUGGESTIONS = "sector_suggestions"
+
+
+def without_sector(user, page):
+    """A page of the user's instruments without a sector, held ones first."""
+    instruments = (
+        Instrument.objects.filter(owner=user, sector__isnull=True)
+        .annotate(
+            held=Exists(Holding.objects.filter(instrument=OuterRef("pk"))),
+        )
+        .order_by("-held", "name", "pk")
+    )
+    return Paginator(instruments, SECTORS_PER_PAGE).get_page(page)
+
+
+class SectorsView(mixins.LoginRequiredMixin, generic.FormView):
+    """Sectors for the instruments that have none, a page at a time. Suggested
+    ones are only filled in: nothing is stored until the form is saved."""
+
+    template_name = "investments/sectors_form.html"
+    form_class = forms.SectorFormSet
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        self.page = without_sector(self.request.user, self.request.GET.get("page"))
+        if self.request.method == "POST":
+            # Not the page: it moves when a sync adds instruments meanwhile.
+            kwargs["queryset"] = Instrument.objects.filter(owner=self.request.user)
+        else:
+            kwargs["queryset"] = self.page.object_list
+        return kwargs
+
+    def get_form(self, form_class=None):
+        formset = super().get_form(form_class)
+        if not formset.is_bound:
+            suggestions = self.request.session.get(SECTOR_SUGGESTIONS, {})
+            for form in formset:
+                sector = suggestions.get(str(form.instance.pk))
+                if sector is not None:
+                    form.initial["sector"] = sector
+        return formset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_obj"] = self.page
+        context["suggestions"] = is_available(self.request.user)
+        return context
+
+    def form_valid(self, form):
+        form.save()
+        self.request.session.pop(SECTOR_SUGGESTIONS, None)
+        messages.success(self.request, _("The sectors were saved."))
+        return redirect(f"{reverse('investments:analytics')}?tab={ALLOCATION_TAB}")
+
+
+class SuggestSectorsView(mixins.LoginRequiredMixin, generic.View):
+    http_method_names = ["post"]
+
+    def post(self, request):
+        page = without_sector(request.user, request.POST.get("page"))
+        url = f"{reverse('investments:sectors')}?page={page.number}"
+        if not page.object_list:
+            return redirect(url)
+        try:
+            suggestions = sectors.suggest(request.user, page.object_list)
+        except ReceiptError as error:
+            messages.error(request, str(error))
+            return redirect(url)
+
+        found = {
+            str(instrument.pk): sector
+            for instrument, sector in suggestions.items()
+            if sector is not None
+        }
+        request.session[SECTOR_SUGGESTIONS] = found
+        messages.info(
+            request,
+            _("Suggested %(found)s of %(total)s sectors. Check them and save.")
+            % {"found": len(found), "total": len(suggestions)},
+        )
+        return redirect(url)
 
 
 TRADES_TAB = "trades"
@@ -440,6 +527,9 @@ class AnalyticsView(mixins.LoginRequiredMixin, generic.TemplateView):
         elif tab == ALLOCATION_TAB:
             context["allocation"] = report.allocation()
             context["shares"] = report.shares()
+            context["missing_sectors"] = Instrument.objects.filter(
+                owner=user, sector__isnull=True
+            ).exists()
         elif tab == SALES_TAB:
             context["sales"] = report.sales()
             if request.GET.get("export") == "csv":

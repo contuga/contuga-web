@@ -1,6 +1,12 @@
 {% load i18n %}
 <section class="row pt-3">
   <div class="col-12 col-md-10 offset-md-1">
+    {% if missing_sectors %}
+      <p>
+        {% trans "Some instruments have no sector." %}
+        <a href="{% url 'investments:sectors' %}" id="missingSectors">{% trans "Fill in the missing sectors" %}</a>
+      </p>
+    {% endif %}
     <h2 class="h5">{% trans "Held now" %}</h2>
     <div class="row" id="allocation">
       {% include "investments/analytics/pie.html" with title=_("Value by instrument") rows=allocation.by_instrument chart="valueByInstrumentChart" %}

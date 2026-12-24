@@ -6,6 +6,7 @@ install_dependencies:
 	npm install && poetry install --with dev
 migrate:
 	poetry run ./manage.py migrate
+	poetry run ./manage.py createcachetable
 collectstatic:
 	poetry run ./manage.py collectstatic --no-input
 compilemessages:

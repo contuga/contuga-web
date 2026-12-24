@@ -26,7 +26,7 @@ def _verify(credential):
 def prepare_credential(user, provider, api_key, model, base_url, instance=None):
     """Build and verify a user's credential for a provider without saving it.
 
-    A blank `api_key` keeps the existing key. Raises ValidationError if
+    A blank `api_key` keeps the existing key, unless the base URL changes. Raises ValidationError if
     validation or key verification fails.
     """
     if provider not in constants.PROVIDERS:
@@ -36,6 +36,22 @@ def prepare_credential(user, provider, api_key, model, base_url, instance=None):
         instance = models.AIProviderCredential.objects.filter(
             user=user, provider=provider
         ).first() or models.AIProviderCredential(user=user, provider=provider)
+
+    if (
+        instance.encrypted_api_key
+        and not api_key
+        and (base_url or "").rstrip("/") != instance.base_url.rstrip("/")
+    ):
+        # The saved key belongs to the old address and must not be sent to
+        # another one.
+        raise ValidationError(
+            {
+                "api_key": _(
+                    "Enter the API key for the new base URL. If it needs none, "
+                    "remove this provider and add it again."
+                )
+            }
+        )
 
     instance.model = model or ""
     instance.base_url = base_url or ""

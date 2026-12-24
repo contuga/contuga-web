@@ -298,6 +298,13 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
         self.assertIn("doesn't accept images", str(cm.exception))
         self.assertEqual(len(self.transport.requests), 1)
 
+    def test_length_errors_stop_the_fallback(self, getaddrinfo):
+        extractor = self.extractor(error(400, "maximum context length exceeded"))
+        with self.assertRaises(ExtractionFailed) as cm:
+            extractor.extract(JPEG_INPUT, CONTEXT)
+        self.assertIn("too long", str(cm.exception))
+        self.assertEqual(len(self.transport.requests), 1)
+
     def test_base_url_is_checked_before_every_request(self, getaddrinfo):
         events = []
 

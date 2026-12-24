@@ -44,6 +44,7 @@ class SettingsDetailTestCase(APITestCase, TestMixin):
             "receipt_fill_category": True,
             "receipt_fill_tags": True,
             "receipt_instructions": "",
+            "analytics_summary": False,
             "dividend_tax_rate": None,
             "sale_tax_rate": None,
         }
@@ -94,6 +95,7 @@ class SettingsDetailTestCase(APITestCase, TestMixin):
             "receipt_fill_category": True,
             "receipt_fill_tags": True,
             "receipt_instructions": "",
+            "analytics_summary": False,
             "dividend_tax_rate": None,
             "sale_tax_rate": None,
         }
@@ -168,6 +170,7 @@ class SettingsDetailTestCase(APITestCase, TestMixin):
             "receipt_fill_category": True,
             "receipt_fill_tags": True,
             "receipt_instructions": "",
+            "analytics_summary": False,
             "dividend_tax_rate": None,
             "sale_tax_rate": None,
         }
@@ -283,6 +286,7 @@ class SettingsDetailTestCase(APITestCase, TestMixin):
             "receipt_fill_category": True,
             "receipt_fill_tags": True,
             "receipt_instructions": "",
+            "analytics_summary": False,
             "dividend_tax_rate": None,
             "sale_tax_rate": None,
         }

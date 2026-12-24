@@ -52,6 +52,7 @@ class SettingsUpdateView(
         "receipt_fill_category",
         "receipt_fill_tags",
         "receipt_instructions",
+        "analytics_summary",
         "dividend_tax_rate",
         "sale_tax_rate",
     )
