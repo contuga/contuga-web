@@ -1,0 +1,9 @@
+{% load i18n %}
+<div class="col-12 col-md-6 col-xl-3">
+  <h3 class="h6">{{ title }}</h3>
+  {% if rows %}
+    <div class="chart-container mb-4" style="height: 280px;"><canvas id="{{ chart }}"></canvas></div>
+  {% else %}
+    <p class="text-muted">{% trans "Nothing to show." %}</p>
+  {% endif %}
+</div>

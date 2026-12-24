@@ -124,6 +124,21 @@ class GeminiExtractor(base.ReceiptExtractor):
         )
         return prompt.parse_receipt_text(self._response_text(response), context)
 
+    def answer(self, system, text, schema, name):
+        response = self._generate(
+            contents=[
+                types.Content(role="user", parts=[types.Part.from_text(text=text)])
+            ],
+            config=types.GenerateContentConfig(
+                system_instruction=system,
+                response_mime_type="application/json",
+                response_json_schema=schema,
+                max_output_tokens=MAX_OUTPUT_TOKENS,
+                thinking_config=self._thinking_config(),
+            ),
+        )
+        return self._response_text(response)
+
     @staticmethod
     def _response_text(response):
         feedback = getattr(response, "prompt_feedback", None)

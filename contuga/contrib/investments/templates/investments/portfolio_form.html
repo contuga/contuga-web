@@ -1,0 +1,24 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if object %}{{ object.name }}{% else %}{% trans "Add portfolio" %}{% endif %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-8 col-xl-6">
+      <h1>{% if object %}{{ object.name }}{% else %}{% trans "Add portfolio" %}{% endif %}</h1>
+      {% if not object %}
+        <p class="text-muted">{% trans "A portfolio you keep by hand, such as bonds or a broker without an API. Its holdings come from the trades you add, at the prices you set." %}</p>
+      {% endif %}
+      <form method="POST" id="portfolioForm">
+        {% csrf_token %}
+        {% include 'contuga/forms/field.html' with field=form.name %}
+        {% include 'contuga/forms/field.html' with field=form.currency %}
+        {% include 'contuga/forms/field.html' with field=form.accounts %}
+        <button type="submit" class="btn btn-primary">{% trans "Save" context "verb" %}</button>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

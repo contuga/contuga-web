@@ -11,6 +11,22 @@
       <td>{{ transaction.get_type_display }}</td>
     </tr>
 
+    {% with trade=transaction.booked_trade %}
+      {% if trade %}
+        <tr id="trade">
+          <th scope="row">{% trans "Trade" %}</th>
+          <td>
+            {{ trade.get_side_display }}: {{ trade.quantity|floatformat:"-4g" }} ×
+            <a href="{{ trade.instrument.get_absolute_url }}">{{ trade.instrument.name }}</a>
+            {% trans "at" %} {{ trade.price|floatformat:"-4g" }} {{ trade.instrument.currency_code }}
+            <div class="small text-muted">
+              <a href="{{ trade.portfolio.get_absolute_url }}">{{ trade.portfolio.name }}</a>
+            </div>
+          </td>
+        </tr>
+      {% endif %}
+    {% endwith %}
+
     {% if transaction.is_part_of_transfer %}
       <tr>
         <th scope="row">

@@ -33,6 +33,13 @@ from .utils import (
     json_response,
 )
 
+SCHEMA = {
+    "type": "object",
+    "properties": {"a": {"type": "string"}},
+    "required": ["a"],
+    "additionalProperties": False,
+}
+
 
 def message(text, stop_reason="end_turn", extra_blocks=()):
     return json_response(
@@ -68,6 +75,27 @@ class ClaudeExtractorTests(SimpleTestCase):
         self.assertNotIn(API_KEY, str(exception))
         self.assertIsNone(exception.__cause__)
         self.assertTrue(exception.__suppress_context__)
+
+    def test_answer_sends_text_with_its_schema(self):
+        schema = SCHEMA
+        extractor = self.extractor(message('{"a": "b"}'))
+
+        self.assertEqual(
+            extractor.answer("Be brief.", "Question", schema, "q"), '{"a": "b"}'
+        )
+        body = self.transport.json_bodies()[0]
+        self.assertEqual(body["system"], "Be brief.")
+        self.assertEqual(body["output_config"]["format"]["schema"], schema)
+        self.assertEqual(
+            body["messages"],
+            [{"role": "user", "content": [{"type": "text", "text": "Question"}]}],
+        )
+
+    def test_answer_cut_short(self):
+        extractor = self.extractor(message('{"a": ', stop_reason="max_tokens"))
+
+        with self.assertRaises(ExtractionFailed):
+            extractor.answer("Be brief.", "Question", SCHEMA, "q")
 
     def test_extract_builds_the_request(self):
         extractor = self.extractor(message(json.dumps(RECEIPT_JSON)))

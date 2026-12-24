@@ -56,8 +56,8 @@ class FetchTestCase(SyncTestCase):
         self.sync()
 
         self.assertEqual(self.references(), {"t1", "t2", "t3", "t4", "t5", "d1"})
-        self.assertEqual(self.connection.total, Decimal("1200.50"))
-        self.assertEqual(self.connection.profit, Decimal("50"))
+        self.assertEqual(self.connection.portfolio.total, Decimal("1200.50"))
+        self.assertEqual(self.connection.portfolio.unrealised, Decimal("50"))
         self.assertIsNotNone(self.connection.last_synced_at)
 
     def test_the_next_sync_stops_at_known_entries(self):
@@ -74,7 +74,8 @@ class FetchTestCase(SyncTestCase):
 
     def test_an_interrupted_sync_leaves_no_gap(self):
         fake = self.use(FakeTrading212([item(f"t{n}", "1") for n in range(9, 0, -1)]))
-        self.sync(steps=3)
+        # Orders, portfolio and cash come first.
+        self.sync(steps=5)
         self.assertEqual(len(self.references()), 4)
         self.assertIsNone(self.connection.last_synced_at)
         fake.lists["transactions"].insert(0, item("t10", "1"))
@@ -89,10 +90,10 @@ class FetchTestCase(SyncTestCase):
         fake.error = Trading212Error("down")
 
         services.start(self.connection)
-        services.step(self.connection)
-        self.connection.refresh_from_db()
         with self.assertRaises(Trading212Error):
             services.step(self.connection)
+        self.connection.refresh_from_db()
+        self.assertEqual(self.connection.queue[0], ["orders", ""])
 
         fake.error = None
         self.connection.refresh_from_db()

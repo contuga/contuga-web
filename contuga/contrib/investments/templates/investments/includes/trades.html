@@ -1,0 +1,41 @@
+{% load i18n %}
+{% if trades %}
+  <div class="table-responsive">
+    <table class="table table-striped trades">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Date" %}</th>
+          <th scope="col">{% trans "Instrument" %}</th>
+          <th scope="col" class="text-end">{% trans "Quantity" %}</th>
+          <th scope="col" class="text-end">{% trans "Value" %}</th>
+          {% if show_result %}<th scope="col" class="text-end">{% trans "Result" %}</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for trade in trades %}
+          <tr>
+            <td class="text-nowrap">{{ trade.executed_at|date:"SHORT_DATE_FORMAT" }}</td>
+            <td>
+              <span class="badge {% if trade.is_buy %}text-bg-primary{% else %}text-bg-secondary{% endif %}">{{ trade.get_side_display }}</span>
+              <a href="{{ trade.instrument.get_absolute_url }}">{{ trade.instrument.name }}</a>
+            </td>
+            <td class="text-end">
+              {{ trade.quantity|floatformat:"-4g" }}
+              {% if trade.portfolio.is_manual %}<a href="{% url 'investments:trade_update' trade.portfolio_id trade.pk %}" class="ms-1 edit-trade" title="{% trans "Edit" context "verb" %}"><i class="fa fa-pencil"></i></a>{% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              {% if trade.transaction_id %}<a href="{% url 'transactions:detail' trade.transaction_id %}">{% endif %}{{ trade.value|floatformat:"2g" }} {{ trade.currency_code }}{% if trade.transaction_id %}</a>{% endif %}
+            </td>
+            {% if show_result %}
+              <td class="text-end text-nowrap {% if trade.result < 0 %}text-danger{% elif trade.result > 0 %}text-success{% endif %}">
+                {% if trade.result is not None %}{{ trade.result|floatformat:"2g" }} {{ trade.currency_code }}{% elif not trade.is_buy %}?{% endif %}
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-primary" role="alert">{% trans "No trades" %}</div>
+{% endif %}

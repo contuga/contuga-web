@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     "contuga.contrib.notifications.apps.NotificationsConfig",
     "contuga.contrib.imports.apps.ImportsConfig",
     "contuga.contrib.trading212.apps.Trading212Config",
+    "contuga.contrib.investments.apps.InvestmentsConfig",
 ]
 
 MIDDLEWARE = [

@@ -131,12 +131,12 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
         return mode if mode in MODES else None
 
     @staticmethod
-    def _response_format(mode, schema):
+    def _response_format(mode, schema, name=prompt.SCHEMA_NAME):
         if mode == MODE_JSON_SCHEMA:
             return {
                 "type": "json_schema",
                 "json_schema": {
-                    "name": prompt.SCHEMA_NAME,
+                    "name": name,
                     "schema": schema,
                     "strict": True,
                 },
@@ -145,18 +145,18 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
             return {"type": "json_object"}
         return None
 
-    def _create_with_mode(self, mode, schema, **kwargs):
-        response_format = self._response_format(mode, schema)
+    def _create_with_mode(self, mode, schema, name=prompt.SCHEMA_NAME, **kwargs):
+        response_format = self._response_format(mode, schema, name)
         if response_format is not None:
             kwargs["response_format"] = response_format
         return self._create(allow_mode_fallback=mode != MODE_NONE, **kwargs)
 
-    def _create_with_fallback(self, schema, **kwargs):
+    def _create_with_fallback(self, schema, name=prompt.SCHEMA_NAME, **kwargs):
         cached = self._cached_mode()
         modes = MODES[MODES.index(cached) :] if cached else MODES
         for mode in modes:
             try:
-                completion = self._create_with_mode(mode, schema, **kwargs)
+                completion = self._create_with_mode(mode, schema, name, **kwargs)
             except _UnsupportedMode:
                 continue
             if mode != cached:
@@ -220,6 +220,21 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
             ],
         )
 
+        return prompt.parse_receipt_text(self._content(completion), context)
+
+    def answer(self, system, text, schema, name):
+        completion = self._create_with_fallback(
+            schema,
+            name,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": text},
+            ],
+        )
+        return self._content(completion)
+
+    @staticmethod
+    def _content(completion):
         choices = completion.choices or []
         if not choices:
             raise base.empty_output_error()
@@ -235,7 +250,7 @@ class OpenAICompatibleExtractor(base.ReceiptExtractor):
         content = message.content if message else None
         if not isinstance(content, str) or not content.strip():
             raise base.empty_output_error()
-        return prompt.parse_receipt_text(content, context)
+        return content
 
     def verify_key(self):
         self._create(

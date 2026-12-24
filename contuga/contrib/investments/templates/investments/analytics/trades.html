@@ -1,0 +1,47 @@
+{% load i18n %}
+{% with summary=trade_summary code=report.currency_code %}
+  <section class="row pt-3">
+    <div class="col-12 col-md-10 offset-md-1">
+      <div class="row g-3 mb-3" id="tradeSummary">
+        {% include "investments/analytics/card.html" with label=_("Bought") value=summary.bought|floatformat:"2g"|add:" "|add:code %}
+        {% include "investments/analytics/card.html" with label=_("Sold") value=summary.sold|floatformat:"2g"|add:" "|add:code %}
+        {% include "investments/analytics/card.html" with label=_("Profit") value=summary.profit|floatformat:"2g"|add:" "|add:code tone="success" %}
+        {% include "investments/analytics/card.html" with label=_("Loss") value=summary.loss|floatformat:"2g"|add:" "|add:code tone="danger" %}
+        {% include "investments/analytics/card.html" with label=_("Result") value=summary.result|floatformat:"2g"|add:" "|add:code %}
+        {% include "investments/analytics/card.html" with label=_("Fees") value=summary.fees|floatformat:"2g"|add:" "|add:code %}
+        {% if summary.tax_due is not None %}
+          {% include "investments/analytics/card.html" with label=_("Tax on sales") value=summary.tax_due|floatformat:"2g"|add:" "|add:code %}
+        {% endif %}
+        {% include "investments/analytics/card.html" with label=_("Buys") value=summary.buys|stringformat:"d" %}
+        {% include "investments/analytics/card.html" with label=_("Sales") value=summary.sells|stringformat:"d" %}
+      </div>
+      {% if summary.single %}
+        <dl class="row" id="singleInstrument">
+          <dt class="col-6 col-md-3">{% trans "Units bought" %}</dt>
+          <dd class="col-6 col-md-3">{{ summary.single.bought_units|floatformat:"-4g" }}</dd>
+          <dt class="col-6 col-md-3">{% trans "Average buy price" %}</dt>
+          <dd class="col-6 col-md-3">{{ summary.single.average_buy_price|floatformat:"-4g"|default:"—" }} {{ summary.single.instrument.currency_code }}</dd>
+          <dt class="col-6 col-md-3">{% trans "Units sold" %}</dt>
+          <dd class="col-6 col-md-3">{{ summary.single.sold_units|floatformat:"-4g" }}</dd>
+          <dt class="col-6 col-md-3">{% trans "Average sell price" %}</dt>
+          <dd class="col-6 col-md-3">{{ summary.single.average_sell_price|floatformat:"-4g"|default:"—" }} {{ summary.single.instrument.currency_code }}</dd>
+        </dl>
+      {% endif %}
+      {% if summary.unknown_results %}
+        <p class="small text-muted">
+          {% blocktrans count count=summary.unknown_results %}The result of {{ count }} sale is unknown: the trades before it are missing or in another currency.{% plural %}The result of {{ count }} sales is unknown: the trades before them are missing or in another currency.{% endblocktrans %}
+        </p>
+      {% endif %}
+    </div>
+  </section>
+  <section class="row">
+    <div class="col-12 col-md-10 offset-md-1 col-xl-5">
+      <h3 class="h5">{% trans "Bought and sold" %}</h3>
+      <div class="chart-container mb-4" style="height: 300px;"><canvas id="amountsChart"></canvas></div>
+    </div>
+    <div class="col-12 col-md-10 offset-md-1 offset-xl-0 col-xl-5">
+      <h3 class="h5">{% trans "Number of trades" %}</h3>
+      <div class="chart-container mb-4" style="height: 300px;"><canvas id="countsChart"></canvas></div>
+    </div>
+  </section>
+{% endwith %}

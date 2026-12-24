@@ -1,0 +1,40 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if object %}{% trans "Edit trade" %}{% else %}{% trans "Add trade" %}{% endif %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-8 col-xl-6">
+      <h1>{% if object %}{% trans "Edit trade" %}{% else %}{% trans "Add trade" %}{% endif %}</h1>
+      <p class="text-muted">{{ portfolio.name }}</p>
+      <form method="POST" id="tradeForm">
+        {% csrf_token %}
+        {% include 'contuga/forms/field.html' with field=form.side %}
+        {% include 'contuga/forms/field.html' with field=form.date %}
+        {% include 'contuga/forms/field.html' with field=form.instrument %}
+        <details class="mb-3"{% if form.ticker.value or form.ticker.errors or form.currency_code.errors %} open{% endif %}>
+          <summary>{% trans "A new instrument" %}</summary>
+          <div class="pt-2">
+            {% include 'contuga/forms/field.html' with field=form.ticker %}
+            {% include 'contuga/forms/field.html' with field=form.name %}
+            {% include 'contuga/forms/field.html' with field=form.currency_code %}
+          </div>
+        </details>
+        {% include 'contuga/forms/field.html' with field=form.quantity %}
+        {% include 'contuga/forms/field.html' with field=form.price %}
+        {% include 'contuga/forms/field.html' with field=form.fees %}
+        <p class="small text-muted">{% trans "The trade is booked in the portfolio's account in the instrument's currency: a buy as quantity × price plus fees, a sale as quantity × price less fees." %}</p>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-primary">{% trans "Save" context "verb" %}</button>
+          {% if object %}
+            <a class="btn btn-outline-danger" href="{% url 'investments:trade_delete' portfolio.pk object.pk %}" id="deleteTrade"><i class="fa fa-trash"></i> {% trans "Delete" context "verb" %}</a>
+          {% endif %}
+          <a class="btn btn-outline-primary" href="{{ portfolio.get_absolute_url }}">{% trans "Cancel" %}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

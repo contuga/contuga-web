@@ -37,6 +37,18 @@ The app keeps notices when a budget is nearly spent or over, and before a recurr
 
 `SITE_URL` is where the site is served, for the links in the emails; the command refuses to run in production without it.
 
+### Investments
+
+Users connect Trading 212 with a read-only API key, in Settings. The sync reads the account's history, trades and holdings, and keeps the portfolio's value for each day. Trading 212 has no value history, so the chart of the value over time starts with the first sync. To sync every connection daily, after the US market closes:
+
+```
+45 23 * * 1-5 cd /path/to/contuga-web && poetry run ./manage.py sync_trading212
+```
+
+The command waits out Trading 212's rate limits, so a first sync of a long history takes a few minutes.
+
+Portfolios without an API, such as bonds, are kept by hand: trades, payments and current prices are entered on the portfolio's page. Trades of either kind are booked as transactions in the portfolio's account in their currency. The analytics page (also under `/api/investment-analytics/`) reports in the base currency, and its sales and payments reports export to CSV with each day's rate, for a tax return. With an AI provider set up for receipts, the instrument page can suggest a sector.
+
 ### Tests
 
 ```

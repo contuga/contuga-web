@@ -191,8 +191,11 @@ def classify(account, rows):
 
 
 def unpaired(transactions):
+    """Neither a half of a transfer, nor a trade, which can't become one."""
     return transactions.filter(
-        expenditure_counterpart__isnull=True, income_counterpart__isnull=True
+        expenditure_counterpart__isnull=True,
+        income_counterpart__isnull=True,
+        trade__isnull=True,
     )
 
 

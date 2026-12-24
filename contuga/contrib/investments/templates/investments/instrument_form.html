@@ -1,0 +1,58 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ object.name }}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-8 col-xl-6">
+      <h1>{{ object.name }}</h1>
+      <table class="table" id="instrumentDetails">
+        <tbody>
+          <tr><th scope="row">{% trans "Ticker" %}</th><td>{{ object.ticker }}</td></tr>
+          {% if object.isin %}<tr><th scope="row">{% trans "ISIN" %}</th><td>{{ object.isin }}</td></tr>{% endif %}
+          <tr><th scope="row">{% trans "Currency" %}</th><td>{{ object.currency_code }}</td></tr>
+          {% for holding in holdings %}
+            <tr>
+              <th scope="row">{% blocktrans with name=holding.portfolio.name %}Held in {{ name }}{% endblocktrans %}</th>
+              <td>{{ holding.quantity|floatformat:"-4g" }} × {{ holding.current_price|floatformat:"-4g" }} = {{ holding.value|floatformat:"2g" }} {{ object.currency_code }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <form method="POST" id="instrumentForm">
+        {% csrf_token %}
+        {% include 'contuga/forms/field.html' with field=form.sector %}
+        {% include 'contuga/forms/field.html' with field=form.tags %}
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-primary">{% trans "Save" context "verb" %}</button>
+          {% if suggestions %}
+            <button type="submit" class="btn btn-outline-primary" form="suggestSectorForm" id="suggestSector">
+              <i class="fa fa-magic"></i> {% trans "Suggest a sector" %}
+            </button>
+          {% endif %}
+        </div>
+      </form>
+      {% if suggestions %}
+        <form method="POST" action="{% url 'investments:suggest_sector' object.pk %}" id="suggestSectorForm">
+          {% csrf_token %}
+        </form>
+        <p class="small text-muted mt-2">{% trans "The suggestion comes from the AI provider in your settings. Only the instrument's name, ticker and ISIN are sent." %}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-12 col-lg-7">
+      <h2 class="h4">{% trans "Trades" %}</h2>
+      {% include "investments/includes/trades.html" with show_result=True %}
+    </div>
+    <div class="col-12 col-lg-5">
+      <h2 class="h4">{% trans "Payments" %}</h2>
+      {% include "investments/includes/payments.html" %}
+    </div>
+  </div>
+</main>
+{% endblock %}

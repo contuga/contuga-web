@@ -1,0 +1,32 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if object %}{% trans "Edit payment" %}{% else %}{% trans "Add payment" %}{% endif %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-8 col-xl-6">
+      <h1>{% if object %}{% trans "Edit payment" %}{% else %}{% trans "Add payment" %}{% endif %}</h1>
+      <p class="text-muted">{{ portfolio.name }}</p>
+      <form method="POST" id="paymentForm">
+        {% csrf_token %}
+        {% include 'contuga/forms/field.html' with field=form.kind %}
+        {% include 'contuga/forms/field.html' with field=form.date %}
+        {% include 'contuga/forms/field.html' with field=form.instrument %}
+        {% include 'contuga/forms/field.html' with field=form.amount %}
+        {% include 'contuga/forms/field.html' with field=form.withheld_tax %}
+        {% include 'contuga/forms/field.html' with field=form.currency_code %}
+        <p class="small text-muted">{% trans "Payments count in the reports only. Record the money in its account as income if it isn't there already." %}</p>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-primary">{% trans "Save" context "verb" %}</button>
+          {% if object %}
+            <a class="btn btn-outline-danger" href="{% url 'investments:payment_delete' portfolio.pk object.pk %}" id="deletePayment"><i class="fa fa-trash"></i> {% trans "Delete" context "verb" %}</a>
+          {% endif %}
+          <a class="btn btn-outline-primary" href="{{ portfolio.get_absolute_url }}">{% trans "Cancel" %}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

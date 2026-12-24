@@ -2,6 +2,7 @@ import uuid
 
 from django.contrib.auth import get_user_model
 from django.core import validators
+from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -154,6 +155,14 @@ class Transaction(TimestampModel):
             return self.expenditure_counterpart or self.income_counterpart
         except Transaction.DoesNotExist:
             return False
+
+    @property
+    def booked_trade(self):
+        """The investment trade this transaction books, if any."""
+        try:
+            return self.trade
+        except ObjectDoesNotExist:
+            return None
 
     @property
     def exchange_rate(self):

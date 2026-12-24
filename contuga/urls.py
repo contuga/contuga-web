@@ -30,6 +30,7 @@ from contuga.contrib.budgets.views import BudgetViewSet
 from contuga.contrib.categories.views import CategoryRuleViewSet, CategoryViewSet
 from contuga.contrib.currencies.views import CurrencyViewSet, ExchangeRateViewSet
 from contuga.contrib.imports.views import ImportBatchViewSet
+from contuga.contrib.investments import views as investments_views
 from contuga.contrib.receipts.views import AIProviderCredentialViewSet
 from contuga.contrib.settings.views import SettingsViewSet
 from contuga.contrib.tags.views import TagViewSet
@@ -52,6 +53,17 @@ router.register(
     r"ai-credentials", AIProviderCredentialViewSet, basename="ai-credential"
 )
 router.register(r"analytics", AnalyticsViewSet, basename="analytics")
+router.register(r"portfolios", investments_views.PortfolioViewSet, basename="portfolio")
+router.register(
+    r"instruments", investments_views.InstrumentViewSet, basename="instrument"
+)
+router.register(r"trades", investments_views.TradeViewSet, basename="trade")
+router.register(r"payments", investments_views.PaymentViewSet, basename="payment")
+router.register(
+    r"investment-analytics",
+    investments_views.InvestmentAnalyticsViewSet,
+    basename="investment-analytics",
+)
 router.register(r"budgets", BudgetViewSet, basename="budget")
 router.register(r"imports", ImportBatchViewSet, basename="import")
 
@@ -61,6 +73,7 @@ urlpatterns = i18n_patterns(
     path("budgets/", include(("contuga.contrib.budgets.urls", "budgets"))),
     path("imports/", include(("contuga.contrib.imports.urls", "imports"))),
     path("trading212/", include(("contuga.contrib.trading212.urls", "trading212"))),
+    path("investments/", include(("contuga.contrib.investments.urls", "investments"))),
     path("dashboard/", include(("contuga.contrib.dashboard.urls", "dashboard"))),
     path(
         "notifications/",

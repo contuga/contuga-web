@@ -1,0 +1,19 @@
+{% load i18n %}
+<section class="row pt-3">
+  <div class="col-12 col-md-10 offset-md-1">
+    <h2 class="h5">{% trans "Held now" %}</h2>
+    <div class="row" id="allocation">
+      {% include "investments/analytics/pie.html" with title=_("Value by instrument") rows=allocation.by_instrument chart="valueByInstrumentChart" %}
+      {% include "investments/analytics/pie.html" with title=_("Value by sector") rows=allocation.by_sector chart="valueBySectorChart" %}
+      {% include "investments/analytics/pie.html" with title=_("Cost by instrument") rows=allocation.cost_by_instrument chart="costByInstrumentChart" %}
+      {% include "investments/analytics/pie.html" with title=_("Instruments by sector") rows=allocation.instruments_by_sector chart="instrumentsBySectorChart" %}
+    </div>
+    <h2 class="h5">{% trans "In the period" %}</h2>
+    <div class="row" id="shares">
+      {% include "investments/analytics/pie.html" with title=_("Bought by instrument") rows=shares.bought_by_instrument chart="boughtByInstrumentChart" %}
+      {% include "investments/analytics/pie.html" with title=_("Bought by sector") rows=shares.bought_by_sector chart="boughtBySectorChart" %}
+      {% include "investments/analytics/pie.html" with title=_("Received by instrument") rows=shares.received_by_instrument chart="receivedByInstrumentChart" %}
+      {% include "investments/analytics/pie.html" with title=_("Received by sector") rows=shares.dividends_by_sector chart="dividendsBySectorChart" %}
+    </div>
+  </div>
+</section>

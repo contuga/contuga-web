@@ -35,6 +35,14 @@ PUBLIC_ADDRINFO = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34",
 PRIVATE_ADDRINFO = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("10.0.0.5", 443))]
 
 
+SCHEMA = {
+    "type": "object",
+    "properties": {"a": {"type": "string"}},
+    "required": ["a"],
+    "additionalProperties": False,
+}
+
+
 def completion(content, finish_reason="stop", refusal=None):
     return json_response(
         200,
@@ -85,6 +93,29 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
         self.assertNotIn(API_KEY, str(exception))
         self.assertIsNone(exception.__cause__)
         self.assertTrue(exception.__suppress_context__)
+
+    def test_answer_sends_text_with_its_schema(self, getaddrinfo):
+        extractor = self.extractor(completion('{"a": "b"}'))
+
+        self.assertEqual(
+            extractor.answer("Be brief.", "Question", SCHEMA, "q"), '{"a": "b"}'
+        )
+        body = self.transport.json_bodies()[0]
+        self.assertEqual(
+            body["messages"],
+            [
+                {"role": "system", "content": "Be brief."},
+                {"role": "user", "content": "Question"},
+            ],
+        )
+        self.assertEqual(body["response_format"]["json_schema"]["name"], "q")
+        self.assertEqual(body["response_format"]["json_schema"]["schema"], SCHEMA)
+
+    def test_answer_cut_short(self, getaddrinfo):
+        extractor = self.extractor(completion('{"a": ', finish_reason="length"))
+
+        with self.assertRaises(ExtractionFailed):
+            extractor.answer("Be brief.", "Question", SCHEMA, "q")
 
     def test_extract_builds_the_request(self, getaddrinfo):
         extractor = self.extractor(completion(json.dumps(RECEIPT_JSON)))

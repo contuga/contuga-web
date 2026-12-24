@@ -107,7 +107,8 @@ class AccountSignalsTestCase(TestCase, TestMixin):
             type=transaction_constants.EXPENDITURE, amount=Decimal("50.25")
         )
 
-        with self.assertNumQueries(4):
+        # The delete also unlinks the transaction from any trade.
+        with self.assertNumQueries(5):
             income.delete()
 
         updated_account = Account.objects.get(pk=self.account.pk)
@@ -120,7 +121,8 @@ class AccountSignalsTestCase(TestCase, TestMixin):
             type=transaction_constants.INCOME, amount=Decimal("100.50")
         )
 
-        with self.assertNumQueries(4):
+        # The delete also unlinks the transaction from any trade.
+        with self.assertNumQueries(5):
             transaction.delete()
 
         updated_account = Account.objects.get(pk=self.account.pk)

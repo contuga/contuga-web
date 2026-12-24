@@ -33,6 +33,16 @@ class Account(TimestampModel):
     balance = models.DecimalField(
         _("Balance"), max_digits=22, decimal_places=2, default=0
     )
+    # Set for an investment account: the cash of a portfolio in one currency.
+    portfolio = models.ForeignKey(
+        "investments.Portfolio",
+        related_name="accounts",
+        on_delete=models.SET_NULL,
+        verbose_name=_("Portfolio"),
+        blank=True,
+        null=True,
+        editable=False,
+    )
 
     objects = managers.AccountManager()
 
@@ -46,6 +56,10 @@ class Account(TimestampModel):
 
     def get_absolute_url(self):
         return reverse("accounts:detail", kwargs={"pk": self.pk})
+
+    @property
+    def is_investment(self):
+        return self.portfolio_id is not None
 
     @property
     def is_balance_positive(self):

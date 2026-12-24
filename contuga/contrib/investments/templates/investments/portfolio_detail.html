@@ -1,0 +1,229 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ portfolio.name }}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+      <h1>{{ portfolio.name }}</h1>
+      <div class="d-flex flex-wrap gap-2">
+        {% if portfolio.provider == "trading212" %}
+          <a class="btn btn-outline-primary" href="{% url 'trading212:detail' %}">{% trans "Sync and settings" %}</a>
+        {% elif portfolio.is_manual %}
+          <a class="btn btn-primary" href="{% url 'investments:trade_create' portfolio.pk %}" id="addTrade"><i class="fa fa-plus"></i> {% trans "Add trade" %}</a>
+          <a class="btn btn-outline-primary" href="{% url 'investments:payment_create' portfolio.pk %}" id="addPayment"><i class="fa fa-plus"></i> {% trans "Add payment" %}</a>
+          {% if summary.holdings.rows %}
+            <a class="btn btn-outline-primary" href="{% url 'investments:prices' portfolio.pk %}" id="updatePrices">{% trans "Update prices" %}</a>
+          {% endif %}
+          <a class="btn btn-outline-primary" href="{% url 'investments:update' portfolio.pk %}" id="editPortfolio"><i class="fa fa-pencil"></i> {% trans "Edit" context "verb" %}</a>
+          <a class="btn btn-outline-danger" href="{% url 'investments:delete' portfolio.pk %}" id="deletePortfolio"><i class="fa fa-trash"></i> {% trans "Delete" context "verb" %}</a>
+        {% endif %}
+        <a class="btn btn-outline-primary" href="{% url 'investments:list' %}">
+          <i class="fa fa-list"></i> {% trans "Back to all" %}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-5">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">{% trans "Value" %}</h2>
+          {% include "investments/includes/value.html" %}
+          <dl class="row mb-0 mt-3" id="results">
+            <dt class="col-6">{% trans "Realised profit or loss" %}</dt>
+            <dd class="col-6 text-end">
+              {% for row in summary.realised %}
+                <div class="{% if row.amount < 0 %}text-danger{% else %}text-success{% endif %}">{{ row.amount|floatformat:"2g" }} {{ row.currency }}</div>
+              {% empty %}—{% endfor %}
+            </dd>
+            <dt class="col-6">{% trans "Dividends" %}</dt>
+            <dd class="col-6 text-end">
+              {% for row in summary.dividends %}<div>{{ row.amount|floatformat:"2g" }} {{ row.currency }}</div>{% empty %}—{% endfor %}
+            </dd>
+            <dt class="col-6">{% trans "Interest" %}</dt>
+            <dd class="col-6 text-end">
+              {% for row in summary.interest %}<div>{{ row.amount|floatformat:"2g" }} {{ row.currency }}</div>{% empty %}—{% endfor %}
+            </dd>
+          </dl>
+          {% if summary.unknown_realised %}
+            <p class="small text-muted mt-2 mb-0">
+              {% blocktrans count count=summary.unknown_realised %}The result of {{ count }} sale is unknown: the trades before it are missing or in another currency.{% plural %}The result of {{ count }} sales is unknown: the trades before them are missing or in another currency.{% endblocktrans %}
+            </p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-7">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">{% trans "Value over time" %}</h2>
+          {% if summary.snapshots|length > 1 %}
+            <div class="chart-container" style="height: 260px;">
+              <canvas id="valueChart"></canvas>
+            </div>
+          {% else %}
+            {% if portfolio.is_manual %}
+              <p class="text-muted mb-0">{% trans "The chart grows with each day the portfolio is opened or changed." %}</p>
+            {% else %}
+              <p class="text-muted mb-0">{% trans "The chart starts with the first sync and grows with each day the portfolio is synced." %}</p>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-12 col-lg-8">
+      <h2 class="h4">{% trans "Holdings" %}</h2>
+      {% if summary.holdings.rows %}
+        <div class="table-responsive">
+          <table class="table table-striped" id="holdings">
+            <thead>
+              <tr>
+                <th scope="col">{% trans "Instrument" %}</th>
+                <th scope="col" class="text-end">{% trans "Quantity" %}</th>
+                <th scope="col" class="text-end d-none d-md-table-cell">{% trans "Average price" %}</th>
+                <th scope="col" class="text-end d-none d-md-table-cell">{% trans "Current price" %}</th>
+                <th scope="col" class="text-end">{% trans "Value" %}</th>
+                <th scope="col" class="text-end">{% trans "Profit or loss" %}</th>
+                <th scope="col" class="text-end">{% trans "Share" %}</th>
+                {% if portfolio.is_manual %}<th scope="col"></th>{% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in summary.holdings.rows %}
+                {% with holding=row.holding %}
+                  <tr>
+                    <td><a href="{{ holding.instrument.get_absolute_url }}">{{ holding.instrument.name }}</a></td>
+                    <td class="text-end">{{ holding.quantity|floatformat:"-4g" }}</td>
+                    <td class="text-end d-none d-md-table-cell text-nowrap">{{ holding.average_price|floatformat:"-4g" }} {{ holding.instrument.currency_code }}</td>
+                    <td class="text-end d-none d-md-table-cell text-nowrap">{{ holding.current_price|floatformat:"-4g" }} {{ holding.instrument.currency_code }}</td>
+                    <td class="text-end text-nowrap">{{ holding.value|floatformat:"2g" }} {{ holding.instrument.currency_code }}</td>
+                    <td class="text-end text-nowrap {% if holding.unrealised < 0 %}text-danger{% else %}text-success{% endif %}">
+                      {% if holding.unrealised is not None %}{{ holding.unrealised|floatformat:"2g" }} {{ portfolio.currency.representation }}{% else %}—{% endif %}
+                    </td>
+                    <td class="text-end">{% if row.share is not None %}{{ row.share|floatformat:1 }}%{% else %}—{% endif %}</td>
+                    {% if portfolio.is_manual %}
+                      <td class="text-end"><a class="btn btn-sm btn-outline-secondary sell" href="{% url 'investments:trade_create' portfolio.pk %}?side=sell&amp;instrument={{ holding.instrument.pk }}">{% trans "Sell" %}</a></td>
+                    {% endif %}
+                  </tr>
+                {% endwith %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if summary.holdings.missing_rates %}
+          <p class="small text-muted">
+            {% blocktrans with codes=summary.holdings.missing_rates|join:", " %}No exchange rate for {{ codes }}, so those holdings have no share.{% endblocktrans %}
+            <a href="{% url 'currencies:rates' %}">{% trans "Exchange rates" %}</a>
+          </p>
+        {% endif %}
+      {% else %}
+        <div class="alert alert-primary" role="alert">{% trans "Nothing held." %}</div>
+      {% endif %}
+    </div>
+    <div class="col-12 col-lg-4">
+      {% if summary.holdings.rows|length > 1 %}
+        <h2 class="h4">{% trans "Allocation" %}</h2>
+        <div class="chart-container" style="height: 300px;">
+          <canvas id="allocationChart"></canvas>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-12 col-lg-6">
+      <h2 class="h4">{% trans "Cash" %}</h2>
+      {% if summary.accounts %}
+        <table class="table" id="portfolioAccounts">
+          <tbody>
+            {% for account in summary.accounts %}
+              <tr>
+                <td><a href="{{ account.get_absolute_url }}">{{ account.name }}</a></td>
+                <td class="text-end text-nowrap {% if account.is_balance_negative %}text-danger{% endif %}">{{ account.balance|floatformat:"2g" }} {{ account.currency.representation }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="text-muted">
+          {% trans "No accounts yet. Choose an account for each currency, and the trades are booked in it." %}
+          {% if portfolio.provider == "trading212" %}<a href="{% url 'trading212:accounts' %}">{% trans "Choose accounts" %}</a>{% elif portfolio.is_manual %}<a href="{% url 'investments:update' portfolio.pk %}">{% trans "Choose accounts" %}</a>{% endif %}
+        </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-12 col-lg-6">
+      <h2 class="h4">{% trans "Latest trades" %}</h2>
+      {% include "investments/includes/trades.html" with trades=summary.trades %}
+    </div>
+    <div class="col-12 col-lg-6">
+      <h2 class="h4">{% trans "Latest payments" %}</h2>
+      {% include "investments/includes/payments.html" with payments=summary.payments %}
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block js %}
+  {{ summary.snapshots|json_script:"snapshots-data" }}
+  <script type="text/javascript">
+    (function() {
+      const brandColor = '#254c7c';
+      const currency = '{{ portfolio.currency.representation|escapejs }}';
+      const snapshots = JSON.parse(document.getElementById('snapshots-data').textContent);
+      const valueCanvas = document.getElementById('valueChart');
+      if (valueCanvas) {
+        new Chart(valueCanvas, {
+          type: 'line',
+          data: {
+            labels: snapshots.map((point) => point.date),
+            datasets: [{
+              label: '{% trans "Value"|escapejs %}',
+              data: snapshots.map((point) => Number(point.total)),
+              borderColor: brandColor,
+              backgroundColor: brandColor,
+              borderWidth: 2,
+              pointRadius: 2,
+            }],
+          },
+          options: {
+            animation: false,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {display: false},
+              tooltip: {callbacks: {label: (context) => `${context.parsed.y.toLocaleString()} ${currency}`}},
+            },
+          },
+        });
+      }
+      const allocationCanvas = document.getElementById('allocationChart');
+      if (allocationCanvas) {
+        const rows = [{% for row in summary.holdings.rows %}{% if row.value is not None %}{name: '{{ row.holding.instrument.name|escapejs }}', value: {{ row.value|stringformat:".2f" }}},{% endif %}{% endfor %}];
+        new Chart(allocationCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: rows.map((row) => row.name),
+            datasets: [{data: rows.map((row) => row.value), backgroundColor: palette(rows.length)}],
+          },
+          options: {
+            animation: false,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {position: 'bottom'},
+              tooltip: {callbacks: {label: (context) => `${context.label}: ${context.parsed.toLocaleString()} ${currency}`}},
+            },
+          },
+        });
+      }
+    })();
+  </script>
+{% endblock %}

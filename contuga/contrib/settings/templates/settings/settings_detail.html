@@ -56,6 +56,14 @@
             <th scope="row">{% trans "Receipt scanning instructions" %}</th>
             <td>{{ settings.receipt_instructions|default:"-"|linebreaksbr }}</td>
           </tr>
+          <tr>
+            <th scope="row">{% trans "Tax rate on dividends" %}</th>
+            <td>{% if settings.dividend_tax_rate is not None %}{{ settings.dividend_tax_rate|floatformat:"-2" }}%{% else %}-{% endif %}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Tax rate on profits from sales" %}</th>
+            <td>{% if settings.sale_tax_rate is not None %}{{ settings.sale_tax_rate|floatformat:"-2" }}%{% else %}-{% endif %}</td>
+          </tr>
         </tbody>
       </table>
 
@@ -64,7 +72,7 @@
       </a>
 
       <h2 class="h4 mt-5">Trading 212</h2>
-      <p>{% trans "Import deposits, withdrawals, interest, fees and dividends from your Trading 212 account." %}</p>
+      <p>{% trans "Follow your Trading 212 trades, holdings and their value, and import deposits, withdrawals, interest, fees and dividends." %}</p>
       <a class="btn btn-outline-primary" href="{% url 'trading212:detail' %}">{% if user.trading212 %}{% trans "Open" context "verb" %}{% else %}{% trans "Connect" context "verb" %}{% endif %}</a>
 
       <h2 class="h4 mt-5">{% trans "Receipt scanning" %}</h2>

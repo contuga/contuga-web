@@ -59,13 +59,14 @@ def record_hits(rules):
 
 
 def candidates(user, date_from=None, date_to=None, replace=False):
-    """The transactions the rules may change, transfers excepted: only
-    uncategorised ones unless replace is set."""
+    """The transactions the rules may change, transfers and trades
+    excepted: only uncategorised ones unless replace is set."""
     transactions = (
         Transaction.objects.filter(
             author=user,
             expenditure_counterpart__isnull=True,
             income_counterpart__isnull=True,
+            trade__isnull=True,
         )
         .exclude(description="")
         .select_related("account", "category")

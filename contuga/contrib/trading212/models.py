@@ -25,11 +25,11 @@ class Connection(TimestampModel):
     # The [kind, query] requests the running or interrupted sync has left.
     queue = models.JSONField(default=list)
     last_synced_at = models.DateTimeField(null=True, blank=True)
-    # In the main currency, as of the last sync.
-    total = models.DecimalField(max_digits=22, decimal_places=2, null=True)
-    free = models.DecimalField(max_digits=22, decimal_places=2, null=True)
-    invested = models.DecimalField(max_digits=22, decimal_places=2, null=True)
-    profit = models.DecimalField(max_digits=22, decimal_places=2, null=True)
+    portfolio = models.OneToOneField(
+        "investments.Portfolio",
+        related_name="trading212",
+        on_delete=models.CASCADE,
+    )
 
     class Meta:
         verbose_name = _("Trading 212 connection")

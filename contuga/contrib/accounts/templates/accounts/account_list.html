@@ -70,6 +70,9 @@
                   <a href="{{ account.get_absolute_url }}">
                     {{ account.name }}
                   </a>
+                  {% if account.portfolio %}
+                    <a class="badge text-bg-info text-decoration-none" href="{{ account.portfolio.get_absolute_url }}" title="{% trans "Cash of an investment portfolio" %}">{{ account.portfolio.name }}</a>
+                  {% endif %}
                 </td>
                 <td>
                   {{ account.currency }}
@@ -102,6 +105,42 @@
       {% endif %}
     </div>
   </div>
+
+  {% if portfolios %}
+    <div class="row mt-4">
+      <div class="col-12">
+        <h2 class="h3">{% trans "Investments" %}</h2>
+        <div class="table-responsive">
+          <table class="table table-striped" id="portfolios">
+            <thead>
+              <tr>
+                <th scope="col">{% trans "Portfolio" %}</th>
+                <th scope="col" class="text-end">{% trans "Value" %}</th>
+                <th scope="col" class="text-end">{% trans "Unrealised profit or loss" %}</th>
+                <th scope="col" class="d-none d-md-table-cell">{% trans "Updated at" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for portfolio in portfolios %}
+                <tr>
+                  <td><a href="{{ portfolio.get_absolute_url }}">{{ portfolio.name }}</a></td>
+                  {% if portfolio.total is not None %}
+                    <td class="text-end text-nowrap">{{ portfolio.total|floatformat:"2g" }} {{ portfolio.currency.representation }}</td>
+                    <td class="text-end text-nowrap {% if portfolio.unrealised < 0 %}text-danger{% else %}text-success{% endif %}">{{ portfolio.unrealised|floatformat:"2g" }} {{ portfolio.currency.representation }}</td>
+                  {% else %}
+                    <td class="text-end">—</td>
+                    <td class="text-end">—</td>
+                  {% endif %}
+                  <td class="d-none d-md-table-cell">{{ portfolio.synced_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="small text-muted">{% trans "An investment account holds a portfolio's cash in one currency; its trades are booked there. The value adds what the portfolio holds, at market prices." %}</p>
+      </div>
+    </div>
+  {% endif %}
 
   <div class="row">
     <div class="col-12">

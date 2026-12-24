@@ -1,0 +1,63 @@
+{% load i18n %}
+{% include "investments/analytics/export.html" %}
+{% with code=report.currency_code totals=sales.totals %}
+  <section class="row pt-3">
+    <div class="col-12 col-md-10 offset-md-1">
+      {% if sales.rows %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle" id="salesReport">
+            <thead>
+              <tr>
+                <th scope="col">{% trans "Date" %}</th>
+                <th scope="col">{% trans "Instrument" %}</th>
+                <th scope="col" class="text-end d-none d-md-table-cell">{% trans "Quantity" %}</th>
+                <th scope="col" class="text-end">{% trans "Proceeds" %}</th>
+                <th scope="col" class="text-end d-none d-md-table-cell">{% trans "Cost" %}</th>
+                <th scope="col" class="text-end">{% trans "Profit or loss" %}</th>
+                <th scope="col" class="text-end d-none d-lg-table-cell">{% trans "Rate" %}</th>
+                <th scope="col" class="text-end">{% blocktrans %}In {{ code }}{% endblocktrans %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in sales.rows %}
+                <tr>
+                  <td>{{ row.date|date:"SHORT_DATE_FORMAT" }}</td>
+                  <td><a href="{{ row.instrument.get_absolute_url }}">{{ row.instrument.name }}</a></td>
+                  <td class="text-end d-none d-md-table-cell">{{ row.quantity|floatformat:"-4g" }}</td>
+                  <td class="text-end text-nowrap">{{ row.proceeds|floatformat:"2g" }} {{ row.currency }}</td>
+                  <td class="text-end text-nowrap d-none d-md-table-cell">{{ row.cost|floatformat:"2g"|default:"—" }}</td>
+                  <td class="text-end text-nowrap{% if row.result < 0 %} text-danger{% elif row.result %} text-success{% endif %}">{{ row.result|floatformat:"2g"|default:"—" }}</td>
+                  <td class="text-end d-none d-lg-table-cell">{{ row.rate|floatformat:"-4"|default:"—" }}</td>
+                  <td class="text-end text-nowrap">{{ row.converted_result|floatformat:"2g"|default:"—" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <dl class="row" id="salesTotals">
+          <dt class="col-6 col-md-3">{% trans "Proceeds" %}</dt>
+          <dd class="col-6 col-md-3">{{ totals.proceeds|floatformat:"2g" }} {{ code }}</dd>
+          <dt class="col-6 col-md-3">{% trans "Cost" %}</dt>
+          <dd class="col-6 col-md-3">{{ totals.cost|floatformat:"2g" }} {{ code }}</dd>
+          <dt class="col-6 col-md-3">{% trans "Profit" %}</dt>
+          <dd class="col-6 col-md-3 text-success">{{ totals.profit|floatformat:"2g" }} {{ code }}</dd>
+          <dt class="col-6 col-md-3">{% trans "Loss" %}</dt>
+          <dd class="col-6 col-md-3 text-danger">{{ totals.loss|floatformat:"2g" }} {{ code }}</dd>
+          <dt class="col-6 col-md-3">{% trans "Result" %}</dt>
+          <dd class="col-6 col-md-3">{{ totals.result|floatformat:"2g" }} {{ code }}</dd>
+          {% if totals.tax_due is not None %}
+            <dt class="col-6 col-md-3">{% trans "Tax on sales" %}</dt>
+            <dd class="col-6 col-md-3">{{ totals.tax_due|floatformat:"2g" }} {{ code }}</dd>
+          {% endif %}
+        </dl>
+        {% if totals.unknown %}
+          <p class="small text-muted">
+            {% blocktrans count count=totals.unknown %}{{ count }} sale is left out of the totals: its result or rate is unknown.{% plural %}{{ count }} sales are left out of the totals: their results or rates are unknown.{% endblocktrans %}
+          </p>
+        {% endif %}
+      {% else %}
+        <p class="text-muted">{% trans "No sales in this period." %}</p>
+      {% endif %}
+    </div>
+  </section>
+{% endwith %}

@@ -54,7 +54,8 @@ class ConvertedOverviewTestCase(TestCase, TestMixin):
             amount=Decimal("60"), account=self.euro_account, date=date(2024, 1, 1)
         )
 
-        with self.assertNumQueries(8):
+        # One more for the portfolios' holdings.
+        with self.assertNumQueries(9):
             converted = self.converted()
 
         self.assertEqual(

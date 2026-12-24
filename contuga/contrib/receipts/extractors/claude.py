@@ -140,6 +140,19 @@ class ClaudeExtractor(base.ReceiptExtractor):
             ],
         )
 
+        return prompt.parse_receipt_text(self._text(message), context)
+
+    def answer(self, system, text, schema, name):
+        message = self._create(
+            max_tokens=MAX_TOKENS,
+            system=system,
+            output_config=self._output_config(schema),
+            messages=[{"role": "user", "content": [{"type": "text", "text": text}]}],
+        )
+        return self._text(message)
+
+    @staticmethod
+    def _text(message):
         if message.stop_reason == "refusal":
             raise base.refused_error()
         if message.stop_reason == "max_tokens":
@@ -148,7 +161,7 @@ class ClaudeExtractor(base.ReceiptExtractor):
         text = "".join(block.text for block in message.content if block.type == "text")
         if not text.strip():
             raise base.empty_output_error()
-        return prompt.parse_receipt_text(text, context)
+        return text
 
     def verify_key(self):
         self._create(

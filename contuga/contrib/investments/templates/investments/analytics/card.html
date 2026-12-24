@@ -1,0 +1,8 @@
+<div class="col-6 col-md-4 col-xl-3">
+  <div class="card h-100">
+    <div class="card-body">
+      <div class="small text-muted">{{ label }}</div>
+      <div class="fs-5{% if tone %} text-{{ tone }}{% endif %}">{{ value|default:"—" }}</div>
+    </div>
+  </div>
+</div>

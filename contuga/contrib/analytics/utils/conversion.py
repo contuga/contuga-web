@@ -1,8 +1,10 @@
+from collections import defaultdict
 from decimal import Decimal
 
 from dateutil.relativedelta import relativedelta
 
 from contuga.contrib.currencies.rates import get_rate_history
+from contuga.contrib.investments.models import Snapshot
 from contuga.contrib.settings.models import Settings
 from contuga.contrib.transactions.models import Transaction
 
@@ -143,4 +145,43 @@ def get_balance_history(user, periods, end_date, truncClass):
             balances.append(balance)
         history[pk] = {"currency": currency["currency"], "balances": balances}
 
+    add_holdings(user, history, periods, end_date)
     return history
+
+
+def add_holdings(user, history, periods, end_date):
+    """Adds what the user's portfolios hold, at market value, to the balances
+    in each portfolio's currency: the value minus the cash, which is already
+    in the investment accounts. Each period uses the portfolio's last daily
+    snapshot up to its end; before the first one there's nothing."""
+    ends = [following - relativedelta(days=1) for following in periods[1:]] + [end_date]
+    snapshots = defaultdict(list)
+    for snapshot in Snapshot.objects.filter(
+        portfolio__owner=user, portfolio__currency__isnull=False, date__lte=end_date
+    ).values(
+        "portfolio",
+        "date",
+        "total",
+        "cash",
+        "portfolio__currency__pk",
+        "portfolio__currency__code",
+        "portfolio__currency__name",
+    ):
+        snapshots[snapshot["portfolio"]].append(snapshot)
+
+    for days in snapshots.values():
+        currency = {
+            "pk": days[0]["portfolio__currency__pk"],
+            "code": days[0]["portfolio__currency__code"],
+            "name": days[0]["portfolio__currency__name"],
+        }
+        row = history.setdefault(
+            currency["pk"],
+            {"currency": currency, "balances": [Decimal("0")] * len(periods)},
+        )
+        position, held = 0, Decimal("0")
+        for index, end in enumerate(ends):
+            while position < len(days) and days[position]["date"] <= end:
+                held = days[position]["total"] - days[position]["cash"]
+                position += 1
+            row["balances"][index] += held

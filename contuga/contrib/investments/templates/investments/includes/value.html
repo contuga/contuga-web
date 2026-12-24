@@ -1,0 +1,18 @@
+{% load i18n %}
+{% if portfolio.total is not None %}
+  <dl class="row mb-0 portfolio-value">
+    <dt class="col-6">{% trans "Value" %}</dt>
+    <dd class="col-6 text-end">{{ portfolio.total|floatformat:"2g" }} {{ portfolio.currency.representation }}</dd>
+    <dt class="col-6">{% trans "Cash" %}</dt>
+    <dd class="col-6 text-end">{{ portfolio.cash|floatformat:"2g" }} {{ portfolio.currency.representation }}</dd>
+    <dt class="col-6">{% trans "Invested" %}</dt>
+    <dd class="col-6 text-end">{{ portfolio.invested|floatformat:"2g" }} {{ portfolio.currency.representation }}</dd>
+    <dt class="col-6">{% trans "Unrealised profit or loss" %}</dt>
+    <dd class="col-6 text-end {% if portfolio.unrealised < 0 %}text-danger{% else %}text-success{% endif %}">{{ portfolio.unrealised|floatformat:"2g" }} {{ portfolio.currency.representation }}</dd>
+  </dl>
+  <p class="small text-muted mb-0 mt-2">
+    {% blocktrans with when=portfolio.synced_at %}Updated: {{ when }}{% endblocktrans %}
+  </p>
+{% else %}
+  <p class="text-muted mb-0">{% trans "Not synced yet." %}</p>
+{% endif %}

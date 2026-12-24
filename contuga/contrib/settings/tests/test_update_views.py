@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.test import TestCase
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -195,3 +197,39 @@ class SettingsViewTests(TestCase, TestMixin):
         self.assertEqual(response.status_code, 302, getattr(response, "context", None))
         self.settings.refresh_from_db()
         self.assertEqual(self.settings.base_currency, currency)
+
+
+class TaxRateSettingsTestCase(TestCase, TestMixin):
+    def setUp(self):
+        self.user = self.create_user()
+        self.client.force_login(self.user)
+
+    def post(self, **values):
+        settings = self.user.settings
+        data = {
+            "transactions_per_page": settings.transactions_per_page,
+            "language": settings.language,
+            "receipt_fill_category": "on",
+            "receipt_fill_tags": "on",
+            **values,
+        }
+        return self.client.post(reverse("settings:update"), data)
+
+    def test_rates_are_saved_and_shown(self):
+        self.post(dividend_tax_rate="5", sale_tax_rate="10")
+
+        self.user.settings.refresh_from_db()
+        self.assertEqual(self.user.settings.dividend_tax_rate, Decimal("5"))
+        self.assertEqual(self.user.settings.sale_tax_rate, Decimal("10"))
+        response = self.client.get(reverse("settings:detail"))
+        self.assertContains(response, "5%")
+        self.assertContains(response, "10%")
+
+    def test_rates_are_percentages(self):
+        response = self.post(sale_tax_rate="101")
+
+        self.assertFormError(
+            response.context["form"],
+            "sale_tax_rate",
+            "Ensure this value is less than or equal to 100.",
+        )

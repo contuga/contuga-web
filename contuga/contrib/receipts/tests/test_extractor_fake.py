@@ -1,4 +1,5 @@
 import dataclasses
+import json
 
 from django.test import SimpleTestCase
 
@@ -46,3 +47,21 @@ class FakeExtractorTests(SimpleTestCase):
             with self.subTest(kind=receipt.kind):
                 parsed = FakeExtractor().extract(receipt, CONTEXT)
                 self.assertEqual(parsed.merchant, FAKE_MERCHANT)
+
+    def test_answers_with_the_first_allowed_values(self):
+        schema = {
+            "type": "object",
+            "properties": {
+                "sector": {"type": ["string", "null"], "enum": [None, "10", "15"]},
+                "note": {"type": "string"},
+                "count": {"type": "integer"},
+                "items": {"type": "array"},
+            },
+        }
+
+        answer = FakeExtractor().answer("", "", schema, "q")
+
+        self.assertEqual(
+            json.loads(answer),
+            {"sector": "10", "note": "fake", "count": 1, "items": []},
+        )

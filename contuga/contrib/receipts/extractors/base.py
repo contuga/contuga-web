@@ -105,6 +105,12 @@ class ReceiptExtractor(ABC):
         """
 
     @abstractmethod
+    def answer(self, system, text, schema, name):
+        """Return the model's answer to a text-only prompt, as text meant to
+        be JSON matching `schema`, which is called `name` where a provider
+        needs a name. Same errors as `extract`."""
+
+    @abstractmethod
     def verify_key(self):
         """Make a minimal real request. Raise a ReceiptError if it fails."""
 

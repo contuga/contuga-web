@@ -118,6 +118,30 @@ class Settings(models.Model):
             max_length=RECEIPT_INSTRUCTIONS_MAX_LENGTH,
         ),
     )
+    dividend_tax_rate = models.DecimalField(
+        _("Tax rate on dividends"),
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[validators.MinValueValidator(0), validators.MaxValueValidator(100)],
+        help_text=_(
+            "A percentage. When set, investment reports show the tax due on "
+            "dividends, less the tax already withheld. Leave empty to hide it."
+        ),
+    )
+    sale_tax_rate = models.DecimalField(
+        _("Tax rate on profits from sales"),
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[validators.MinValueValidator(0), validators.MaxValueValidator(100)],
+        help_text=_(
+            "A percentage. When set, investment reports show the tax due on "
+            "the net profit from sales. Leave empty to hide it."
+        ),
+    )
 
     class Meta:
         ordering = ["user"]

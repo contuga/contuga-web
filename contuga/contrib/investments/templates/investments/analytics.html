@@ -1,0 +1,232 @@
+{% extends "base/base.html" %}
+{% load i18n widget_tweaks %}
+
+{% block title %}{% trans "Investment analytics" %}{% endblock %}
+
+{% block content %}
+<main class="analytics-page">
+  <header>
+    <div class="container">
+      <div class="row">
+        <div class="col-12">
+          <h1>{% trans "Investment analytics" %}</h1>
+          <h2>{% trans "Trades, income and holdings across your portfolios." %}</h2>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container-fluid">
+    <section class="row form">
+      <div class="col-12 col-md-11 offset-md-1">
+        <button class="btn btn-outline-primary d-md-none mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#investmentFilters" aria-expanded="false" aria-controls="investmentFilters">
+          <i class="fa fa-filter"></i> {% trans "Filters" %}{% if form.is_bound and form.has_changed %} <span class="badge bg-primary">{% trans "on" %}</span>{% endif %}
+        </button>
+        <div class="collapse d-md-block{% if form.errors %} show{% endif %}" id="investmentFilters">
+          <form method="GET" id="filterForm">
+            <input type="hidden" name="tab" value="{{ tab }}">
+            <div class="row">
+              <div class="col-12 col-md-2">{% include 'contuga/forms/field.html' with field=form.unit %}</div>
+              <div class="col-12 col-md-2">{% include 'contuga/forms/field.html' with field=form.start_date|attr:'autocomplete:off' %}</div>
+              <div class="col-12 col-md-2">{% include 'contuga/forms/field.html' with field=form.end_date|attr:'autocomplete:off' %}</div>
+              <div class="col-12 col-md-2">{% include 'contuga/forms/field.html' with field=form.portfolio %}</div>
+              <div class="col-12 col-md-3">{% include 'contuga/forms/field.html' with field=form.instrument %}</div>
+              <div class="col-12 col-md-2">{% include 'contuga/forms/field.html' with field=form.sector %}</div>
+              <div class="col-12 col-md-2">{% include 'contuga/forms/field.html' with field=form.tag %}</div>
+              <div class="col-12 col-md-2">{% include 'contuga/forms/field.html' with field=form.held %}</div>
+              <div class="col-12 col-md-2 d-flex align-items-end mb-3">
+                <button type="submit" class="btn btn-primary">{% trans "Apply" %}</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="container-fluid">
+    <ul class="nav nav-tabs analytics-tabs flex-nowrap overflow-auto justify-content-md-center" role="tablist">
+      {% for item in tabs %}
+        <li class="nav-item">
+          <a class="nav-link text-nowrap{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% if has_data %}
+    <div class="container-fluid" id="investmentAnalytics">
+      {% if not report.currency %}
+        <div class="row">
+          <div class="col-12 col-md-10 offset-md-1 pt-3">
+            <div class="alert alert-warning" role="alert" id="noCurrency">
+              {% url 'settings:detail' as settings_url %}
+              {% blocktrans %}Choose a base currency in <a href="{{ settings_url }}">settings</a> to add up amounts in different currencies.{% endblocktrans %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+      {% if tab == "trades" %}
+        {% include "investments/analytics/trades.html" %}
+      {% elif tab == "income" %}
+        {% include "investments/analytics/income.html" %}
+      {% elif tab == "allocation" %}
+        {% include "investments/analytics/allocation.html" %}
+      {% elif tab == "sales" %}
+        {% include "investments/analytics/sales.html" %}
+      {% else %}
+        {% include "investments/analytics/payments.html" %}
+      {% endif %}
+      {% with missing=report.missing_rates %}
+        {% if missing %}
+          <div class="row">
+            <div class="col-12 col-md-10 offset-md-1">
+              <p class="small text-muted" id="missingRates">
+                {% url 'currencies:rates' as rates_url %}
+                {% blocktrans with codes=missing|join:", " %}Amounts in {{ codes }} are left out: add their <a href="{{ rates_url }}">exchange rates</a>.{% endblocktrans %}
+              </p>
+            </div>
+          </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+  {% else %}
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-12 col-md-10 offset-md-1 py-4">
+          <div class="alert alert-primary" role="alert">{% trans "No data" %}</div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block js %}
+  <script type="text/javascript">
+    (function() {
+      const tabs = document.querySelector('.analytics-tabs');
+      const active = tabs && tabs.querySelector('.active');
+      if (active) {
+        tabs.scrollLeft = active.offsetLeft - (tabs.clientWidth - active.offsetWidth) / 2;
+      }
+    })();
+
+    const reportCurrency = '{{ report.currency_code|escapejs }}';
+    const brandColor = '#254c7c';
+
+    function amountLabel(value) {
+      return `${Number(value).toLocaleString()} ${reportCurrency}`;
+    }
+
+    function barChart(id, labels, datasets, options) {
+      const canvas = document.getElementById(id);
+      if (!canvas) {
+        return;
+      }
+      const colors = palette(datasets.length);
+      const money = !(options && options.counts);
+      new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: datasets.map((dataset, index) => ({
+            label: dataset.label,
+            data: dataset.data.map(Number),
+            backgroundColor: datasets.length === 1 ? brandColor : colors[index],
+          })),
+        },
+        options: {
+          animation: false,
+          maintainAspectRatio: false,
+          scales: {
+            x: {stacked: Boolean(options && options.stacked)},
+            y: {stacked: Boolean(options && options.stacked), beginAtZero: true, ticks: money ? {} : {precision: 0}},
+          },
+          plugins: {
+            legend: {display: datasets.length > 1, position: 'bottom'},
+            tooltip: {
+              callbacks: {
+                label: (context) => `${context.dataset.label}: ${money ? amountLabel(context.parsed.y) : context.parsed.y}`,
+              },
+            },
+          },
+        },
+      });
+    }
+
+    function pieChart(id, rows, options) {
+      const canvas = document.getElementById(id);
+      if (!canvas) {
+        return;
+      }
+      const money = !(options && options.counts);
+      new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+          labels: rows.map((row) => row.label),
+          datasets: [{data: rows.map((row) => Number(row.value)), backgroundColor: palette(rows.length)}],
+        },
+        options: {
+          animation: false,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {position: 'bottom'},
+            tooltip: {
+              callbacks: {
+                label: (context) => `${context.label}: ${money ? amountLabel(context.parsed) : context.parsed}`,
+              },
+            },
+          },
+        },
+      });
+    }
+  </script>
+  {% if activity %}
+    {{ activity|json_script:"activity-data" }}
+    <script type="text/javascript">
+      (function() {
+        const data = JSON.parse(document.getElementById('activity-data').textContent);
+        barChart('amountsChart', data.labels, [
+          {label: '{% trans "Bought"|escapejs %}', data: data.bought},
+          {label: '{% trans "Sold"|escapejs %}', data: data.sold},
+        ]);
+        barChart('countsChart', data.labels, [
+          {label: '{% trans "Buys"|escapejs %}', data: data.buys},
+          {label: '{% trans "Sales"|escapejs %}', data: data.sells},
+        ], {counts: true});
+      })();
+    </script>
+  {% endif %}
+  {% if income %}
+    {{ income|json_script:"income-data" }}
+    <script type="text/javascript">
+      (function() {
+        const data = JSON.parse(document.getElementById('income-data').textContent);
+        barChart('incomeChart', data.labels, [
+          {label: '{% trans "Dividends"|escapejs %}', data: data.dividends},
+          {label: '{% trans "Interest"|escapejs %}', data: data.interest},
+        ], {stacked: true});
+        barChart('incomeByInstrumentChart', data.labels, data.by_instrument, {stacked: true});
+      })();
+    </script>
+  {% endif %}
+  {% if allocation %}
+    {{ allocation|json_script:"allocation-data" }}
+    {{ shares|json_script:"shares-data" }}
+    <script type="text/javascript">
+      (function() {
+        const allocation = JSON.parse(document.getElementById('allocation-data').textContent);
+        const shares = JSON.parse(document.getElementById('shares-data').textContent);
+        pieChart('valueByInstrumentChart', allocation.by_instrument);
+        pieChart('valueBySectorChart', allocation.by_sector);
+        pieChart('costByInstrumentChart', allocation.cost_by_instrument);
+        pieChart('instrumentsBySectorChart', allocation.instruments_by_sector, {counts: true});
+        pieChart('boughtByInstrumentChart', shares.bought_by_instrument);
+        pieChart('boughtBySectorChart', shares.bought_by_sector);
+        pieChart('receivedByInstrumentChart', shares.received_by_instrument);
+        pieChart('dividendsBySectorChart', shares.dividends_by_sector);
+      })();
+    </script>
+  {% endif %}
+{% endblock %}

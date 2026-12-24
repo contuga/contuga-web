@@ -1,0 +1,41 @@
+{% extends "base/base.html" %}
+{% load i18n widget_tweaks %}
+
+{% block title %}{% trans "Update prices" %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-8 col-xl-6">
+      <h1>{% trans "Update prices" %}</h1>
+      <p class="text-muted">{% blocktrans with name=portfolio.name %}The current price of each holding in {{ name }}, in the instrument's currency.{% endblocktrans %}</p>
+      <form method="POST" id="pricesForm">
+        {% csrf_token %}
+        {{ form.management_form }}
+        <table class="table align-middle">
+          <tbody>
+            {% for price_form in form %}
+              <tr>
+                <th scope="row">
+                  {{ price_form.id }}
+                  <label for="{{ price_form.current_price.id_for_label }}">{{ price_form.instance.instrument.name }}</label>
+                  <div class="small text-muted">{% trans "Average price" %}: {{ price_form.instance.average_price|floatformat:"-4g" }} {{ price_form.instance.instrument.currency_code }}</div>
+                </th>
+                <td>
+                  <div class="input-group">
+                    {% render_field price_form.current_price class+="form-control" %}
+                    <span class="input-group-text">{{ price_form.instance.instrument.currency_code }}</span>
+                  </div>
+                  {% for error in price_form.current_price.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <button type="submit" class="btn btn-primary">{% trans "Save" context "verb" %}</button>
+        <a class="btn btn-outline-primary" href="{{ portfolio.get_absolute_url }}">{% trans "Cancel" %}</a>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

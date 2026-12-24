@@ -1,6 +1,9 @@
 from decimal import Decimal
 from unittest import mock
 
+from contuga.contrib.investments import constants as investment_constants
+from contuga.contrib.investments.models import Portfolio
+
 from ..client import Page
 from ..models import Connection
 
@@ -33,14 +36,75 @@ def dividend(reference, amount, name="Acme", when="2026-11-12"):
     }
 
 
+def instrument(ticker="ACME_US_EQ", name="Acme", currency="USD", isin="US0000000001"):
+    return {"ticker": ticker, "name": name, "isin": isin, "currency": currency}
+
+
+def order(
+    fill_id,
+    value,
+    side="BUY",
+    quantity="2",
+    price="50",
+    currency="EUR",
+    when="2026-11-11",
+    realised=None,
+    fee=None,
+    held=None,
+):
+    """An order with one fill, or a cancelled one if fill_id is None."""
+    held = held or instrument()
+    result = {
+        "order": {
+            "id": f"o-{fill_id}",
+            "side": side,
+            "status": "FILLED" if fill_id else "CANCELLED",
+            "ticker": held["ticker"],
+            "instrument": held,
+        }
+    }
+    if fill_id is None:
+        return result
+    wallet = {"currency": currency, "netValue": Decimal(value), "taxes": []}
+    if realised is not None:
+        wallet["realisedProfitLoss"] = Decimal(realised)
+    if fee is not None:
+        wallet["taxes"] = [
+            {"name": "CURRENCY_CONVERSION_FEE", "quantity": Decimal(f"-{fee}")}
+        ]
+    result["fill"] = {
+        "id": fill_id,
+        "quantity": Decimal(quantity if side == "BUY" else f"-{quantity}"),
+        "price": Decimal(price),
+        "type": "TRADE",
+        "filledAt": f"{when}T15:30:00.000Z",
+        "walletImpact": wallet,
+    }
+    return result
+
+
+def position(ticker="ACME_US_EQ", quantity="2", average="50", current="60", ppl="18"):
+    return {
+        "ticker": ticker,
+        "quantity": Decimal(quantity),
+        "averagePrice": Decimal(average),
+        "currentPrice": Decimal(current),
+        "ppl": Decimal(ppl),
+    }
+
+
 class FakeTrading212:
     """Serves the given lists, newest first, in pages."""
 
-    def __init__(self, transactions=(), dividends=(), page_size=2):
+    def __init__(
+        self, transactions=(), dividends=(), page_size=2, orders=(), positions=()
+    ):
         self.lists = {
             "transactions": list(transactions),
             "dividends": list(dividends),
+            "orders": list(orders),
         }
+        self.positions = list(positions)
         self.page_size = page_size
         self.requests = []
         self.error = None
@@ -49,8 +113,16 @@ class FakeTrading212:
         return "7", "EUR"
 
     def cash(self):
+        if self.error:
+            raise self.error
         self.requests.append(("cash", ""))
         return CASH
+
+    def portfolio(self):
+        if self.error:
+            raise self.error
+        self.requests.append(("portfolio", ""))
+        return Page(list(self.positions))
 
     def history(self, kind, query=""):
         if self.error:
@@ -74,8 +146,16 @@ class Trading212Mixin:
         return fake
 
     def create_connection(self, user=None):
+        user = user or self.user
         connection = Connection(
-            user=user or self.user, external_id="7", currency_code="EUR"
+            user=user,
+            external_id="7",
+            currency_code="EUR",
+            portfolio=Portfolio.objects.create(
+                owner=user,
+                name="Trading 212",
+                provider=investment_constants.TRADING212,
+            ),
         )
         connection.set_keys("key-id", "very-secret")
         connection.save()

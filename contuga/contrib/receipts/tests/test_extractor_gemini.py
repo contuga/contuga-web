@@ -31,6 +31,13 @@ from .utils import (
     assert_lists_omitted,
 )
 
+SCHEMA = {
+    "type": "object",
+    "properties": {"a": {"type": "string"}},
+    "required": ["a"],
+    "additionalProperties": False,
+}
+
 
 def response(
     text, finish_reason=types.FinishReason.STOP, block_reason=None, thought=None
@@ -76,6 +83,26 @@ class GeminiExtractorTests(SimpleTestCase):
         self.assertNotIn(API_KEY, str(exception))
         self.assertIsNone(exception.__cause__)
         self.assertTrue(exception.__suppress_context__)
+
+    def test_answer_sends_text_with_its_schema(self):
+        self.generate.return_value = response('{"a": "b"}')
+        extractor = GeminiExtractor(api_key=API_KEY)
+
+        self.assertEqual(
+            extractor.answer("Be brief.", "Question", SCHEMA, "q"), '{"a": "b"}'
+        )
+        kwargs = self.generate.call_args.kwargs
+        self.assertEqual(kwargs["config"].system_instruction, "Be brief.")
+        self.assertEqual(kwargs["config"].response_json_schema, SCHEMA)
+        self.assertEqual(kwargs["contents"][0].parts[0].text, "Question")
+
+    def test_answer_refused(self):
+        self.generate.return_value = response("", block_reason="SAFETY")
+
+        with self.assertRaises(ExtractionFailed):
+            GeminiExtractor(api_key=API_KEY).answer(
+                "Be brief.", "Question", SCHEMA, "q"
+            )
 
     def test_extract_builds_the_request(self):
         self.generate.return_value = response(json.dumps(RECEIPT_JSON))

@@ -64,8 +64,16 @@ class Client:
         except (KeyError, TypeError, InvalidOperation) as error:
             raise unexpected_answer() from error
 
+    def portfolio(self):
+        """What the account holds now: a list of positions."""
+        data, wait = self.get("portfolio")
+        if not isinstance(data, list):
+            raise unexpected_answer()
+        return Page(data, "", wait)
+
     def history(self, kind, query=""):
-        """A page of "transactions" or "dividends", the newest first."""
+        """A page of "transactions", "dividends" or "orders", the newest
+        first."""
         data, wait = self.get(f"history/{kind}?{query or f'limit={PAGE_SIZE}'}")
         try:
             # Only the query is used, so the key is always sent to the same
@@ -113,7 +121,8 @@ def explain(error):
         return InvalidCredentials(
             _(
                 "The API key isn't allowed to read this. Turn on account data, "
-                "history, dividends and transactions for it in Trading 212."
+                "portfolio, history, orders, dividends and transactions for it "
+                "in Trading 212."
             )
         )
     if error.code == 429:

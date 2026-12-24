@@ -5,6 +5,7 @@ from django.views import generic
 from rest_framework import permissions, viewsets
 
 from contuga import views
+from contuga.contrib.investments.models import Portfolio
 from contuga.mixins import OnlyOwnedByCurrentUserMixin
 
 from . import filters, models, serializers
@@ -38,7 +39,15 @@ class AccountListView(
     filterset_class = filters.AccountFilterSet
 
     def get_queryset(self):
-        return super().get_queryset().select_related("currency")
+        return super().get_queryset().select_related("currency", "portfolio")
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            portfolios=Portfolio.objects.filter(owner=self.request.user).select_related(
+                "currency"
+            ),
+            **kwargs,
+        )
 
 
 class AccountDetailView(

@@ -7,7 +7,12 @@ from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
 
 # A transfer is an expenditure and an income linked by expenditure_counterpart.
 # It moves money between the user's accounts, so it isn't income or spending.
-NOT_TRANSFER = Q(expenditure_counterpart__isnull=True, income_counterpart__isnull=True)
+# Neither is a trade: it swaps an investment account's cash for shares.
+NOT_TRANSFER = Q(
+    expenditure_counterpart__isnull=True,
+    income_counterpart__isnull=True,
+    trade__isnull=True,
+)
 
 
 def sum_amount(condition, field="amount"):

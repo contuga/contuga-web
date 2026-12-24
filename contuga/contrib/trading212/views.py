@@ -87,7 +87,7 @@ class AccountsView(ConnectionMixin, generic.FormView):
 
     def form_valid(self, form):
         services.link_accounts(self.connection, form.accounts())
-        services.build_drafts(self.connection)
+        services.finish(self.connection)
         return super().form_valid(form)
 
 
@@ -111,7 +111,7 @@ class SyncView(ConnectionMixin, generic.View):
         connection.refresh_from_db()
         done = not connection.queue
         if done:
-            services.build_drafts(connection)
+            services.finish(connection)
         return JsonResponse(
             {"done": done, "wait": wait, "count": connection.entries.count()}
         )

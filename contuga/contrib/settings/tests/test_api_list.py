@@ -54,6 +54,8 @@ class SettingsListTestCase(APITestCase, TestMixin):
                     "receipt_fill_category": True,
                     "receipt_fill_tags": True,
                     "receipt_instructions": "",
+                    "dividend_tax_rate": None,
+                    "sale_tax_rate": None,
                 }
             ],
         }
@@ -113,6 +115,8 @@ class SettingsListTestCase(APITestCase, TestMixin):
                     "receipt_fill_category": True,
                     "receipt_fill_tags": True,
                     "receipt_instructions": "",
+                    "dividend_tax_rate": None,
+                    "sale_tax_rate": None,
                 }
             ],
         }

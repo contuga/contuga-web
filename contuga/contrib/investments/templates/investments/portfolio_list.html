@@ -1,0 +1,45 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Investments" %}{% endblock %}
+
+{% block content %}
+<main class="container list-page">
+  <div class="row">
+    <div class="col-12 d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+      <h1>{% trans "Investments" %}</h1>
+      <div class="d-flex flex-wrap gap-2">
+        {% if object_list %}
+          <a class="btn btn-outline-primary" href="{% url 'investments:analytics' %}" id="investmentAnalyticsLink">
+            <i class="fa fa-bar-chart"></i> {% trans "Analytics" %}
+          </a>
+        {% endif %}
+        <a class="btn btn-outline-primary" href="{% url 'investments:create' %}" id="addPortfolio"><i class="fa fa-plus"></i> {% trans "Add portfolio" %}</a>
+        <a class="btn btn-primary" href="{% url 'trading212:detail' %}">Trading 212</a>
+      </div>
+    </div>
+    <div class="col-12">
+      {% if not object_list %}
+        <div class="alert alert-primary" role="alert">
+          {% trans "No portfolios yet. Connect Trading 212 with a read-only API key to see your trades, holdings and their value here, or add a portfolio you keep by hand, such as bonds or a broker without an API." %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if object_list %}
+    <div class="row g-3" id="portfolios">
+      {% for portfolio in object_list %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h2 class="h5"><a href="{{ portfolio.get_absolute_url }}">{{ portfolio.name }}</a></h2>
+              {% include "investments/includes/value.html" %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</main>
+{% endblock %}

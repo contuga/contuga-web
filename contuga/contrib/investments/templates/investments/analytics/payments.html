@@ -1,0 +1,63 @@
+{% load i18n %}
+{% include "investments/analytics/export.html" %}
+{% with code=report.currency_code totals=payments.totals %}
+  <section class="row pt-3">
+    <div class="col-12 col-md-10 offset-md-1">
+      {% if payments.rows %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle" id="paymentsReport">
+            <thead>
+              <tr>
+                <th scope="col">{% trans "Date" %}</th>
+                <th scope="col">{% trans "Instrument" %}</th>
+                <th scope="col" class="d-none d-md-table-cell">{% trans "Kind" %}</th>
+                <th scope="col" class="text-end">{% trans "Received" %}</th>
+                <th scope="col" class="text-end d-none d-md-table-cell">{% trans "Withheld tax" %}</th>
+                <th scope="col" class="text-end d-none d-lg-table-cell">{% trans "Rate" %}</th>
+                <th scope="col" class="text-end">{% blocktrans %}In {{ code }}{% endblocktrans %}</th>
+                {% if totals.tax_due is not None %}
+                  <th scope="col" class="text-end">{% trans "Tax due" %}</th>
+                {% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in payments.rows %}
+                <tr>
+                  <td>{{ row.date|date:"SHORT_DATE_FORMAT" }}</td>
+                  <td>{% if row.instrument %}<a href="{{ row.instrument.get_absolute_url }}">{{ row.instrument.name }}</a>{% else %}{{ row.payment.portfolio.name }}{% endif %}</td>
+                  <td class="d-none d-md-table-cell">{{ row.kind }}</td>
+                  <td class="text-end text-nowrap">{{ row.amount|floatformat:"2g" }} {{ row.currency }}</td>
+                  <td class="text-end text-nowrap d-none d-md-table-cell">{{ row.withheld|floatformat:"2g"|default:"—" }}</td>
+                  <td class="text-end d-none d-lg-table-cell">{{ row.rate|floatformat:"-4"|default:"—" }}</td>
+                  <td class="text-end text-nowrap">{{ row.converted_amount|floatformat:"2g"|default:"—" }}</td>
+                  {% if totals.tax_due is not None %}
+                    <td class="text-end text-nowrap">{{ row.tax_due|floatformat:"2g"|default:"—" }}</td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <dl class="row" id="paymentsTotals">
+          <dt class="col-6 col-md-3">{% trans "Received" %}</dt>
+          <dd class="col-6 col-md-3">{{ totals.amount|floatformat:"2g" }} {{ code }}</dd>
+          <dt class="col-6 col-md-3">{% trans "Withheld tax" %}</dt>
+          <dd class="col-6 col-md-3">{{ totals.withheld|floatformat:"2g" }} {{ code }}</dd>
+          <dt class="col-6 col-md-3">{% trans "Gross" %}</dt>
+          <dd class="col-6 col-md-3">{{ totals.gross|floatformat:"2g" }} {{ code }}</dd>
+          {% if totals.tax_due is not None %}
+            <dt class="col-6 col-md-3">{% trans "Tax due" %}</dt>
+            <dd class="col-6 col-md-3">{{ totals.tax_due|floatformat:"2g" }} {{ code }}</dd>
+          {% endif %}
+        </dl>
+        {% if totals.unknown %}
+          <p class="small text-muted">
+            {% blocktrans count count=totals.unknown %}{{ count }} payment is left out of the totals: its rate is unknown.{% plural %}{{ count }} payments are left out of the totals: their rates are unknown.{% endblocktrans %}
+          </p>
+        {% endif %}
+      {% else %}
+        <p class="text-muted">{% trans "No payments in this period." %}</p>
+      {% endif %}
+    </div>
+  </section>
+{% endwith %}

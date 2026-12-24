@@ -1,0 +1,36 @@
+{% load i18n %}
+{% if payments %}
+  <div class="table-responsive">
+    <table class="table table-striped payments">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Date" %}</th>
+          <th scope="col">{% trans "Kind" %}</th>
+          <th scope="col" class="text-end">{% trans "Amount" %}</th>
+          <th scope="col" class="text-end">{% trans "Withheld tax" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for payment in payments %}
+          <tr>
+            <td class="text-nowrap">{{ payment.paid_at|date:"SHORT_DATE_FORMAT" }}</td>
+            <td>
+              {% if payment.instrument %}
+                {{ payment.get_kind_display }}: <a href="{{ payment.instrument.get_absolute_url }}">{{ payment.instrument.name }}</a>
+              {% else %}
+                {{ payment.get_kind_display }}
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">{{ payment.amount|floatformat:"2g" }} {{ payment.currency_code }}</td>
+            <td class="text-end text-nowrap">
+              {% if payment.withheld_tax is not None %}{{ payment.withheld_tax|floatformat:"2g" }} {{ payment.currency_code }}{% else %}—{% endif %}
+              {% if payment.portfolio.is_manual %}<a href="{% url 'investments:payment_update' payment.portfolio_id payment.pk %}" class="ms-1 edit-payment" title="{% trans "Edit" context "verb" %}"><i class="fa fa-pencil"></i></a>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-primary" role="alert">{% trans "No payments" %}</div>
+{% endif %}

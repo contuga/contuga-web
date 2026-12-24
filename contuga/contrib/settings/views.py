@@ -52,6 +52,8 @@ class SettingsUpdateView(
         "receipt_fill_category",
         "receipt_fill_tags",
         "receipt_instructions",
+        "dividend_tax_rate",
+        "sale_tax_rate",
     )
 
     def get_form(self):

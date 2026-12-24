@@ -24,19 +24,19 @@
       </p>
       <div class="alert alert-danger d-none" id="syncError" role="alert"></div>
 
-      {% if connection.total is not None %}
+      {% if connection.portfolio.total is not None %}
         <h2 class="h4">{% trans "Value" %}</h2>
         <dl class="row" id="snapshot">
           <dt class="col-6 col-md-4">{% trans "Total" %}</dt>
-          <dd class="col-6 col-md-8">{{ connection.total }} {{ connection.currency_code }}</dd>
+          <dd class="col-6 col-md-8">{{ connection.portfolio.total }} {{ connection.currency_code }}</dd>
           <dt class="col-6 col-md-4">{% trans "Free cash" %}</dt>
-          <dd class="col-6 col-md-8">{{ connection.free }} {{ connection.currency_code }}</dd>
+          <dd class="col-6 col-md-8">{{ connection.portfolio.cash }} {{ connection.currency_code }}</dd>
           <dt class="col-6 col-md-4">{% trans "Invested" %}</dt>
-          <dd class="col-6 col-md-8">{{ connection.invested }} {{ connection.currency_code }}</dd>
+          <dd class="col-6 col-md-8">{{ connection.portfolio.invested }} {{ connection.currency_code }}</dd>
           <dt class="col-6 col-md-4">{% trans "Unrealised profit or loss" %}</dt>
-          <dd class="col-6 col-md-8 {% if connection.profit < 0 %}text-danger{% else %}text-success{% endif %}">{{ connection.profit }} {{ connection.currency_code }}</dd>
+          <dd class="col-6 col-md-8 {% if connection.portfolio.unrealised < 0 %}text-danger{% else %}text-success{% endif %}">{{ connection.portfolio.unrealised }} {{ connection.currency_code }}</dd>
         </dl>
-        <p class="small text-muted">{% trans "Investments aren't part of your account balances or reports. Those only include money that moved: deposits, withdrawals, interest, fees and dividends." %}</p>
+        <p class="small text-muted">{% trans "Trades are booked in the accounts below as money in and out. What you hold is valued at market price on the portfolio page." %} <a href="{{ connection.portfolio.get_absolute_url }}">{% trans "Open the portfolio" %}</a></p>
       {% endif %}
 
       {% if drafts %}
