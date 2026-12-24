@@ -17,7 +17,7 @@
         {% include 'contuga/forms/field.html' with field=form.amount %}
         {% include 'contuga/forms/field.html' with field=form.withheld_tax %}
         {% include 'contuga/forms/field.html' with field=form.currency_code %}
-        <p class="small text-muted">{% trans "Payments count in the reports only. Record the money in its account as income if it isn't there already." %}</p>
+        <p class="small text-muted">{% trans "The payment is booked as income in the portfolio's account in its currency, like a trade." %}</p>
         <div class="d-flex flex-wrap gap-2">
           <button type="submit" class="btn btn-primary">{% trans "Save" context "verb" %}</button>
           {% if object %}

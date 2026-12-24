@@ -12,7 +12,7 @@ from contuga.contrib.budgets.models import Budget
 from contuga.contrib.imports.models import ImportBatch
 from contuga.mixins import TestMixin
 
-from ..emails import unsubscribe_token
+from ..emails import unsubscribe_token, user_from_unsubscribe_token
 from ..models import Notification
 
 
@@ -66,14 +66,15 @@ class SendRemindersTestCase(TestCase, TestMixin):
         html, content_type = message.alternatives[0]
         self.assertEqual(content_type, "text/html")
         self.assertIn("Food is over budget for", html)
-        token = unsubscribe_token(self.user)
-        unsubscribe_url = "https://contuga.example" + reverse(
-            "notifications:unsubscribe", args=[token]
-        )
+        # The token is signed with the time, so it's read from the email.
+        unsubscribe_url = message.extra_headers["List-Unsubscribe"][1:-1]
+        prefix = "https://contuga.example" + reverse(
+            "notifications:unsubscribe", args=["TOKEN"]
+        ).replace("TOKEN/", "")
+        self.assertTrue(unsubscribe_url.startswith(prefix))
+        token = unsubscribe_url[len(prefix) :].rstrip("/")
+        self.assertEqual(user_from_unsubscribe_token(token), self.user.pk)
         self.assertIn(unsubscribe_url, message.body)
-        self.assertEqual(
-            message.extra_headers["List-Unsubscribe"], f"<{unsubscribe_url}>"
-        )
         self.assertIsNotNone(Notification.objects.get().emailed_at)
 
         self.send()

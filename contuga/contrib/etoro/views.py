@@ -78,7 +78,7 @@ class AccountView(ConnectionMixin, generic.FormView):
         return {**super().get_form_kwargs(), "connection": self.connection}
 
     def form_valid(self, form):
-        services.link_account(self.connection, form.cleaned_data["account"])
+        services.link_account(self.connection, form.account())
         services.finish(self.connection)
         return super().form_valid(form)
 

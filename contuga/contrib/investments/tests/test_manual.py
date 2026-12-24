@@ -287,6 +287,62 @@ class PaymentViewsTestCase(ManualTestCase):
         self.client.post(self.url("payment_delete", payment.pk))
         self.assertFalse(Payment.objects.exists())
 
+    def test_payments_are_booked_as_income(self):
+        self.client.post(
+            self.url("payment_create"),
+            {
+                "kind": constants.DIVIDEND,
+                "date": "2025-04-01",
+                "instrument": self.bond.pk,
+                "amount": "12",
+                "currency_code": "EUR",
+            },
+        )
+        payment = Payment.objects.get()
+        transaction = payment.transaction
+        self.assertEqual(transaction.account, self.account)
+        self.assertEqual(transaction.type, INCOME)
+        self.assertEqual(transaction.amount, Decimal("12"))
+        self.assertEqual(transaction.date, date(2025, 4, 1))
+        self.assertEqual(transaction.description, "Dividend: Bulgaria 2030")
+        self.portfolio.refresh_from_db()
+        self.assertEqual(self.portfolio.cash, Decimal("12"))
+
+        self.client.post(
+            self.url("payment_update", payment.pk),
+            {
+                "kind": constants.INTEREST,
+                "date": "2025-04-03",
+                "amount": "3",
+                "currency_code": "EUR",
+            },
+        )
+        rows = [
+            (transaction.amount, transaction.date, transaction.description)
+            for transaction in self.account.transactions.all()
+        ]
+        self.assertEqual(rows, [(Decimal("3"), date(2025, 4, 3), "Interest: Bonds")])
+
+        self.client.post(self.url("payment_delete", payment.pk))
+        self.assertFalse(self.account.transactions.exists())
+        self.account.refresh_from_db()
+        self.assertEqual(self.account.balance, 0)
+
+    def test_a_payment_in_another_currency_waits_for_its_account(self):
+        self.client.post(
+            self.url("payment_create"),
+            {
+                "kind": constants.INTEREST,
+                "date": "2025-04-01",
+                "amount": "5",
+                "currency_code": "USD",
+            },
+        )
+
+        payment = Payment.objects.get()
+        self.assertFalse(payment.booked)
+        self.assertFalse(self.account.transactions.exists())
+
     def test_a_dividend_needs_its_instrument(self):
         response = self.client.post(
             self.url("payment_create"),

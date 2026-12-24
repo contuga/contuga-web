@@ -177,3 +177,21 @@ class EtoroViewTestCase(TestCase, TestMixin, EtoroMixin):
 
         self.assertContains(response, reverse("etoro:detail"))
         self.assertContains(response, reverse("etoro:account"))
+
+    def test_a_new_account_can_be_created_for_the_trades(self):
+        self.create_connection()
+        self.use(FakeEtoro(positions=[position(amount="100")]))
+        self.sync()
+
+        response = self.client.get(reverse("etoro:account"))
+        self.assertContains(response, "Create a new account: eToro USD")
+        self.client.post(reverse("etoro:account"), {"account": "new"})
+
+        account = self.user.accounts.get(name="eToro USD")
+        self.assertEqual(account.currency, self.dollar)
+        self.assertEqual(list(Portfolio.objects.get().accounts.all()), [account])
+        self.assertEqual(account.transactions.count(), 1)
+        response = self.client.get(reverse("etoro:account"))
+        self.assertContains(
+            response, f'<option value="{account.pk}" selected>eToro USD</option>'
+        )

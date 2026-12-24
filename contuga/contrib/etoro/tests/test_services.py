@@ -185,20 +185,104 @@ class HistoryTestCase(SyncTestCase):
         self.assertEqual(sale.fees, Decimal("2.50"))
         self.assertFalse(self.portfolio.payments.exists())
 
-    def test_a_partial_close_buys_what_was_first_invested(self):
+    def buys(self):
+        return sorted(
+            (trade.quantity, trade.value)
+            for trade in self.portfolio.trades.filter(side=constants.BUY)
+        )
+
+    def partly_closed(self, position_id=8001, closed_at="2026-11-20T15:00:00Z"):
+        """One of four units, bought for 200, closed early."""
+        return closed(
+            position_id,
+            units="1",
+            investment="50",
+            initialInvestment=Decimal("200"),
+            closed_at=closed_at,
+        )
+
+    def rest_open(self):
+        return position(
+            8001,
+            units="3",
+            amount="150",
+            initialUnits=Decimal("4"),
+            initialAmountInDollars=Decimal("200"),
+            unitsBaseValueDollars=Decimal("150"),
+            isPartiallyAltered=True,
+        )
+
+    def test_a_partial_close_under_the_same_id(self):
+        fake = self.use(FakeEtoro(positions=[position(8001, units="4", amount="200")]))
+        self.sync(self.connection)
+        services.link_account(self.connection, self.account)
+        services.finish(self.connection)
+        fake.positions = [self.rest_open()]
+        fake.history_items = [self.partly_closed()]
+
+        self.sync(self.connection)
+
+        self.assertEqual(
+            self.buys(), [(Decimal("1"), Decimal("50")), (Decimal("3"), Decimal("150"))]
+        )
+        rest = self.trades()["open-8001"]
+        self.assertEqual(rest.transaction.amount, Decimal("150"))
+        self.account.refresh_from_db()
+        # 200 out in two parts, 80 back for the part closed.
+        self.assertEqual(self.account.balance, Decimal("-120"))
+
+        fake.positions = []
+        fake.history_items.append(
+            closed(
+                8001,
+                units="3",
+                investment="150",
+                profit="15",
+                initialInvestment=Decimal("200"),
+                closed_at="2026-12-01T15:00:00Z",
+            )
+        )
+        self.sync(self.connection)
+
+        self.assertEqual(len(self.buys()), 2)
+        self.assertEqual(self.portfolio.trades.filter(side=constants.SELL).count(), 2)
+
+    def test_a_partial_close_under_a_new_id(self):
+        for initial in ("50", "200"):
+            with self.subTest(initial=initial):
+                self.portfolio.trades.all().delete()
+                part = self.partly_closed(position_id=8500)
+                part["initialInvestment"] = Decimal(initial)
+                self.use(FakeEtoro(positions=[self.rest_open()], history=[part]))
+
+                self.sync(self.connection)
+
+                self.assertEqual(
+                    self.buys(),
+                    [(Decimal("1"), Decimal("50")), (Decimal("3"), Decimal("150"))],
+                )
+
+    def test_a_position_closed_in_parts_before_the_first_sync(self):
         self.use(
             FakeEtoro(
                 history=[
-                    closed(units="1", investment="50", initialInvestment="200"),
+                    self.partly_closed(),
+                    closed(
+                        8001,
+                        units="3",
+                        investment="150",
+                        initialInvestment=Decimal("200"),
+                        closed_at="2026-12-01T15:00:00Z",
+                    ),
                 ]
             )
         )
 
         self.sync(self.connection)
 
-        buy = self.trades()["open-8001"]
-        self.assertEqual(buy.quantity, Decimal("4"))
-        self.assertEqual(buy.value, Decimal("200"))
+        self.assertEqual(
+            self.buys(), [(Decimal("1"), Decimal("50")), (Decimal("3"), Decimal("150"))]
+        )
 
     def test_a_position_seen_open_then_closed_is_bought_once(self):
         fake = self.use(FakeEtoro(positions=[position(8001, amount="100")]))

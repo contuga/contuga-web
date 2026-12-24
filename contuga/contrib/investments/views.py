@@ -208,7 +208,7 @@ class PaymentDeleteView(ManualPortfolioMixin, generic.DeleteView):
         return self.portfolio.payments.select_related("instrument")
 
     def form_valid(self, form):
-        self.get_object().delete()
+        manual.delete_payment(self.get_object())
         messages.success(self.request, _("The payment was deleted."))
         return redirect(self.get_success_url())
 

@@ -53,7 +53,7 @@ eToro is connected the same way, with a public API key and a user key that only 
 50 23 * * 1-5 cd /path/to/contuga-web && poetry run ./manage.py sync_etoro
 ```
 
-Portfolios without an API, such as bonds, are kept by hand: trades, payments and current prices are entered on the portfolio's page. Trades of either kind are booked as transactions in the portfolio's account in their currency. The analytics page (also under `/api/investment-analytics/`) reports in the base currency, and its sales and payments reports export to CSV with each day's rate, for a tax return. With an AI provider set up for receipts, the instrument page can suggest a sector.
+Portfolios without an API, such as bonds, are kept by hand: trades, payments and current prices are entered on the portfolio's page. Trades of either kind, and payments entered by hand, are booked as transactions in the portfolio's account in their currency. The analytics page (also under `/api/investment-analytics/`) reports in the base currency, and its sales and payments reports export to CSV with each day's rate, for a tax return. With an AI provider set up for receipts, the instrument page can suggest a sector.
 
 ### Tests
 

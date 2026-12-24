@@ -194,13 +194,15 @@ def read_portfolio(connection, client, data):
             amount = number(item, "amount")
             units = number(item, "units")
             pnl = number(item.get("unrealizedPnL") or item, "pnL")
+            # What is still open: a partial close leaves the rest under the
+            # same id, and the closed part shows up in the history.
             trades.append(
                 opening(
                     connection,
                     instrument,
-                    field(item, "positionID"),
-                    number(item, "initialUnits", default=units),
-                    number(item, "initialAmountInDollars", default=amount),
+                    f"open-{field(item, 'positionID')}",
+                    units,
+                    number(item, "unitsBaseValueDollars", default=amount),
                     read_time(item["openDateTime"]),
                 )
             )
@@ -243,6 +245,7 @@ def read_portfolio(connection, client, data):
 
 def save_portfolio(connection, found):
     save_new(connection, {"trades": found["trades"], "payments": []})
+    follow_open(connection, found["trades"])
     investments.replace_holdings(connection.portfolio, found["holdings"])
     investments.save_value(
         connection.portfolio,
@@ -251,12 +254,19 @@ def save_portfolio(connection, found):
 
 
 def read_history(connection, client, items):
-    """Each closed position: its opening, if not known already, its close,
-    and the dividends it was paid."""
+    """Each closed position, or closed part of one: its opening, unless
+    it's the open position already bought, its close, and the dividends it
+    was paid."""
     try:
         found = instruments(
             connection, client, [field(item, "instrumentID") for item in items]
         )
+        bought = {
+            trade.reference: trade
+            for trade in connection.portfolio.trades.filter(
+                reference__in=[f"open-{field(item, 'positionID')}" for item in items]
+            )
+        }
         trades, payments = [], []
         for item in items:
             instrument = found[field(item, "instrumentID")]
@@ -270,18 +280,22 @@ def read_history(connection, client, items):
             fees = number(item, "fees", default=Decimal(0))
             overnight = max(fees, Decimal(0))
             closed_at = read_time(item["closeTimestamp"])
-            trades.append(
-                opening(
-                    connection,
-                    instrument,
-                    position,
-                    units * initial / investment if investment else units,
-                    initial,
-                    read_time(item["openTimestamp"]),
-                )
-            )
-            value = (investment + profit - overnight).quantize(CENT)
             moment = round(closed_at.timestamp() * 1000)
+            open_trade = bought.get(f"open-{position}")
+            if open_trade is None or open_trade.quantity != units.quantize(PRECISE):
+                whole = open_trade is None and investment == initial
+                trades.append(
+                    opening(
+                        connection,
+                        instrument,
+                        # A part closed early is a buy of its own.
+                        f"open-{position}" if whole else f"open-{position}-{moment}",
+                        units,
+                        investment,
+                        read_time(item["openTimestamp"]),
+                    )
+                )
+            value = (investment + profit - overnight).quantize(CENT)
             trades.append(
                 Trade(
                     portfolio=connection.portfolio,
@@ -314,12 +328,12 @@ def read_history(connection, client, items):
     return {"trades": trades, "payments": payments}
 
 
-def opening(connection, instrument, position, units, value, opened_at):
+def opening(connection, instrument, reference, units, value, opened_at):
     value = value.quantize(CENT)
     return Trade(
         portfolio=connection.portfolio,
         instrument=instrument,
-        reference=f"open-{position}",
+        reference=reference,
         side=investment_constants.BUY,
         quantity=units.quantize(PRECISE),
         price=(value / units).quantize(PRECISE),
@@ -345,6 +359,23 @@ def save_new(connection, found):
             for reference, record in by_reference.items()
             if reference not in known
         )
+
+
+def follow_open(connection, trades):
+    """After a partial close, an open position's buy shrinks to what is
+    still open, and so does its transaction."""
+    current = {trade.reference: trade for trade in trades}
+    for trade in connection.portfolio.trades.filter(
+        reference__in=current
+    ).select_related("transaction"):
+        new = current[trade.reference]
+        if (trade.quantity, trade.value) == (new.quantity, new.value):
+            continue
+        trade.quantity, trade.value, trade.price = new.quantity, new.value, new.price
+        trade.save(update_fields=["quantity", "value", "price", "updated_at"])
+        if trade.transaction is not None:
+            trade.transaction.amount = trade.value
+            trade.transaction.save(update_fields=["amount", "updated_at"])
 
 
 def read_snapshots(snapshots):

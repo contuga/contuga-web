@@ -10,8 +10,47 @@ from contuga.contrib.accounts.models import Account
 from contuga.contrib.currencies.models import Currency
 from contuga.contrib.tags.models import Tag
 
-from . import constants, manual, reports
+from . import constants, manual, reports, services
 from .models import Holding, Instrument, Payment, Portfolio, Trade
+
+NEW_ACCOUNT = "new"
+
+
+class AccountChoiceField(forms.ChoiceField):
+    """One of the given accounts, a new one to create, or none."""
+
+    def __init__(self, queryset, new_name, empty_label, **kwargs):
+        self.queryset = queryset
+        self.new_name = new_name
+        super().__init__(
+            choices=[
+                ("", empty_label),
+                (
+                    NEW_ACCOUNT,
+                    _("Create a new account: %(name)s") % {"name": new_name},
+                ),
+                *((str(account.pk), str(account)) for account in queryset),
+            ],
+            required=False,
+            **kwargs,
+        )
+
+    def clean(self, value):
+        value = super().clean(value)
+        if value in ("", NEW_ACCOUNT):
+            return value or None
+        return self.queryset.get(pk=value)
+
+
+def chosen_account(user, choice, name, currency_code):
+    """The account a AccountChoiceField chose, created if it's new."""
+    if choice != NEW_ACCOUNT:
+        return choice
+    return Account.objects.create(
+        owner=user,
+        name=name,
+        currency=services.find_currency(user, currency_code),
+    )
 
 
 class InstrumentForm(forms.ModelForm):
@@ -316,7 +355,7 @@ class PaymentForm(forms.ModelForm):
         day = self.cleaned_data["date"]
         if payment._state.adding or timezone.localdate(payment.paid_at) != day:
             payment.paid_at = end_of(day)
-        payment.save()
+        manual.save_payment(payment)
         return payment
 
 

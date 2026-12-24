@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:16+0200\n"
+"POT-Creation-Date: 2026-12-24 13:43+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Hristo Gatsinski <gatsinski@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -27,7 +27,7 @@ msgstr ""
 #: contuga/contrib/currencies/models.py:18
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:55
 #: contuga/contrib/currencies/templates/currencies/includes/currency_detail_table.html:6
-#: contuga/contrib/investments/forms.py:161
+#: contuga/contrib/investments/forms.py:200
 #: contuga/contrib/investments/models.py:25
 #: contuga/contrib/investments/models.py:69 contuga/contrib/tags/models.py:15
 #: contuga/contrib/tags/templates/tags/includes/tag_detail_table.html:6
@@ -77,7 +77,7 @@ msgstr "Баланс"
 #: contuga/contrib/accounts/models.py:41
 #: contuga/contrib/accounts/templates/accounts/account_list.html:117
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:19
-#: contuga/contrib/investments/forms.py:49
+#: contuga/contrib/investments/forms.py:88
 #: contuga/contrib/investments/models.py:48
 msgid "Portfolio"
 msgstr "Портфейл"
@@ -85,7 +85,7 @@ msgstr "Портфейл"
 #: contuga/contrib/accounts/models.py:51 contuga/contrib/analytics/export.py:38
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:22
 #: contuga/contrib/categories/templates/categories/category_detail.html:44
-#: contuga/contrib/etoro/forms.py:25
+#: contuga/contrib/etoro/forms.py:33
 #: contuga/contrib/etoro/templates/etoro/detail.html:42
 #: contuga/contrib/imports/forms.py:35 contuga/contrib/imports/models.py:65
 #: contuga/contrib/tags/templates/tags/tag_detail.html:44
@@ -102,7 +102,7 @@ msgstr "Сметка"
 #: contuga/contrib/accounts/templates/accounts/account_list.html:38
 #: contuga/contrib/analytics/constants.py:13
 #: contuga/contrib/analytics/views.py:194
-#: contuga/contrib/investments/forms.py:108
+#: contuga/contrib/investments/forms.py:147
 #: contuga/contrib/trading212/templates/trading212/detail.html:59
 #: contuga/templates/base/includes/footer.html:46
 #: contuga/templates/base/includes/navigation.html:48
@@ -273,8 +273,8 @@ msgstr "Тагове"
 #: contuga/contrib/categories/templates/categories/category_detail.html:46
 #: contuga/contrib/currencies/models.py:69
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:50
-#: contuga/contrib/imports/forms.py:15 contuga/contrib/investments/forms.py:153
-#: contuga/contrib/investments/forms.py:268
+#: contuga/contrib/imports/forms.py:15 contuga/contrib/investments/forms.py:192
+#: contuga/contrib/investments/forms.py:307
 #: contuga/contrib/investments/templates/investments/analytics/payments.html:11
 #: contuga/contrib/investments/templates/investments/analytics/sales.html:11
 #: contuga/contrib/investments/templates/investments/includes/payments.html:7
@@ -324,7 +324,7 @@ msgstr "Добави сметка"
 #: contuga/contrib/categories/templates/categories/categoryrule_form.html:32
 #: contuga/contrib/currencies/templates/currencies/currency_form.html:16
 #: contuga/contrib/currencies/templates/currencies/exchangerate_form.html:23
-#: contuga/contrib/etoro/templates/etoro/account.html:18
+#: contuga/contrib/etoro/templates/etoro/account.html:17
 #: contuga/contrib/investments/templates/investments/instrument_form.html:30
 #: contuga/contrib/investments/templates/investments/payment_form.html:22
 #: contuga/contrib/investments/templates/investments/portfolio_form.html:19
@@ -332,7 +332,7 @@ msgstr "Добави сметка"
 #: contuga/contrib/investments/templates/investments/trade_form.html:30
 #: contuga/contrib/settings/templates/settings/settings_form.html:26
 #: contuga/contrib/tags/templates/tags/tag_form.html:14
-#: contuga/contrib/trading212/templates/trading212/accounts.html:20
+#: contuga/contrib/trading212/templates/trading212/accounts.html:19
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_create_form.html:46
 #: contuga/contrib/transactions/templates/transactions/transaction_form.html:44
 msgctxt "verb"
@@ -371,8 +371,8 @@ msgstr "Няма открити сметки"
 #: contuga/contrib/analytics/export.py:34
 #: contuga/contrib/analytics/export.py:60 contuga/contrib/budgets/models.py:30
 #: contuga/contrib/currencies/models.py:27 contuga/contrib/imports/forms.py:21
-#: contuga/contrib/investments/forms.py:163
-#: contuga/contrib/investments/forms.py:274
+#: contuga/contrib/investments/forms.py:202
+#: contuga/contrib/investments/forms.py:313
 #: contuga/contrib/investments/models.py:33
 #: contuga/contrib/investments/models.py:71
 #: contuga/contrib/investments/models.py:113
@@ -390,7 +390,7 @@ msgstr "Валута"
 
 #: contuga/contrib/accounts/templates/accounts/account_list.html:58
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:39
-#: contuga/contrib/imports/forms.py:24 contuga/contrib/investments/forms.py:59
+#: contuga/contrib/imports/forms.py:24 contuga/contrib/investments/forms.py:98
 #: contuga/tests/test_accounts_e2e.py:218
 msgid "Status"
 msgstr "Статус"
@@ -522,12 +522,12 @@ msgid "Report unit"
 msgstr "Отчетна единица"
 
 #: contuga/contrib/analytics/forms.py:18
-#: contuga/contrib/investments/forms.py:33
+#: contuga/contrib/investments/forms.py:72
 msgid "Start date"
 msgstr "Начална дата"
 
 #: contuga/contrib/analytics/forms.py:19
-#: contuga/contrib/investments/forms.py:38
+#: contuga/contrib/investments/forms.py:77
 msgid "End date"
 msgstr "Крайна дата"
 
@@ -548,7 +548,7 @@ msgstr "Крайната дата не може да бъде преди 2019."
 
 #: contuga/contrib/analytics/forms.py:75
 #: contuga/contrib/analytics/tests/test_views.py:345
-#: contuga/contrib/investments/forms.py:84
+#: contuga/contrib/investments/forms.py:123
 msgid "The start date cannot be after the end date."
 msgstr "Началната дата не може да бъде след крайната дата."
 
@@ -1016,8 +1016,8 @@ msgid "Expenditure"
 msgstr "Разход"
 
 #: contuga/contrib/categories/constants.py:10
-#: contuga/contrib/investments/forms.py:60
-#: contuga/contrib/investments/forms.py:72
+#: contuga/contrib/investments/forms.py:99
+#: contuga/contrib/investments/forms.py:111
 msgid "All"
 msgstr "Всички"
 
@@ -1571,15 +1571,15 @@ msgstr "eToro върна грешка (%(code)d)."
 msgid "eToro sent an unexpected answer."
 msgstr "eToro върна неочакван отговор."
 
-#: contuga/contrib/etoro/forms.py:12
+#: contuga/contrib/etoro/forms.py:13
 msgid "Public API key"
 msgstr "Публичен API ключ"
 
-#: contuga/contrib/etoro/forms.py:17
+#: contuga/contrib/etoro/forms.py:18
 msgid "User key"
 msgstr "Потребителски ключ"
 
-#: contuga/contrib/etoro/forms.py:28
+#: contuga/contrib/etoro/forms.py:39
 msgid "Don't book"
 msgstr "Не записвай"
 
@@ -1624,12 +1624,7 @@ msgstr ""
 "eToro държи парите ви в щатски долари. Изберете доларовата сметка, в която "
 "да се записват сделките и дивидентите."
 
-#: contuga/contrib/etoro/templates/etoro/account.html:13
-#: contuga/contrib/trading212/templates/trading212/accounts.html:13
-msgid "Add a new account"
-msgstr "Добавете нова сметка"
-
-#: contuga/contrib/etoro/templates/etoro/account.html:19
+#: contuga/contrib/etoro/templates/etoro/account.html:18
 #: contuga/contrib/etoro/templates/etoro/disconnect.html:15
 #: contuga/contrib/imports/templates/imports/import_undo.html:26
 #: contuga/contrib/investments/templates/investments/payment_confirm_delete.html:14
@@ -1640,7 +1635,7 @@ msgstr "Добавете нова сметка"
 #: contuga/contrib/investments/templates/investments/trade_form.html:34
 #: contuga/contrib/receipts/templates/receipts/credential_confirm_delete.html:18
 #: contuga/contrib/receipts/templates/receipts/credential_form.html:40
-#: contuga/contrib/trading212/templates/trading212/accounts.html:21
+#: contuga/contrib/trading212/templates/trading212/accounts.html:20
 #: contuga/contrib/trading212/templates/trading212/disconnect.html:15
 msgid "Cancel"
 msgstr "Отказ"
@@ -2338,11 +2333,16 @@ msgstr "Комунални услуги"
 msgid "Real estate"
 msgstr "Недвижими имоти"
 
-#: contuga/contrib/investments/forms.py:43
+#: contuga/contrib/investments/forms.py:30
+#, python-format
+msgid "Create a new account: %(name)s"
+msgstr "Създаване на нова сметка: %(name)s"
+
+#: contuga/contrib/investments/forms.py:82
 msgid "Group by"
 msgstr "Групиране по"
 
-#: contuga/contrib/investments/forms.py:52
+#: contuga/contrib/investments/forms.py:91
 #: contuga/contrib/investments/models.py:81
 #: contuga/contrib/investments/templates/investments/analytics/payments.html:12
 #: contuga/contrib/investments/templates/investments/analytics/sales.html:12
@@ -2353,30 +2353,30 @@ msgstr "Групиране по"
 msgid "Instrument"
 msgstr "Инструмент"
 
-#: contuga/contrib/investments/forms.py:54
+#: contuga/contrib/investments/forms.py:93
 #: contuga/contrib/investments/models.py:73
 msgid "Sector"
 msgstr "Сектор"
 
-#: contuga/contrib/investments/forms.py:56 contuga/contrib/tags/models.py:20
+#: contuga/contrib/investments/forms.py:95 contuga/contrib/tags/models.py:20
 msgid "Tag"
 msgstr "Таг"
 
-#: contuga/contrib/investments/forms.py:60
+#: contuga/contrib/investments/forms.py:99
 #: contuga/contrib/investments/templates/investments/analytics/allocation.html:4
 msgid "Held now"
 msgstr "Притежавани сега"
 
-#: contuga/contrib/investments/forms.py:60
+#: contuga/contrib/investments/forms.py:99
 msgid "Sold out"
 msgstr "Изцяло продадени"
 
-#: contuga/contrib/investments/forms.py:74
+#: contuga/contrib/investments/forms.py:113
 #: contuga/contrib/investments/reports.py:262
 msgid "No sector"
 msgstr "Без сектор"
 
-#: contuga/contrib/investments/forms.py:112
+#: contuga/contrib/investments/forms.py:151
 msgid ""
 "The portfolio's cash, one account per currency. Trades are booked in the "
 "account in their currency."
@@ -2384,11 +2384,11 @@ msgstr ""
 "Свободните средства на портфейла, по една сметка за всяка валута. Сделките "
 "се записват в сметката в тяхната валута."
 
-#: contuga/contrib/investments/forms.py:138
+#: contuga/contrib/investments/forms.py:177
 msgid "Choose one account per currency, each with an ISO code."
 msgstr "Изберете по една сметка за всяка валута, всяка с ISO код."
 
-#: contuga/contrib/investments/forms.py:156
+#: contuga/contrib/investments/forms.py:195
 #: contuga/contrib/investments/models.py:68
 #: contuga/contrib/investments/templates/investments/instrument_form.html:13
 #: contuga/contrib/investments/views.py:321
@@ -2396,61 +2396,61 @@ msgstr "Изберете по една сметка за всяка валута
 msgid "Ticker"
 msgstr "Тикер"
 
-#: contuga/contrib/investments/forms.py:159
+#: contuga/contrib/investments/forms.py:198
 msgid "For an instrument that isn't in the list yet."
 msgstr "За инструмент, който още не е в списъка."
 
-#: contuga/contrib/investments/forms.py:166
+#: contuga/contrib/investments/forms.py:205
 msgid "The ISO code of the currency it trades in, such as EUR."
 msgstr "ISO кодът на валутата, в която се търгува, например EUR."
 
-#: contuga/contrib/investments/forms.py:189
+#: contuga/contrib/investments/forms.py:228
 msgid "Enter a quantity above zero."
 msgstr "Въведете количество над нула."
 
-#: contuga/contrib/investments/forms.py:195
-#: contuga/contrib/investments/forms.py:331
+#: contuga/contrib/investments/forms.py:234
+#: contuga/contrib/investments/forms.py:370
 msgid "Enter a price of zero or more."
 msgstr "Въведете цена нула или повече."
 
-#: contuga/contrib/investments/forms.py:201
+#: contuga/contrib/investments/forms.py:240
 msgid "Enter fees of zero or more."
 msgstr "Въведете такси нула или повече."
 
-#: contuga/contrib/investments/forms.py:209
+#: contuga/contrib/investments/forms.py:248
 msgid "Choose an instrument or enter a ticker."
 msgstr "Изберете инструмент или въведете тикер."
 
-#: contuga/contrib/investments/forms.py:219
+#: contuga/contrib/investments/forms.py:258
 msgid "Enter the instrument's three-letter currency."
 msgstr "Въведете трибуквения код на валутата на инструмента."
 
-#: contuga/contrib/investments/forms.py:245
+#: contuga/contrib/investments/forms.py:284
 #, python-format
 msgid "Only %(held)s were held on that day."
 msgstr "На тази дата са притежавани само %(held)s."
 
-#: contuga/contrib/investments/forms.py:249
+#: contuga/contrib/investments/forms.py:288
 msgid "Nothing of this instrument was held."
 msgstr "Този инструмент не е притежаван."
 
-#: contuga/contrib/investments/forms.py:276
+#: contuga/contrib/investments/forms.py:315
 msgid "The ISO code of the currency, such as EUR."
 msgstr "ISO кодът на валутата, например EUR."
 
-#: contuga/contrib/investments/forms.py:277
+#: contuga/contrib/investments/forms.py:316
 msgid "Tax taken before it was paid, if any."
 msgstr "Данък, удържан преди плащането, ако има такъв."
 
-#: contuga/contrib/investments/forms.py:296
+#: contuga/contrib/investments/forms.py:335
 msgid "Enter a three-letter currency code."
 msgstr "Въведете трибуквен код на валута."
 
-#: contuga/contrib/investments/forms.py:302
+#: contuga/contrib/investments/forms.py:341
 msgid "Enter an amount above zero."
 msgstr "Въведете сума над нула."
 
-#: contuga/contrib/investments/forms.py:310
+#: contuga/contrib/investments/forms.py:349
 msgid "Choose the instrument that paid it."
 msgstr "Изберете инструмента, който го е изплатил."
 
@@ -2905,11 +2905,11 @@ msgstr "Добавяне на плащане"
 
 #: contuga/contrib/investments/templates/investments/payment_form.html:20
 msgid ""
-"Payments count in the reports only. Record the money in its account as "
-"income if it isn't there already."
+"The payment is booked as income in the portfolio's account in its currency, "
+"like a trade."
 msgstr ""
-"Плащанията влизат само в справките. Запишете сумата като приход в сметката "
-"ѝ, ако още не е там."
+"Плащането се записва като приход в сметката на портфейла в неговата валута, "
+"както сделките."
 
 #: contuga/contrib/investments/templates/investments/portfolio_confirm_delete.html:12
 #, python-format
@@ -3960,15 +3960,15 @@ msgstr "Trading 212 върна грешка (%(code)d)."
 msgid "Trading 212 sent an unexpected answer."
 msgstr "Trading 212 върна неочакван отговор."
 
-#: contuga/contrib/trading212/forms.py:9
+#: contuga/contrib/trading212/forms.py:10
 msgid "API key ID"
 msgstr "Идентификатор на API ключа"
 
-#: contuga/contrib/trading212/forms.py:14
+#: contuga/contrib/trading212/forms.py:15
 msgid "Secret key"
 msgstr "Таен ключ"
 
-#: contuga/contrib/trading212/forms.py:38
+#: contuga/contrib/trading212/forms.py:39
 msgid "Don't import"
 msgstr "Не импортирай"
 

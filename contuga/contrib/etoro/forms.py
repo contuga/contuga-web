@@ -3,6 +3,7 @@ from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from contuga.contrib.accounts.models import Account
+from contuga.contrib.investments.forms import AccountChoiceField, chosen_account
 
 from .services import CURRENCY
 
@@ -21,19 +22,29 @@ class KeysForm(forms.Form):
 
 
 class AccountForm(forms.Form):
-    account = forms.ModelChoiceField(
-        label=_("Account"),
-        queryset=Account.objects.none(),
-        required=False,
-        empty_label=_("Don't book"),
-    )
+    NEW_NAME = f"eToro {CURRENCY}"
 
     def __init__(self, connection, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.connection = connection
         portfolio = connection.portfolio
-        field = self.fields["account"]
-        # Not one that already belongs to another portfolio.
-        field.queryset = Account.objects.active(
-            owner=connection.user, currency__code__iexact=CURRENCY
-        ).filter(Q(portfolio=None) | Q(portfolio=portfolio))
-        field.initial = portfolio.accounts.first()
+        current = portfolio.accounts.first()
+        self.fields["account"] = AccountChoiceField(
+            label=_("Account"),
+            # Not one that already belongs to another portfolio.
+            queryset=Account.objects.active(
+                owner=connection.user, currency__code__iexact=CURRENCY
+            ).filter(Q(portfolio=None) | Q(portfolio=portfolio)),
+            new_name=self.NEW_NAME,
+            empty_label=_("Don't book"),
+            initial=str(current.pk) if current else None,
+        )
+
+    def account(self):
+        """The chosen account, created if it's new."""
+        return chosen_account(
+            self.connection.user,
+            self.cleaned_data["account"],
+            self.NEW_NAME,
+            CURRENCY,
+        )

@@ -136,3 +136,27 @@ class Trading212ViewTestCase(TestCase, TestMixin, Trading212Mixin):
         self.create_connection()
 
         self.assertContains(self.client.get(url), "Open</a>")
+
+    def test_new_accounts_can_be_created_for_each_currency(self):
+        self.create_connection()
+        self.use(FakeTrading212([item("t1", "20"), item("t2", "5", currency="USD")]))
+        self.sync()
+
+        response = self.client.get(reverse("trading212:accounts"))
+        self.assertContains(response, "Create a new account: Trading 212 USD")
+        self.client.post(
+            reverse("trading212:accounts"), {"EUR": self.account.pk, "USD": "new"}
+        )
+
+        created = self.user.accounts.get(name="Trading 212 USD")
+        self.assertEqual(created.currency.code, "USD")
+        self.assertEqual(created.currency.author, self.user)
+        connection = Connection.objects.get()
+        self.assertEqual(
+            {
+                linked.currency_code: linked.account
+                for linked in connection.linked_accounts.all()
+            },
+            {"EUR": self.account, "USD": created},
+        )
+        self.assertEqual(created.portfolio, connection.portfolio)

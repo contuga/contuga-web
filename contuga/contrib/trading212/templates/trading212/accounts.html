@@ -10,7 +10,6 @@
       <h1>{% trans "Choose accounts" %}</h1>
       <p class="text-muted">
         {% trans "Choose which account receives the transactions in each currency. Only accounts in the same currency are listed." %}
-        <a href="{% url 'accounts:create' %}">{% trans "Add a new account" %}</a>
       </p>
       <form method="POST" id="accountsForm">
         {% csrf_token %}

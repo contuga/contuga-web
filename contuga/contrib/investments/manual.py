@@ -57,6 +57,28 @@ def delete_trade(trade):
 
 
 @db_transaction.atomic
+def save_payment(payment):
+    """Saves the payment and books it anew as income, as save_trade does."""
+    old = None if payment._state.adding else payment.transaction
+    payment.transaction = None
+    payment.booked = False
+    payment.save()
+    if old is not None:
+        old.delete()
+    services.book_payments(payment.portfolio)
+    update_value(payment.portfolio)
+
+
+@db_transaction.atomic
+def delete_payment(payment):
+    portfolio, booked = payment.portfolio, payment.transaction
+    payment.delete()
+    if booked is not None:
+        booked.delete()
+    update_value(portfolio)
+
+
+@db_transaction.atomic
 def refresh(portfolio):
     """Holdings replayed from the trades, keeping the prices set before (a
     new holding starts at its average price), and the portfolio's value."""
