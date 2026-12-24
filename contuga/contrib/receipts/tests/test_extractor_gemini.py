@@ -104,6 +104,14 @@ class GeminiExtractorTests(SimpleTestCase):
                 "Be brief.", "Question", SCHEMA, "q"
             )
 
+    def test_an_empty_answer(self):
+        self.generate.return_value = response("  ")
+
+        with self.assertRaises(ExtractionFailed):
+            GeminiExtractor(api_key=API_KEY).answer(
+                "Be brief.", "Question", SCHEMA, "q"
+            )
+
     def test_extract_builds_the_request(self):
         self.generate.return_value = response(json.dumps(RECEIPT_JSON))
         parsed = self.extract()

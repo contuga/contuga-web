@@ -1,9 +1,10 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from datetime import timezone as dt_timezone
 from decimal import Decimal
 from unittest import mock
 
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from contuga.contrib.investments import constants
@@ -12,7 +13,8 @@ from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
 from contuga.mixins import TestMixin
 
 from .. import services
-from ..client import EtoroError, Forbidden
+from ..client import EtoroError, Forbidden, InvalidCredentials
+from ..models import Connection
 from .utils import EtoroMixin, FakeEtoro, closed, position, snapshot
 
 
@@ -491,3 +493,93 @@ class ConnectTestCase(TestCase, TestMixin):
 
         with self.assertRaises(ValidationError):
             self.connect(account="5555")
+
+
+class StepTestCase(SyncTestCase):
+    def test_nothing_queued_asks_for_nothing(self):
+        fake = self.use(FakeEtoro())
+
+        self.assertEqual(services.step(self.connection), 0)
+
+        self.assertEqual(fake.requests, [])
+
+    def test_a_request_another_tab_already_made_is_not_saved_twice(self):
+        fake = self.use(FakeEtoro(positions=[position()]))
+        services.start(self.connection)
+        stale = Connection.objects.get(pk=self.connection.pk)
+        services.step(self.connection)
+
+        self.assertEqual(services.step(stale), 0)
+
+        self.assertEqual(self.portfolio.trades.count(), 1)
+        self.connection.refresh_from_db()
+        self.assertEqual(self.connection.queue[0][0], "history")
+        # Both tabs asked; only the first answer was kept.
+        self.assertEqual(
+            [request[0] for request in fake.requests].count("portfolio"), 2
+        )
+
+    def test_unexpected_history_and_balances_are_errors(self):
+        broken = closed()
+        del broken["netProfit"]
+        for fake in (
+            FakeEtoro(history=[broken]),
+            FakeEtoro(snapshots=[{"date": "2026-01-05"}]),
+            FakeEtoro(snapshots=[snapshot("05.01.2026")]),
+        ):
+            with self.subTest(fake=fake):
+                self.use(fake)
+                services.start(self.connection)
+                with self.assertRaises(EtoroError):
+                    for _step in range(3):
+                        services.step(self.connection)
+                        self.connection.refresh_from_db()
+
+    def test_times_without_a_zone_are_utc(self):
+        self.use(FakeEtoro(history=[closed(closed_at="2026-11-20T23:30:00")]))
+
+        self.sync(self.connection)
+
+        sale = self.portfolio.trades.get(side=constants.SELL)
+        self.assertEqual(
+            sale.executed_at,
+            datetime(2026, 11, 20, 23, 30, tzinfo=dt_timezone.utc),
+        )
+
+    def test_a_partial_close_before_an_account_is_chosen(self):
+        fake = self.use(FakeEtoro(positions=[position(8001, units="4", amount="200")]))
+        self.sync(self.connection)
+        fake.positions = [
+            position(
+                8001, units="3", amount="150", unitsBaseValueDollars=Decimal("150")
+            )
+        ]
+
+        self.sync(self.connection)
+
+        rest = self.trades()["open-8001"]
+        self.assertEqual((rest.quantity, rest.value), (Decimal("3"), Decimal("150")))
+        self.assertIsNone(rest.transaction)
+
+        services.link_account(self.connection, self.account)
+        services.finish(self.connection)
+        self.account.refresh_from_db()
+        self.assertEqual(self.account.balance, Decimal("-150"))
+
+
+class KeysTestCase(SyncTestCase):
+    def test_the_client_reads_the_saved_keys(self):
+        client = self.connection.client()
+
+        self.assertEqual((client.api_key, client.user_key), ("api-key", "user-key"))
+
+    @override_settings(
+        FIELD_ENCRYPTION_KEYS=["w2Yb0pYQf0m3n0oT0Zk3o4Wm3x3yq9m0oFJ0m0o2b3E="]
+    )
+    def test_unreadable_keys(self):
+        connection = self.create_connection(user=self.create_user(email="j@x.com"))
+        with override_settings(
+            FIELD_ENCRYPTION_KEYS=["zmrVwG0w3yAf8V7Yk3zq2rC0-ox_GSo8Z3qkmGJqkN8="]
+        ):
+            with self.assertRaises(InvalidCredentials):
+                connection.client()

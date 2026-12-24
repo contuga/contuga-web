@@ -138,3 +138,13 @@ class ClientTestCase(SimpleTestCase):
                 ):
                     with self.assertRaises(Trading212Error):
                         call()
+
+    def test_holdings_must_be_a_list(self):
+        for body in ({"items": []}, None):
+            with self.subTest(body=body):
+                self.urlopen.return_value = answer(body)
+                with self.assertRaises(Trading212Error):
+                    self.client_212.portfolio()
+
+        self.urlopen.return_value = answer([])
+        self.assertEqual(self.client_212.portfolio().items, [])

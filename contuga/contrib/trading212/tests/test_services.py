@@ -100,6 +100,24 @@ class FetchTestCase(SyncTestCase):
         self.run_steps()
         self.assertEqual(self.references(), {"t1"})
 
+    def test_nothing_queued_asks_for_nothing(self):
+        fake = self.use(FakeTrading212())
+
+        self.assertEqual(services.step(self.connection), 0)
+
+        self.assertEqual(fake.requests, [])
+
+    def test_a_page_another_tab_already_read_is_not_saved_twice(self):
+        self.use(FakeTrading212([item("t1", "20")]))
+        services.start(self.connection)
+        stale = Connection.objects.get(pk=self.connection.pk)
+        services.step(self.connection)
+
+        self.assertEqual(services.step(stale), 0)
+
+        self.connection.refresh_from_db()
+        self.assertEqual(len(self.connection.queue), len(services.FULL_PASS) - 1)
+
     def test_unexpected_entries(self):
         for broken in (
             {},
@@ -152,6 +170,14 @@ class DraftTestCase(SyncTestCase):
             FakeTrading212(
                 [{**item("t1", "1"), "dateTime": "2026-11-10T23:30:00.000Z"}]
             )
+        )
+        self.sync()
+
+        self.assertEqual(self.draft().rows[0]["date"], "2026-11-11")
+
+    def test_times_without_a_zone_are_utc(self):
+        self.use(
+            FakeTrading212([{**item("t1", "1"), "dateTime": "2026-11-10T23:30:00"}])
         )
         self.sync()
 

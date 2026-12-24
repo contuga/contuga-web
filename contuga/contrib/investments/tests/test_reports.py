@@ -342,6 +342,28 @@ class SharesTestCase(ReportTestCase):
             ],
         )
 
+    def test_what_has_no_rate_is_left_out(self):
+        self.create_holding(quantity="1", current="50", instrument=self.acme)
+        self.create_holding(quantity="1", current="400", instrument=self.fund)
+        self.buy("300", date(2025, 1, 6), instrument=self.fund, currency_code="USD")
+        self.create_payment("4", instrument=self.fund, currency_code="USD")
+
+        allocation = self.report().allocation()
+        shares = self.report().shares()
+
+        self.assertEqual(
+            allocation["by_instrument"], [{"label": "Acme", "value": Decimal("50.00")}]
+        )
+        self.assertEqual(
+            allocation["instruments_by_sector"],
+            [
+                {"label": "Information technology", "value": Decimal("1.00")},
+                {"label": "No sector", "value": Decimal("1.00")},
+            ],
+        )
+        self.assertEqual(shares["bought_by_instrument"], [])
+        self.assertEqual(shares["received_by_instrument"], [])
+
 
 class TradeSummaryTestCase(ReportTestCase):
     def test_results_and_counts(self):

@@ -68,6 +68,18 @@ class EtoroViewTestCase(TestCase, TestMixin, EtoroMixin):
         self.assertNotContains(response, "very-secret")
         self.assertFalse(Connection.objects.exists())
 
+    def test_keys_for_another_account(self):
+        self.create_connection()
+
+        with mock.patch(ACCOUNT, return_value="9999"):
+            response = self.client.post(
+                reverse("etoro:connect"),
+                {"api_key": "public-key", "user_key": "very-secret"},
+            )
+
+        self.assertContains(response, "These keys are for another eToro account.")
+        self.assertEqual(Connection.objects.get().external_id, "4242")
+
     def test_connecting_is_rate_limited(self):
         with (
             self.settings(ETORO_CONNECT_RATE_LIMIT=(1, 3600)),
@@ -195,3 +207,12 @@ class EtoroViewTestCase(TestCase, TestMixin, EtoroMixin):
         self.assertContains(
             response, f'<option value="{account.pk}" selected>eToro USD</option>'
         )
+
+    def test_settings_link_here(self):
+        url = reverse("settings:detail")
+        link = f'href="{reverse("etoro:detail")}" id="etoroLink">'
+        self.assertContains(self.client.get(url), link + "Connect</a>")
+
+        self.create_connection()
+
+        self.assertContains(self.client.get(url), link + "Open</a>")

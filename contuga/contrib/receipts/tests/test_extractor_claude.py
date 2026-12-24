@@ -97,6 +97,12 @@ class ClaudeExtractorTests(SimpleTestCase):
         with self.assertRaises(ExtractionFailed):
             extractor.answer("Be brief.", "Question", SCHEMA, "q")
 
+    def test_an_empty_answer(self):
+        extractor = self.extractor(message("  "))
+
+        with self.assertRaises(ExtractionFailed):
+            extractor.answer("Be brief.", "Question", SCHEMA, "q")
+
     def test_extract_builds_the_request(self):
         extractor = self.extractor(message(json.dumps(RECEIPT_JSON)))
         parsed = extractor.extract(JPEG_INPUT, CONTEXT)

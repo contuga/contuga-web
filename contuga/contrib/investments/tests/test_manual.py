@@ -94,6 +94,19 @@ class ServiceTestCase(ManualTestCase):
         self.portfolio.refresh_from_db()
         self.assertEqual(self.portfolio.invested, Decimal("100.00"))
 
+    def test_holdings_without_a_rate_are_left_out_of_the_value(self):
+        self.create_currency(name="Dollar", code="USD")
+        fund = self.create_instrument("FUND", "Fund", "USD")
+        self.create_trade("200", instrument=fund, currency_code="USD")
+        self.create_trade("100", instrument=self.bond)
+
+        manual.refresh(self.portfolio)
+
+        self.portfolio.refresh_from_db()
+        self.assertEqual(self.portfolio.invested, Decimal("100.00"))
+        fund_holding = self.portfolio.holdings.get(instrument=fund)
+        self.assertIsNone(fund_holding.unrealised)
+
     def test_sold_out_leaves_no_holding(self):
         self.create_trade("100", instrument=self.bond)
         self.create_trade("120", side=constants.SELL, instrument=self.bond)
@@ -172,6 +185,52 @@ class TradeViewsTestCase(ManualTestCase):
         self.assertEqual(sale.transaction.type, INCOME)
         self.account.refresh_from_db()
         self.assertEqual(self.account.balance, Decimal("95.00"))
+
+    def test_editing_a_sale_doesnt_count_it_against_itself(self):
+        self.add_trade()
+        self.add_trade(side=constants.SELL, date="2025-06-01", quantity="10")
+        sale = Trade.objects.get(side=constants.SELL)
+        data = {
+            "side": constants.SELL,
+            "date": "2025-06-01",
+            "instrument": self.bond.pk,
+            "price": "120",
+            "fees": "0",
+        }
+
+        response = self.client.post(
+            self.url("trade_update", sale.pk), {**data, "quantity": "10"}
+        )
+        too_many = self.client.post(
+            self.url("trade_update", sale.pk), {**data, "quantity": "11"}
+        )
+
+        self.assertEqual(response.status_code, 302)
+        sale.refresh_from_db()
+        self.assertEqual(sale.value, Decimal("1200.00"))
+        self.assertIn("Only 10 were held", str(too_many.context["form"].errors))
+
+    def test_a_new_ticker_cant_be_sold(self):
+        response = self.add_trade(
+            side=constants.SELL, instrument="", ticker="GOLD", currency_code="EUR"
+        )
+
+        self.assertIn(
+            "Nothing of this instrument was held.",
+            str(response.context["form"].errors),
+        )
+        self.assertFalse(Instrument.objects.filter(ticker="GOLD").exists())
+
+    def test_numbers_that_make_no_sense_are_refused(self):
+        for field, value, message in (
+            ("quantity", "0", "Enter a quantity above zero."),
+            ("price", "-1", "Enter a price of zero or more."),
+            ("fees", "-1", "Enter fees of zero or more."),
+        ):
+            with self.subTest(field):
+                response = self.add_trade(**{field: value})
+                self.assertEqual(response.context["form"].errors[field], [message])
+        self.assertFalse(Trade.objects.exists())
 
     def test_sell_link_prefills_the_holding(self):
         self.add_trade()
@@ -343,6 +402,69 @@ class PaymentViewsTestCase(ManualTestCase):
         self.assertFalse(payment.booked)
         self.assertFalse(self.account.transactions.exists())
 
+    def test_another_portfolios_payment_cant_be_changed_here(self):
+        synced = self.create_portfolio(name="eToro", provider=constants.ETORO)
+        theirs = self.create_payment("5", portfolio=synced, instrument=self.bond)
+
+        for name in ("payment_update", "payment_delete"):
+            with self.subTest(name):
+                response = self.client.post(
+                    self.url(name, theirs.pk),
+                    {
+                        "kind": constants.INTEREST,
+                        "date": "2025-04-01",
+                        "amount": "1",
+                        "currency_code": "EUR",
+                    },
+                )
+                self.assertEqual(response.status_code, 404)
+        theirs.refresh_from_db()
+        self.assertEqual(theirs.amount, Decimal("5"))
+
+    def test_payment_numbers_and_currency_are_checked(self):
+        for field, value, message in (
+            ("amount", "0", "Enter an amount above zero."),
+            ("currency_code", "EU", "Enter a three-letter currency code."),
+            ("currency_code", "E1R", "Enter a three-letter currency code."),
+        ):
+            with self.subTest(value):
+                response = self.client.post(
+                    self.url("payment_create"),
+                    {
+                        "kind": constants.INTEREST,
+                        "date": "2025-04-01",
+                        "amount": "3",
+                        "currency_code": "EUR",
+                        field: value,
+                    },
+                )
+                self.assertIn(message, response.context["form"].errors[field])
+        self.assertFalse(Payment.objects.exists())
+
+    def test_without_an_account_nothing_is_booked_or_left_behind(self):
+        self.account.portfolio = None
+        self.account.save()
+        self.add_trade()
+        self.client.post(
+            self.url("payment_create"),
+            {
+                "kind": constants.INTEREST,
+                "date": "2025-04-01",
+                "amount": "3",
+                "currency_code": "EUR",
+            },
+        )
+        trade, payment = Trade.objects.get(), Payment.objects.get()
+        self.assertIsNone(trade.transaction)
+        self.assertIsNone(payment.transaction)
+
+        self.client.post(self.url("trade_delete", trade.pk))
+        self.client.post(self.url("payment_delete", payment.pk))
+
+        self.assertFalse(Trade.objects.exists())
+        self.assertFalse(Payment.objects.exists())
+        self.assertFalse(self.account.transactions.exists())
+
     def test_a_dividend_needs_its_instrument(self):
         response = self.client.post(
             self.url("payment_create"),
@@ -416,6 +538,24 @@ class PortfolioViewsTestCase(ManualTestCase):
         self.account.refresh_from_db()
         self.assertEqual(self.account.balance, Decimal("-100"))
 
+    def test_linking_an_account_books_waiting_payments(self):
+        self.account.portfolio = None
+        self.account.save()
+        self.create_payment("12", instrument=self.bond)
+
+        self.client.post(
+            reverse("investments:update", args=[self.portfolio.pk]),
+            {
+                "name": "Bonds",
+                "currency": self.currency.pk,
+                "accounts": [self.account.pk],
+            },
+        )
+
+        self.assertTrue(Payment.objects.get().booked)
+        self.account.refresh_from_db()
+        self.assertEqual(self.account.balance, Decimal("12"))
+
     def test_delete_keeps_the_transactions(self):
         self.add_trade()
 
@@ -473,6 +613,24 @@ class PricesViewTestCase(ManualTestCase):
         self.assertEqual(self.holding().current_price, Decimal("120"))
         self.portfolio.refresh_from_db()
         self.assertEqual(self.portfolio.unrealised, Decimal("200.00"))
+
+    def test_a_negative_price_is_refused(self):
+        self.add_trade(fees="0")
+        holding = self.holding()
+
+        response = self.client.post(
+            self.url("prices"),
+            {
+                "form-TOTAL_FORMS": "1",
+                "form-INITIAL_FORMS": "1",
+                "form-0-id": holding.pk,
+                "form-0-current_price": "-5",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Enter a price of zero or more.")
+        self.assertEqual(self.holding().current_price, Decimal("100"))
 
     def test_only_this_portfolios_holdings(self):
         other = self.create_portfolio(name="Other", provider=constants.MANUAL)

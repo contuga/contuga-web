@@ -66,6 +66,33 @@ class Trading212ViewTestCase(TestCase, TestMixin, Trading212Mixin):
         self.assertNotContains(response, "very-secret")
         self.assertFalse(Connection.objects.exists())
 
+    def test_a_key_for_another_account(self):
+        self.create_connection()
+
+        with mock.patch(ACCOUNT, return_value=("8", "EUR")):
+            response = self.client.post(
+                reverse("trading212:connect"),
+                {"key_id": "key-id", "secret": "very-secret"},
+            )
+
+        self.assertContains(response, "This key is for another Trading 212 account.")
+        self.assertEqual(Connection.objects.get().external_id, "7")
+
+    def test_connecting_is_rate_limited(self):
+        with (
+            self.settings(TRADING212_CONNECT_RATE_LIMIT=(1, 3600)),
+            mock.patch(
+                ACCOUNT, side_effect=InvalidCredentials("Not accepted.")
+            ) as account,
+        ):
+            for _attempt in range(2):
+                response = self.client.post(
+                    reverse("trading212:connect"), {"key_id": "a", "secret": "b"}
+                )
+
+        self.assertContains(response, "Too many requests.")
+        self.assertEqual(account.call_count, 1)
+
     def test_sync_choose_accounts_and_preview(self):
         self.create_connection()
         self.use(FakeTrading212([item("t1", "20"), item("t2", "5", currency="USD")]))

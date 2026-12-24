@@ -117,6 +117,12 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
         with self.assertRaises(ExtractionFailed):
             extractor.answer("Be brief.", "Question", SCHEMA, "q")
 
+    def test_an_empty_answer(self, getaddrinfo):
+        extractor = self.extractor(completion("  "))
+
+        with self.assertRaises(ExtractionFailed):
+            extractor.answer("Be brief.", "Question", SCHEMA, "q")
+
     def test_extract_builds_the_request(self, getaddrinfo):
         extractor = self.extractor(completion(json.dumps(RECEIPT_JSON)))
         parsed = extractor.extract(JPEG_INPUT, CONTEXT)

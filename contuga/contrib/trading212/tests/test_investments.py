@@ -239,6 +239,14 @@ class BookingTestCase(InvestmentsSyncTestCase):
 
 
 class HoldingsTestCase(InvestmentsSyncTestCase):
+    def test_unexpected_holdings_are_an_error(self):
+        broken = position()
+        del broken["currentPrice"]
+        self.use(FakeTrading212(positions=[broken]))
+
+        with self.assertRaises(Trading212Error):
+            self.sync()
+
     def test_value_and_holdings(self):
         fake = self.use(
             FakeTrading212(

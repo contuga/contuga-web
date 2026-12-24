@@ -112,6 +112,7 @@ class PortfolioUpdateView(mixins.LoginRequiredMixin, generic.UpdateView):
     def form_valid(self, form):
         response = super().form_valid(form)
         services.book_trades(self.object)
+        services.book_payments(self.object)
         manual.refresh(self.object)
         return response
 
