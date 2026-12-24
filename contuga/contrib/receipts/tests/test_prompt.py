@@ -16,6 +16,7 @@ from ..extractors.prompt import (
     parse_receipt_text,
     schema_for,
     to_parsed_receipt,
+    validate,
 )
 from .utils import CONTEXT
 
@@ -317,6 +318,31 @@ class ParseJsonPayloadTests(SimpleTestCase):
         self.assertTrue(all(value is None for value in data.values()))
 
 
+class ValidateTests(SimpleTestCase):
+    SCHEMA = {
+        "type": "object",
+        "properties": {"a": {"type": "string"}, "b": {"enum": ["x", "y"]}},
+        "required": ["a"],
+        "additionalProperties": False,
+    }
+
+    def test_valid_data_is_returned(self):
+        data = {"a": "text", "b": "x"}
+        self.assertIs(validate(data, self.SCHEMA), data)
+
+    def test_missing_required_key(self):
+        with self.assertRaises(ExtractionFailed):
+            validate({"b": "x"}, self.SCHEMA)
+
+    def test_unknown_key_when_additional_properties_are_forbidden(self):
+        with self.assertRaises(ExtractionFailed):
+            validate({"a": "text", "c": 1}, self.SCHEMA)
+
+    def test_enum_without_a_type(self):
+        with self.assertRaises(ExtractionFailed):
+            validate({"a": "text", "b": "z"}, self.SCHEMA)
+
+
 class ToParsedReceiptTests(SimpleTestCase):
     def parse(self, **overrides):
         return to_parsed_receipt(parse_json_payload(json.dumps(payload(**overrides))))
@@ -355,6 +381,14 @@ class ToParsedReceiptTests(SimpleTestCase):
         self.assertEqual(self.parse(total=0.1).total, Decimal("0.1"))
         self.assertEqual(self.parse(total=12).total, Decimal("12"))
         self.assertIsNone(self.parse(total=None).total)
+
+    def test_all_null_payload(self):
+        parsed = to_parsed_receipt({key: None for key in VALID})
+        self.assertEqual(parsed, ParsedReceipt())
+
+    def test_total_that_is_not_a_number(self):
+        with self.assertRaises(ExtractionFailed):
+            to_parsed_receipt({**VALID, "total": "twelve"})
 
     def test_non_finite_total(self):
         with self.assertRaises(ExtractionFailed):

@@ -217,6 +217,13 @@ class GeminiExtractorTests(SimpleTestCase):
                     self.extract()
                 self.assert_safe(cm.exception)
 
+    def test_other_client_errors_are_rejected_requests(self):
+        self.generate.side_effect = api_error(400, "INVALID_ARGUMENT", "Bad field")
+        with self.assertRaises(ExtractionFailed) as cm:
+            self.extract()
+        self.assertEqual(str(cm.exception), "The provider rejected the request.")
+        self.assert_safe(cm.exception)
+
     def test_timeout_message(self):
         self.generate.side_effect = httpx2.ReadTimeout("timed out")
         with self.assertRaises(ExtractionFailed) as cm:

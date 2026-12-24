@@ -83,6 +83,18 @@ class StartTestCase(ImportTestCase):
 
         self.assertFalse(ImportBatch.objects.filter(pk=old.pk).exists())
 
+    def test_a_remembered_header_row_beyond_the_file_is_ignored(self):
+        ImportProfile.objects.create(
+            author=self.user,
+            account=self.account,
+            mapping={**parsing.Mapping(header_row=99).as_dict(), "header": ["Date"]},
+        )
+
+        batch = self.start()
+
+        self.assertEqual(services.get_mapping(batch).header_row, 0)
+        self.assertEqual(services.get_mapping(batch).preset, "revolut")
+
     @override_settings(IMPORT_RATE_LIMIT=(1, 60))
     def test_rate_limit(self):
         self.start()

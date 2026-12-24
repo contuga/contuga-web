@@ -4,6 +4,8 @@ from django.urls import reverse
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
+from contuga.contrib.receipts import constants as receipt_constants
+from contuga.contrib.receipts.models import AIProviderCredential
 from contuga.mixins import TestMixin
 
 from ..models import RECEIPT_INSTRUCTIONS_MAX_LENGTH, Settings
@@ -147,6 +149,30 @@ class ReceiptSettingsApiTests(ReceiptSettingsTestBase):
         self.assertFalse(self.settings.receipt_fill_tags)
         self.assertTrue(self.settings.receipt_fill_category)
         self.assertEqual(self.settings.receipt_instructions, "Write in English.")
+
+    def test_patch_provider_with_a_key(self):
+        AIProviderCredential.objects.create(
+            user=self.user, provider=receipt_constants.CLAUDE
+        )
+
+        response = self.api.patch(
+            self.api_url, {"receipt_provider": receipt_constants.CLAUDE}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.settings.refresh_from_db()
+        self.assertEqual(self.settings.receipt_provider, receipt_constants.CLAUDE)
+
+    def test_patch_provider_without_a_key(self):
+        response = self.api.patch(
+            self.api_url, {"receipt_provider": receipt_constants.CLAUDE}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("receipt_provider", response.json())
+
+    def test_str(self):
+        self.assertEqual(str(self.settings), f"Settings of {self.user}")
 
     def test_patch_over_the_limit(self):
         response = self.api.patch(

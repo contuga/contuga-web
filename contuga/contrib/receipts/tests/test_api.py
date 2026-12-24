@@ -120,6 +120,31 @@ class AIProviderCredentialAPITests(APITestCase, TestMixin):
         self.user.settings.refresh_from_db()
         self.assertEqual(self.user.settings.receipt_provider, "")
 
+    def test_delete_keeps_the_active_provider_of_another_credential(self):
+        credential = self.make_credential()
+        self.make_credential(provider=constants.GEMINI, key="gm-abcdef1234")
+        self.user.settings.receipt_provider = constants.GEMINI
+        self.user.settings.save()
+
+        response = self.client.delete(
+            reverse("ai-credential-detail", args=[credential.pk])
+        )
+        self.assertEqual(response.status_code, 204)
+        self.user.settings.refresh_from_db()
+        self.assertEqual(self.user.settings.receipt_provider, constants.GEMINI)
+
+    def test_provider_cannot_be_changed(self):
+        credential = self.make_credential()
+        response = self.client.patch(
+            reverse("ai-credential-detail", args=[credential.pk]),
+            {"provider": constants.GEMINI},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("provider", response.json())
+        credential.refresh_from_db()
+        self.assertEqual(credential.provider, constants.CLAUDE)
+
     def test_test_action(self):
         credential = self.make_credential()
         url = reverse("ai-credential-test", args=[credential.pk])

@@ -16,12 +16,15 @@ from ..exceptions import (
     InvalidCredentials,
     NotConfigured,
     RateLimited,
+    ReceiptError,
 )
 from ..extractors import FakeExtractor
 from ..extractors.claude import ClaudeExtractor
 from ..extractors.gemini import GeminiExtractor
 from ..extractors.openai_compatible import OpenAICompatibleExtractor
 from ..models import AIProviderCredential
+from ..rate_limit import hit_rate_limit
+from ..views import MAX_API_KEY_LENGTH
 from .utils import API_KEY, FakeTransport, json_response
 
 BASE_URL = "https://llm.example.com/v1"
@@ -337,6 +340,25 @@ class ModelListViewTests(TestCase, TestMixin):
                 self.assertEqual(response.status_code, status)
                 self.assertEqual(response.json(), {"error": str(error)})
 
+    def test_unclassified_receipt_error_is_a_generic_502(self):
+        self.extractor.list_models.side_effect = ReceiptError("internal detail")
+        response = self.client.post(self.url, {"api_key": "k"})
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(
+            response.json(), {"error": "The model list could not be loaded."}
+        )
+
+    def test_oversized_input_is_rejected_without_a_call(self):
+        for data in (
+            {"api_key": "k" * (MAX_API_KEY_LENGTH + 1)},
+            {"api_key": "k", "model": "m" * 129},
+        ):
+            with self.subTest(fields=list(data)):
+                response = self.client.post(self.url, data)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json(), {"error": "The request is invalid."})
+        self.get_extractor.assert_not_called()
+
     def test_errors_are_not_cached(self):
         self.extractor.list_models.side_effect = ExtractionFailed("e")
         self.client.post(self.url, {"api_key": "k"})
@@ -422,3 +444,28 @@ class CredentialFormTemplateTests(TestCase, TestMixin):
                 self.assertContains(
                     response, reverse("receipts:models", args=[provider])
                 )
+
+
+class HitRateLimitTests(TestCase, TestMixin):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+        self.user = self.create_user()
+
+    def test_counts_per_user_and_scope(self):
+        other = self.create_user(email="other@example.com")
+        limit = (2, 60)
+        self.assertTrue(hit_rate_limit("a", self.user, limit))
+        self.assertTrue(hit_rate_limit("a", self.user, limit))
+        self.assertFalse(hit_rate_limit("a", self.user, limit))
+        self.assertTrue(hit_rate_limit("b", self.user, limit))
+        self.assertTrue(hit_rate_limit("a", other, limit))
+
+    def test_counter_expiring_between_add_and_incr_restarts_the_window(self):
+        limit = (2, 60)
+        with mock.patch(
+            "contuga.contrib.receipts.rate_limit.cache.incr", side_effect=ValueError
+        ):
+            self.assertTrue(hit_rate_limit("a", self.user, limit))
+        self.assertTrue(hit_rate_limit("a", self.user, limit))
+        self.assertFalse(hit_rate_limit("a", self.user, limit))

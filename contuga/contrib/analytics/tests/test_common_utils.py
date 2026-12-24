@@ -4,7 +4,10 @@ from unittest import mock
 from django.test import SimpleTestCase, override_settings
 
 from contuga.contrib.analytics import constants
-from contuga.contrib.analytics.utils.common_utils import get_date_limits
+from contuga.contrib.analytics.utils.common_utils import (
+    get_date_limits,
+    process_monthly_reports,
+)
 
 
 class CommonUtilsDateLimitsTestCase(SimpleTestCase):
@@ -68,3 +71,15 @@ class CommonUtilsDateLimitsTestCase(SimpleTestCase):
             )
 
         self.assertEqual(end_date, date(2026, 10, 18))
+
+
+class ProcessMonthlyReportsTestCase(SimpleTestCase):
+    def test_months_are_filled_in_across_a_year_boundary(self):
+        reports = [{"reports": {}}]
+
+        process_monthly_reports(reports, date(2025, 11, 1), date(2026, 1, 15))
+
+        self.assertEqual(
+            [(report["year"], report["month"]) for report in reports[0]["reports"]],
+            [(2025, 11), (2025, 12), (2026, 1)],
+        )

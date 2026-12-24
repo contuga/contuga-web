@@ -104,6 +104,20 @@ class GetExtractorTests(TestCase, CredentialMixin):
             with self.assertRaises(InvalidCredentials):
                 get_extractor_for_credential(credential)
 
+    def test_unknown_provider(self):
+        credential = AIProviderCredential(user=self.user, provider="nope")
+        with self.assertRaises(NotConfigured):
+            get_extractor_for_credential(credential)
+
+    def test_missing_encryption_keys_mean_scanning_is_not_set_up(self):
+        credential = self.make_credential()
+        self.select_provider(constants.CLAUDE)
+        with override_settings(FIELD_ENCRYPTION_KEYS=[]):
+            with self.assertRaises(NotConfigured):
+                get_extractor(self.user)
+            with self.assertRaises(NotConfigured):
+                get_extractor_for_credential(credential)
+
     @override_settings(RECEIPT_EXTRACTOR_OVERRIDE="fake")
     def test_fake_override(self):
         # Even without any configuration.
@@ -120,6 +134,16 @@ class VerificationWiringTests(TestCase, CredentialMixin):
 
     def test_unknown_provider(self):
         self.assertIsNone(get_verifier("nope"))
+
+    def test_credential_of_an_unknown_provider_cannot_be_verified(self):
+        credential = AIProviderCredential(user=self.user, provider="nope")
+        with self.assertRaises(NotConfigured):
+            verify_credential(credential)
+
+    def test_prepare_credential_rejects_an_unknown_provider(self):
+        with self.assertRaises(ValidationError) as ctx:
+            services.prepare_credential(self.user, "nope", "k", "", "")
+        self.assertIn("provider", ctx.exception.message_dict)
 
     def test_real_verifier_is_used_for_each_provider(self):
         for provider, extractor_class in EXTRACTOR_CLASSES.items():

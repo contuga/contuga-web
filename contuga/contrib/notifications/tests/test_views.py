@@ -38,6 +38,9 @@ class NotificationViewsTestCase(TestCase, TestMixin):
             user=user or self.user, kind=kind, key=key, data={**defaults, **data}
         )
 
+    def test_str(self):
+        self.assertEqual(str(self.notice(key="a")), f"{BUDGET_OVER} a for {self.user}")
+
     def test_messages(self):
         over = self.notice()
         due = self.notice(kind=PAYMENT_DUE, key="b")

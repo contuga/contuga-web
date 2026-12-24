@@ -112,6 +112,27 @@ class UrlSafetyTests(SimpleTestCase):
             with self.assertRaises(ValidationError):
                 validate_base_url("https://nope.invalid/v1")
 
+    def test_rejects_malformed_urls(self):
+        for url in ("https://example.com:notaport/v1", "https:///v1", "https://"):
+            with self.subTest(url=url):
+                with mock.patch("socket.getaddrinfo") as getaddrinfo:
+                    with self.assertRaises(ValidationError):
+                        validate_base_url(url)
+                getaddrinfo.assert_not_called()
+
+    def test_rejects_a_host_that_resolves_to_nothing(self):
+        with mock.patch("socket.getaddrinfo", return_value=[]):
+            with self.assertRaises(ValidationError):
+                validate_base_url("https://example.com/v1")
+
+    def test_rejects_an_unparseable_resolved_address(self):
+        with mock.patch("socket.getaddrinfo", return_value=addrinfo("not-an-ip")):
+            with self.assertRaises(ValidationError):
+                validate_base_url("https://example.com/v1")
+
+    def test_rejects_an_unsafe_address_with_an_ipv6_zone_id(self):
+        self.assert_rejected("https://example.com/v1", "fe80::1%eth0")
+
     def test_allows_public_https(self):
         with mock.patch(
             "socket.getaddrinfo",

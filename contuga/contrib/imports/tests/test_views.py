@@ -1,17 +1,18 @@
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
+from unittest import mock
 
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
 
 from contuga.contrib.transactions.constants import EXPENDITURE
 from contuga.mixins import TestMixin
 
-from .. import services
+from .. import parsing, services
 from ..models import ImportBatch, ImportProfile
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -91,6 +92,40 @@ class UploadTestCase(ImportViewTestCase):
                 self.assertIn("file", response.context["form"].errors)
         self.assertFalse(ImportBatch.objects.exists())
 
+    def test_a_file_over_the_size_limit(self):
+        data = b"Date,Amount\n" + b"x" * parsing.MAX_BYTES
+
+        response = self.upload("big.csv", data)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["form"].errors["file"], ["The file is larger than 2 MB."]
+        )
+        self.assertFalse(ImportBatch.objects.exists())
+
+    @override_settings(IMPORT_RATE_LIMIT=(1, 60))
+    def test_too_many_uploads(self):
+        self.upload()
+
+        response = self.upload()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["form"].non_field_errors(),
+            ["Too many imports. Please try again later."],
+        )
+        self.assertEqual(ImportBatch.objects.count(), 1)
+
+    def test_batch_pages_require_login(self):
+        self.upload()
+        batch = self.batch()
+        self.client.logout()
+        for name in ("mapping", "preview", "detail"):
+            with self.subTest(name):
+                response = self.client.get(reverse(f"imports:{name}", args=[batch.pk]))
+                self.assertEqual(response.status_code, 302)
+                self.assertIn("/users/login/", response["Location"])
+
     def test_another_users_account(self):
         other = self.create_user(email="richard.roe@example.com")
         response = self.upload(account=self.create_account(owner=other))
@@ -160,6 +195,17 @@ class MappingTestCase(ImportViewTestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertTrue(response.context["form"].errors)
 
+    def test_no_ambiguity_without_a_date_column(self):
+        self.upload("utf8_bom.csv")
+        batch = self.batch()
+        batch.mapping = {**batch.mapping, "date": None}
+        batch.save()
+
+        response = self.client.get(reverse("imports:mapping", args=[batch.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("dates_are_ambiguous", response.context)
+
     def test_only_drafts(self):
         batch = self.imported()
 
@@ -180,6 +226,39 @@ class PreviewTestCase(ImportViewTestCase):
         self.assertContains(response, "Maybe entered already")
         self.assertContains(response, "Fee: Exchanged to USD")
         self.assertEqual(response.context["importable"], 7)
+
+    def test_without_rows_the_columns_come_first(self):
+        self.upload("utf8_bom.csv")
+        batch = self.batch()
+
+        response = self.client.get(reverse("imports:preview", args=[batch.pk]))
+
+        self.assertRedirects(response, reverse("imports:mapping", args=[batch.pk]))
+
+    def test_a_batch_imported_meanwhile_ends_up_at_its_detail(self):
+        self.upload()
+        batch = self.batch()
+
+        def imported_elsewhere(*args, **kwargs):
+            ImportBatch.objects.filter(pk=batch.pk).update(status=ImportBatch.IMPORTED)
+            raise ValueError
+
+        with mock.patch.object(services, "commit", side_effect=imported_elsewhere):
+            response = self.client.post(
+                reverse("imports:preview", args=[batch.pk]),
+                self.all_rows(batch),
+            )
+
+        self.assertRedirects(
+            response,
+            reverse("imports:preview", args=[batch.pk]),
+            fetch_redirect_response=False,
+        )
+        self.assertRedirects(
+            self.client.get(response["Location"]),
+            reverse("imports:detail", args=[batch.pk]),
+            fetch_redirect_response=False,
+        )
 
     def test_import(self):
         response = self.upload()

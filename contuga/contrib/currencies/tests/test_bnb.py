@@ -58,6 +58,19 @@ class ParseTestCase(SimpleTestCase):
         self.assertIsNone(bnb.parse(WEEKEND_CSV))
         self.assertIsNone(bnb.parse(""))
 
+    def test_short_rows_are_skipped(self):
+        published = bnb.parse(EURO_CSV + "08.12.2026,Broken\n")
+
+        self.assertEqual(published.date, date(2026, 12, 8))
+        self.assertNotIn("BROKEN", published.values)
+        self.assertIn("USD", published.values)
+
+    def test_nothing_published_for_any_currency(self):
+        header = EURO_CSV.split("\n")[1]
+        unpublished = "08.12.2026,Руска рубла,RUB,n/a,n/a\n"
+
+        self.assertIsNone(bnb.parse(f"{header}\n{unpublished}"))
+
 
 class DownloadTestCase(SimpleTestCase):
     def response(self, body, content_type="application/csv;charset=UTF-8"):

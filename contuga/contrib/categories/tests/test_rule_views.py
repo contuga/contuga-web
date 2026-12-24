@@ -366,6 +366,17 @@ class CategoryRuleApplyViewTests(TestCase, TestMixin):
         self.assertEqual(shown.category, self.groceries)
         self.assertIsNone(later.category)
 
+    def test_invalid_form_changes_nothing(self):
+        shown = self.expenditure("Lidl")
+
+        response = self.client.post(
+            self.url, {"date_from": "not a date", "transactions": [shown.pk]}
+        )
+
+        self.assertRedirects(response, self.url)
+        shown.refresh_from_db()
+        self.assertIsNone(shown.category)
+
     def test_other_users_transactions_are_not_changed(self):
         other = self.create_user(email="richard.roe@example.com")
         theirs = self.expenditure(

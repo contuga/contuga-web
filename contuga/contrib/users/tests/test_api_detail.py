@@ -76,6 +76,17 @@ class UserDetailTestCase(APITestCase, TestMixin):
 
         self.assertDictEqual(response.json(), expected_response)
 
+    def test_patch_with_a_wrong_current_password(self):
+        url = reverse("user-detail", args=[self.user.pk])
+        data = {"current_password": "wrong", "new_password": "new_password"}
+
+        response = self.client.patch(url, data=data, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("current_password", response.json())
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("password"))
+
     def test_cannot_patch_other_users(self):
         user = self.create_user(email="richard.roe@example.com", password="password")
 

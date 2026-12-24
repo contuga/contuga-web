@@ -166,9 +166,13 @@ class TransactionFilterForm(forms.Form):
         if not value:
             return ""
 
+        date_field = forms.DateField()
+
         try:
-            value.split(" - ")
-        except ValueError:
+            start_date, end_date = value.split(" - ")
+            date_field.clean(start_date)
+            date_field.clean(end_date)
+        except (ValueError, ValidationError):
             self.add_error(
                 field_name,
                 ValidationError(message=_("Invalid date range"), code="invalid"),

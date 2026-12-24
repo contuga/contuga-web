@@ -6,6 +6,7 @@ from django.conf import settings
 from django.test import TestCase
 from django.utils import translation
 
+from contuga.contrib.accounts.models import Account
 from contuga.contrib.categories.constants import ALL, EXPENDITURE, INCOME
 from contuga.contrib.categories.models import CategoryRule
 from contuga.mixins import TestMixin
@@ -464,6 +465,15 @@ class ReceiptContextTests(TestCase, TestMixin):
         self.settings.default_account = usd
         self.settings.save()
         self.assertEqual(self.context().currency_code, "USD")
+
+    def test_default_account_without_a_currency_falls_back(self, localdate):
+        self.create_account(name="Eur", currency=self.eur)
+        no_currency = self.create_account(name="None", currency=self.usd)
+        Account.objects.filter(pk=no_currency.pk).update(currency=None)
+        no_currency.refresh_from_db()
+        self.settings.default_account = no_currency
+        self.settings.save()
+        self.assertEqual(self.context().currency_code, "EUR")
 
     def test_currency_of_the_most_used_account(self, localdate):
         category = self.create_category(transaction_type=EXPENDITURE)

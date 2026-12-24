@@ -260,3 +260,24 @@ class RecurringPaymentsTestCase(TestCase, TestMixin):
             [(t["currency"]["code"], t["monthly_amount"]) for t in result["totals"]],
             [("EUR", Decimal("5.00")), ("USD", Decimal("6.00"))],
         )
+
+    def test_descriptions_of_only_digits_are_ignored(self):
+        self.pay("2025/12", "15.99", self.monthly(5))
+
+        self.assertEqual(self.find()["payments"], [])
+
+    def test_a_monthly_median_with_many_stray_payments_is_not_recurring(self):
+        self.pay(
+            "Gym",
+            "30",
+            [
+                date(2025, 8, 1),
+                date(2025, 9, 1),
+                date(2025, 10, 1),
+                date(2025, 10, 31),
+                date(2025, 11, 5),
+                date(2025, 11, 10),
+            ],
+        )
+
+        self.assertEqual(self.find()["payments"], [])

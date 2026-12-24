@@ -33,6 +33,16 @@ class DetectKindTests(SimpleTestCase):
                 data = make_image_bytes(format=format)
                 self.assertEqual(detect_kind(upload(data)), "image")
 
+    def test_avif_brands(self):
+        for brand in (b"avif", b"avis"):
+            with self.subTest(brand=brand):
+                data = b"\x00\x00\x00\x1cftyp" + brand + b"\x00" * 16
+                self.assertEqual(detect_kind(upload(data)), "image")
+
+    def test_other_iso_media_brands_are_not_images(self):
+        data = b"\x00\x00\x00\x1cftypmp42" + b"\x00" * 16
+        self.assertIsNone(detect_kind(upload(data)))
+
     def test_pdf(self):
         self.assertEqual(detect_kind(upload(make_pdf_bytes())), "pdf")
 
@@ -154,6 +164,9 @@ class PreparePdfTests(RejectionMixin, SimpleTestCase):
         ):
             self.assert_rejected(upload(make_pdf_bytes()), "invalid_file")
 
+    def test_pdf_without_pages_is_invalid(self):
+        self.assert_rejected(upload(make_pdf_bytes(pages=0)), "invalid_file")
+
     def test_encrypted_pdf(self):
         data = make_encrypted_pdf_bytes(password="secret")
         self.assert_rejected(upload(data), "encrypted_pdf")
@@ -223,6 +236,12 @@ class PrepareTextTests(RejectionMixin, SimpleTestCase):
         error = self.assert_rejected(upload(b"a" * 1025), "too_large")
         self.assertIn("1 KB", error.messages[0])
 
+    @override_settings(RECEIPT_MAX_TEXT_KB=1)
+    def test_size_limit_is_enforced_on_the_content_not_the_reported_size(self):
+        file = upload(b"a" * 1025)
+        file.size = 10
+        self.assert_rejected(file, "too_large")
+
     def test_default_size_limit_is_100_kb(self):
         self.prepare_text(b"a" * 100 * 1024)
         self.assert_rejected(upload(b"a" * (100 * 1024 + 1)), "too_large")
@@ -263,6 +282,16 @@ class RenderPdfPagesTests(SimpleTestCase):
     @override_settings(RECEIPT_MAX_PDF_PAGES=2)
     def test_page_count_is_capped(self):
         self.assertEqual(len(render_pdf_pages(make_pdf_bytes(pages=3))), 2)
+
+    def test_a_page_that_fails_to_render_means_no_images(self):
+        import pypdfium2 as pdfium
+
+        document = mock.MagicMock()
+        document.__len__.return_value = 2
+        document.__getitem__.side_effect = pdfium.PdfiumError("render failed")
+        with mock.patch.object(pdfium, "PdfDocument", return_value=document):
+            self.assertEqual(render_pdf_pages(b"%PDF-"), [])
+        document.close.assert_called_once_with()
 
     def test_broken_or_encrypted_pdf_renders_nothing(self):
         self.assertEqual(render_pdf_pages(b"%PDF-1.4\ngarbage"), [])

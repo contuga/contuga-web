@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.urls import reverse
 
 from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
 from contuga.contrib.transactions.models import Transaction
@@ -38,6 +39,12 @@ class CategoryRuleTestCase(TestCase, TestMixin):
         self.assertEqual(normalize_text("  LIDL   Sofia "), "lidl sofia")
         self.assertEqual(normalize_text("ЛИДЛ"), "лидл")
         self.assertEqual(normalize_text(None), "")
+
+    def test_str_and_url(self):
+        rule = self.rule("Lidl", match_type=CategoryRule.STARTS_WITH)
+
+        self.assertEqual(str(rule), "Starts with 'Lidl' → Groceries")
+        self.assertEqual(rule.get_absolute_url(), reverse("categories:rules"))
 
     def test_match_types(self):
         contains = self.rule("lidl")

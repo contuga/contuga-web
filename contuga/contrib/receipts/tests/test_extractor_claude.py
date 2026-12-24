@@ -2,7 +2,9 @@ import base64
 import datetime
 import json
 from decimal import Decimal
+from unittest import mock
 
+import anthropic
 import httpx2
 from django.test import SimpleTestCase, override_settings
 
@@ -212,6 +214,51 @@ class ClaudeExtractorTests(SimpleTestCase):
                 with self.assertRaises(ExtractionFailed):
                     extractor.extract(JPEG_INPUT, CONTEXT)
 
+    def test_bad_requests(self):
+        extractor = self.extractor(error(400, "invalid_request_error", "Bad field"))
+        with self.assertRaises(ExtractionFailed) as cm:
+            extractor.extract(JPEG_INPUT, CONTEXT)
+        self.assertEqual(str(cm.exception), "The provider rejected the request.")
+
+    def test_models_without_image_support(self):
+        extractor = self.extractor(
+            error(400, "invalid_request_error", "This model has no vision support")
+        )
+        with self.assertRaises(InvalidCredentials) as cm:
+            extractor.extract(JPEG_INPUT, CONTEXT)
+        self.assertIn("doesn't accept images", str(cm.exception))
+
+    def test_other_sdk_errors_are_provider_errors(self):
+        extractor = self.extractor()
+        with mock.patch.object(
+            extractor, "_client", side_effect=anthropic.AnthropicError(API_KEY)
+        ):
+            with self.assertRaises(ExtractionFailed) as cm:
+                extractor.extract(JPEG_INPUT, CONTEXT)
+        self.assertIn("returned an error", str(cm.exception))
+        self.assert_safe(cm.exception)
+
+    def test_unsupported_image_type_is_rejected_before_any_request(self):
+        extractor = self.extractor()
+        bmp = ReceiptInput(kind="image", data=JPEG, mime_type="image/bmp")
+        with self.assertRaises(ExtractionFailed):
+            extractor.extract(bmp, CONTEXT)
+        self.assertEqual(self.transport.requests, [])
+
+    def test_png_images_are_sent_with_their_media_type(self):
+        extractor = self.extractor(message(json.dumps(RECEIPT_JSON)))
+        png = ReceiptInput(kind="image", data=JPEG, mime_type="image/png")
+        extractor.extract(png, CONTEXT)
+        image = self.transport.json_bodies()[0]["messages"][0]["content"][0]
+        self.assertEqual(image["source"]["media_type"], "image/png")
+
+    def test_the_sdk_default_http_client_is_used_without_a_transport(self):
+        with mock.patch.object(anthropic, "Anthropic") as client_class:
+            ClaudeExtractor(api_key=API_KEY)._client()
+        kwargs = client_class.call_args.kwargs
+        self.assertEqual(kwargs["api_key"], API_KEY)
+        self.assertIsNone(kwargs["http_client"])
+
     def test_timeout_and_connection_errors(self):
         for exception in (
             httpx2.ReadTimeout("timed out"),
@@ -263,6 +310,11 @@ class ClaudeExtractorTests(SimpleTestCase):
         self.assertEqual(body["model"], "claude-haiku-5-5")
         self.assertEqual(body["messages"][0]["content"][0]["type"], "image")
         self.assertNotIn("format", body["output_config"])
+
+    def test_verify_key_sends_no_output_config_to_older_models(self):
+        extractor = self.extractor(message("OK"), model="claude-haiku-4-5")
+        extractor.verify_key()
+        self.assertNotIn("output_config", self.transport.json_bodies()[0])
 
     def test_verify_key_rejected(self):
         extractor = self.extractor(error(401, "authentication_error"))

@@ -46,3 +46,8 @@ class AccountFilterTests(TestCase, TestMixin):
         data = {"currency": self.second_currency.pk}
         filter = AccountFilterSet(data=data, request=self.request)
         self.assertListEqual(list(filter.qs), [self.second_account])
+
+    def test_no_currencies_are_shown_without_a_request(self):
+        filter = AccountFilterSet()
+
+        self.assertFalse(filter.form.fields["currency"].queryset.exists())

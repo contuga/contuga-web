@@ -87,6 +87,34 @@ class UsersTestCase(TestCase, TestMixin):
         success_text = _("Your activation was successful")
         self.assertContains(response=response, text=success_text)
 
+    def test_registration_redirects_authenticated_users(self):
+        self.client.force_login(self.create_user())
+
+        response = self.client.get(reverse("users:registration"))
+
+        self.assertRedirects(
+            response, reverse("dashboard:index"), fetch_redirect_response=False
+        )
+
+    def test_registration_detects_a_redirect_loop(self):
+        self.client.force_login(self.create_user())
+        path = reverse("users:registration")
+
+        with self.settings(LOGIN_REDIRECT_URL=path):
+            with self.assertRaises(ValueError):
+                self.client.get(path)
+
+    def test_profile_is_the_users_own(self):
+        user = self.create_user()
+        other = self.create_user(email="richard.roe@example.com")
+        self.client.force_login(user)
+
+        own = self.client.get(reverse("users:profile", args=[user.uuid]))
+        theirs = self.client.get(reverse("users:profile", args=[other.uuid]))
+
+        self.assertEqual(own.status_code, 200)
+        self.assertEqual(theirs.status_code, 404)
+
     def test_login(self):
         data = {"username": "john.doe@example.com", "password": "Secret123+"}
 

@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
+from unittest import mock
 
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -13,6 +14,7 @@ from rest_framework.test import APIClient, APITestCase
 from contuga.contrib.transactions.constants import EXPENDITURE
 from contuga.mixins import TestMixin
 
+from .. import services
 from ..models import ImportBatch
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -149,6 +151,17 @@ class ImportAPITestCase(APITestCase, TestMixin):
             self.user.transactions.get(description="Lidl").category, self.groceries
         )
         self.assertEqual(self.action(body["url"], "commit").status_code, 400)
+
+    def test_commit_of_a_batch_imported_meanwhile(self):
+        url = self.create().json()["url"]
+
+        with mock.patch.object(
+            services, "commit", side_effect=ValueError("Only a draft can be imported.")
+        ):
+            response = self.action(url, "commit")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Only a draft can be imported.", response.content.decode())
 
     def test_commit_needs_the_columns(self):
         url = self.create("utf8_bom.csv").json()["url"]

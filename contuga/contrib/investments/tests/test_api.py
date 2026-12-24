@@ -7,7 +7,7 @@ from rest_framework.test import APIClient, APITestCase
 
 from contuga.mixins import TestMixin
 
-from .. import constants
+from .. import constants, views
 from .utils import InvestmentsMixin
 
 
@@ -180,3 +180,16 @@ class AnalyticsTestCase(APITestCase):
         data = self.client.get(self.url("trades")).json()
 
         self.assertEqual(data["summary"]["buys"], 0)
+
+
+class AuthenticationTestCase(APITestCase):
+    def test_anonymous_users_are_rejected(self):
+        response = APIClient().get(reverse("trade-list"))
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_schema_introspection_lists_nothing_without_a_user(self):
+        view = views.TradeViewSet()
+        view.swagger_fake_view = True
+
+        self.assertFalse(view.get_queryset().exists())

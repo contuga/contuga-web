@@ -39,6 +39,18 @@ class FetchExchangeRatesCommandTestCase(TestCase, TestMixin):
             (self.dollar, self.euro, date(2026, 12, 8)),
         )
 
+    def test_warns_about_rates_too_small_to_store(self, download):
+        tiny = self.create_currency(name="Tiny", code="TNY")
+        download.return_value = (
+            EURO_CSV + "08.12.2026,Tiny,TNY,100000000000,0.00000000001\n"
+        )
+
+        output = self.call("--date", "2026-12-08")
+
+        self.assertIn(f"Skipped TNY for {self.user}: the rate", output)
+        self.assertIn("rounds to zero.", output)
+        self.assertFalse(ExchangeRate.objects.filter(from_currency=tiny).exists())
+
     def test_defaults_to_today(self, download):
         download.return_value = EURO_CSV
 

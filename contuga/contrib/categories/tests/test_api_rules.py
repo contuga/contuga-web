@@ -70,6 +70,24 @@ class CategoryRuleAPITestCase(APITestCase, TestMixin):
         )
         self.assertEqual(response.json()["source"], CategoryRule.MANUAL)
 
+    def test_create_keeps_an_explicit_priority(self):
+        self.rule("first", priority=3)
+
+        response = self.client.post(
+            self.list_url,
+            {
+                "pattern": "Lidl",
+                "match_type": CategoryRule.STARTS_WITH,
+                "transaction_type": EXPENDITURE,
+                "category": self.link("category", self.groceries),
+                "priority": 0,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(CategoryRule.objects.get(pattern="Lidl").priority, 0)
+
     def test_validation(self):
         other = self.create_user(email="richard.roe@example.com")
         cases = {

@@ -65,3 +65,11 @@ class FakeExtractorTests(SimpleTestCase):
             json.loads(answer),
             {"sector": "10", "note": "fake", "count": 1, "items": []},
         )
+
+    def test_answers_booleans_and_leaves_untyped_values_null(self):
+        schema = {
+            "type": "object",
+            "properties": {"flag": {"type": "boolean"}, "other": {}},
+        }
+        answer = FakeExtractor().answer("", "", schema, "q")
+        self.assertEqual(json.loads(answer), {"flag": True, "other": None})

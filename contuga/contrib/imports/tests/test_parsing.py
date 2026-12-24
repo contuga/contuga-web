@@ -120,6 +120,13 @@ class ReadTableTestCase(SimpleTestCase):
             ["Дата", "Референция", "Контрагент", "Основание", "Дебит", "Кредит"],
         )
 
+    def test_unsupported_encoding(self):
+        with self.assertRaises(parsing.ParseError):
+            parsing.read_table(b"Date,Amount\n\x98,1\n")
+
+    def test_the_header_defaults_to_the_first_row(self):
+        self.assertEqual(parsing.find_header([["a", ""], ["b", ""]]), 0)
+
     def test_byte_order_mark_and_quotes(self):
         table = parsing.read_table(fixture("utf8_bom.csv"))
 
@@ -333,6 +340,31 @@ class ParseRowsTestCase(SimpleTestCase):
         result = parsing.parse_rows(table, parsing.guess_mapping(table))
 
         self.assertEqual(len(result.warnings), 1)
+
+    def test_an_unreadable_balance_is_left_out(self):
+        data = fixture("revolut.csv").replace(b",77.64\n", b",n/a\n")
+        table = parsing.read_table(data)
+
+        result = parsing.parse_rows(table, parsing.guess_mapping(table))
+
+        self.assertIsNone(ok_rows(result)[1].balance)
+        self.assertEqual(ok_rows(result)[1].status, parsing.OK)
+
+    def test_an_unreadable_fee_is_an_error_of_its_own(self):
+        data = fixture("revolut.csv").replace(b",0.20,EUR", b",abc,EUR")
+        table = parsing.read_table(data)
+
+        result = parsing.parse_rows(table, parsing.guess_mapping(table))
+
+        fees = [row for row in result.rows if row.is_fee]
+        self.assertEqual(
+            [(row.line, row.status, row.message) for row in fees],
+            [(6, parsing.ERROR, "“abc” isn't an amount.")],
+        )
+        self.assertEqual(
+            [row.description for row in ok_rows(result) if row.line == 6],
+            ["Exchanged to USD"],
+        )
 
     def test_balances_newest_first(self):
         lines = fixture("revolut.csv").decode().splitlines()

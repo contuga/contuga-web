@@ -5,6 +5,7 @@ from decimal import Decimal
 from unittest import mock
 
 import httpx2
+import openai
 from django.core.cache import cache
 from django.test import SimpleTestCase, override_settings
 
@@ -261,6 +262,32 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
             extractor.extract(JPEG_INPUT, CONTEXT)
         self.assertEqual(len(self.transport.requests), 3)
         self.assertIsNone(extractor._cached_mode())
+
+    def test_other_sdk_errors_are_provider_errors(self, getaddrinfo):
+        extractor = self.extractor()
+        with mock.patch.object(
+            extractor, "_client", side_effect=openai.OpenAIError(API_KEY)
+        ):
+            with self.assertRaises(ExtractionFailed) as cm:
+                extractor.extract(JPEG_INPUT, CONTEXT)
+        self.assertIn("returned an error", str(cm.exception))
+        self.assert_safe(cm.exception)
+
+    def test_a_reply_without_choices_is_an_error(self, getaddrinfo):
+        extractor = self.extractor(
+            json_response(
+                200,
+                {
+                    "id": "chatcmpl-1",
+                    "object": "chat.completion",
+                    "created": 0,
+                    "model": "vision-model",
+                    "choices": [],
+                },
+            )
+        )
+        with self.assertRaises(ExtractionFailed):
+            extractor.extract(JPEG_INPUT, CONTEXT)
 
     def test_image_errors_stop_the_fallback(self, getaddrinfo):
         extractor = self.extractor(

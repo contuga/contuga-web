@@ -5,6 +5,7 @@ from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
 from contuga.contrib.transactions.filters import TransactionFilterSet
+from contuga.contrib.transactions.models import Transaction
 from contuga.mixins import TestMixin
 
 
@@ -174,3 +175,26 @@ class TransactionFilterTests(TestCase, TestMixin):
         data = {"updated_at": f"{date_string} - {date_string}"}
         filter = TransactionFilterSet(data=data, request=self.request)
         self.assertListEqual(list(filter.qs), [])
+
+    def test_no_categories_or_accounts_are_shown_without_a_request(self):
+        filter = TransactionFilterSet()
+
+        self.assertFalse(filter.form.fields["category"].queryset.exists())
+        self.assertFalse(filter.form.fields["account"].queryset.exists())
+
+    def test_invalid_tags_are_reported_and_not_applied(self):
+        filter = TransactionFilterSet(data={"tags": "[not json"}, request=self.request)
+
+        self.assertEqual(filter.form.errors["tags"], ["Invalid tags"])
+        self.assertCountEqual(filter.qs, Transaction.objects.all())
+
+    def test_malformed_date_ranges_are_reported_and_not_applied(self):
+        for field in ("date", "created_at", "updated_at"):
+            for value in ("garbage", "not - dates", "01/01/2026 - 02/01/2026 - x"):
+                with self.subTest(field=field, value=value):
+                    filter = TransactionFilterSet(
+                        data={field: value}, request=self.request
+                    )
+
+                    self.assertEqual(filter.form.errors[field], ["Invalid date range"])
+                    self.assertCountEqual(filter.qs, Transaction.objects.all())

@@ -82,6 +82,9 @@ class ImportBatchTestCase(TestCase, TestMixin):
             author=self.user, account=self.account, file_name="a.csv", **kwargs
         )
 
+    def test_str_is_the_file_name(self):
+        self.assertEqual(str(self.batch()), "a.csv")
+
     def test_undo_window(self):
         draft = self.batch()
         recent = self.batch(status=ImportBatch.IMPORTED, imported_at=timezone.now())

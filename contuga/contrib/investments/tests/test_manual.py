@@ -9,6 +9,7 @@ from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
 from contuga.mixins import TestMixin
 
 from .. import constants, manual
+from ..forms import PaymentForm
 from ..models import Holding, Instrument, Payment, Portfolio, Trade
 from .utils import InvestmentsMixin
 
@@ -313,6 +314,16 @@ class TradeViewsTestCase(ManualTestCase):
 
 
 class PaymentViewsTestCase(ManualTestCase):
+    def test_form_suggests_the_portfolio_currency(self):
+        self.assertEqual(
+            PaymentForm(self.portfolio).initial["currency_code"], self.currency.code
+        )
+
+    def test_form_has_no_suggested_currency_for_a_portfolio_without_one(self):
+        self.portfolio.currency = None
+
+        self.assertNotIn("currency_code", PaymentForm(self.portfolio).initial)
+
     def test_add_edit_and_delete(self):
         response = self.client.post(
             self.url("payment_create"),
