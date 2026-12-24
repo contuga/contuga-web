@@ -18,7 +18,7 @@ class TransactionAdmin(admin.ModelAdmin):
     readonly_fields = ("has_receipt",)
     exclude = ("receipt",)
     list_per_page = 15
-    search_fields = ("amount", "author")
+    search_fields = ("amount", "author__email")
 
     @admin.display(boolean=True, description=_("Receipt"))
     def has_receipt(self, obj):

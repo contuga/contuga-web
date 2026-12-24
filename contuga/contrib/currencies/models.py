@@ -37,9 +37,6 @@ class Currency(TimestampModel):
     def representation(self):
         return self.code or self.name
 
-    def latest_transactions(self, count=20):
-        return self.transactions.all()[:count]
-
 
 class ExchangeRate(TimestampModel):
     uuid = models.UUIDField(default=uuid.uuid4, primary_key=True)

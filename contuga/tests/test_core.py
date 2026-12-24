@@ -1,5 +1,7 @@
+from datetime import date
 from types import SimpleNamespace
 
+from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.core.paginator import Paginator
@@ -9,6 +11,12 @@ from django.urls import reverse
 from django.views import generic
 from rest_framework import serializers
 
+from contuga.contrib.budgets.models import Budget
+from contuga.contrib.currencies.models import ExchangeRate
+from contuga.contrib.notifications.models import BUDGET_OVER, Notification
+from contuga.contrib.pages.constants import HOME_TYPE
+from contuga.contrib.pages.models import Page
+from contuga.contrib.receipts.models import AIProviderCredential, MerchantCategoryRule
 from contuga.mixins import SettingsMixin, TestMixin
 from contuga.serializers import OwnedRelationsMixin
 from contuga.templatetags.paginator import paginate
@@ -78,6 +86,126 @@ class StaticViewsTestCase(SimpleTestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "text/xml")
+
+
+class AdminTestCase(TestCase, TestMixin):
+    def setUp(self):
+        self.user = self.create_user(is_staff=True, is_superuser=True)
+        self.client.force_login(self.user)
+        self.currency = self.create_currency()
+        self.account = self.create_account()
+        self.category = self.create_category()
+        self.transaction = self.create_expenditure()
+        self.credential = AIProviderCredential(user=self.user, provider="claude")
+        self.credential.set_api_key("sk-abcdef1234")
+        self.credential.save()
+        MerchantCategoryRule.objects.create(
+            user=self.user, merchant="lidl", category=self.category
+        )
+        Budget.objects.create(
+            author=self.user,
+            category=self.category,
+            currency=self.currency,
+            amount=100,
+        )
+        ExchangeRate.objects.create(
+            author=self.user,
+            from_currency=self.currency,
+            to_currency=self.create_currency(name="Euro", code="EUR"),
+            rate=2,
+            date=date(2026, 1, 1),
+        )
+        Notification.objects.create(user=self.user, kind=BUDGET_OVER, key="key")
+        Page.objects.create(
+            type=HOME_TYPE, title="Welcome", slug="welcome", background="a.png"
+        )
+
+    def models(self):
+        for model, model_admin in admin.site._registry.items():
+            if model.__module__.startswith("contuga."):
+                name = f"admin:{model._meta.app_label}_{model._meta.model_name}"
+                yield model, model_admin, name
+
+    def test_lists(self):
+        for model, _admin, name in self.models():
+            with self.subTest(model=model.__name__):
+                response = self.client.get(reverse(f"{name}_changelist"))
+
+                self.assertGreater(response.context["cl"].result_count, 0)
+
+    def test_search(self):
+        for model, model_admin, name in self.models():
+            with self.subTest(model=model.__name__):
+                if model_admin.search_fields:
+                    response = self.client.get(
+                        reverse(f"{name}_changelist"), {"q": "nothing like this"}
+                    )
+
+                    self.assertEqual(response.context["cl"].result_count, 0)
+
+    def test_search_by_author(self):
+        for name in ("categories_category", "currencies_currency"):
+            with self.subTest(name=name):
+                url = reverse(f"admin:{name}_changelist")
+                mine = self.client.get(url, {"q": self.user.email}).context["cl"]
+                others = self.client.get(url, {"q": "jane@"}).context["cl"]
+
+                self.assertGreater(mine.result_count, 0)
+                self.assertEqual(others.result_count, 0)
+
+    def test_change_pages(self):
+        for model, _admin, name in self.models():
+            with self.subTest(model=model.__name__):
+                pk = model.objects.first().pk
+                response = self.client.get(reverse(f"{name}_change", args=[pk]))
+
+                self.assertEqual(response.status_code, 200)
+
+    def test_add_pages(self):
+        for model, _admin, name in self.models():
+            with self.subTest(model=model.__name__):
+                response = self.client.get(reverse(f"{name}_add"))
+
+                # Keys are entered in the app, which verifies and encrypts them.
+                expected = 403 if model is AIProviderCredential else 200
+                self.assertEqual(response.status_code, expected)
+
+    def test_keys_are_masked(self):
+        response = self.client.get(
+            reverse(
+                "admin:receipts_aiprovidercredential_change", args=[self.credential.pk]
+            )
+        )
+
+        self.assertContains(response, "••••1234")
+        self.assertNotContains(response, "sk-abcdef1234")
+        self.assertNotContains(response, self.credential.encrypted_api_key)
+
+    def test_add_a_user(self):
+        response = self.client.post(
+            reverse("admin:users_user_add"),
+            {
+                "email": "jane@example.com",
+                "password1": "Secret123+",
+                "password2": "Secret123+",
+                "usable_password": "true",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        user = UserModel.objects.get(email="jane@example.com")
+        self.assertTrue(user.check_password("Secret123+"))
+        self.assertFalse(user.is_staff)
+
+    def test_only_for_staff(self):
+        self.client.force_login(self.create_user(email="jane@example.com"))
+
+        for model, _admin, name in self.models():
+            with self.subTest(model=model.__name__):
+                response = self.client.get(reverse(f"{name}_changelist"))
+
+                self.assertEqual(response.status_code, 302)
+                self.assertIn(reverse("admin:login"), response.url)
 
 
 class SettingsMixinTestCase(TestCase, TestMixin):

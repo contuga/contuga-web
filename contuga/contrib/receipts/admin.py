@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db.models import URLField
 
 from . import models
 
@@ -18,6 +19,7 @@ class AIProviderCredentialAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
     )
+    formfield_overrides = {URLField: {"assume_scheme": "https"}}
     readonly_fields = ("masked_key", "last_verified_at", "created_at", "updated_at")
 
     def has_add_permission(self, request):
