@@ -11,6 +11,8 @@
       <div class="d-flex flex-wrap gap-2">
         {% if portfolio.provider == "trading212" %}
           <a class="btn btn-outline-primary" href="{% url 'trading212:detail' %}">{% trans "Sync and settings" %}</a>
+        {% elif portfolio.provider == "etoro" %}
+          <a class="btn btn-outline-primary" href="{% url 'etoro:detail' %}">{% trans "Sync and settings" %}</a>
         {% elif portfolio.is_manual %}
           <a class="btn btn-primary" href="{% url 'investments:trade_create' portfolio.pk %}" id="addTrade"><i class="fa fa-plus"></i> {% trans "Add trade" %}</a>
           <a class="btn btn-outline-primary" href="{% url 'investments:payment_create' portfolio.pk %}" id="addPayment"><i class="fa fa-plus"></i> {% trans "Add payment" %}</a>
@@ -154,7 +156,7 @@
       {% else %}
         <p class="text-muted">
           {% trans "No accounts yet. Choose an account for each currency, and the trades are booked in it." %}
-          {% if portfolio.provider == "trading212" %}<a href="{% url 'trading212:accounts' %}">{% trans "Choose accounts" %}</a>{% elif portfolio.is_manual %}<a href="{% url 'investments:update' portfolio.pk %}">{% trans "Choose accounts" %}</a>{% endif %}
+          {% if portfolio.provider == "trading212" %}<a href="{% url 'trading212:accounts' %}">{% trans "Choose accounts" %}</a>{% elif portfolio.provider == "etoro" %}<a href="{% url 'etoro:account' %}">{% trans "Choose an account" %}</a>{% elif portfolio.is_manual %}<a href="{% url 'investments:update' portfolio.pk %}">{% trans "Choose accounts" %}</a>{% endif %}
         </p>
       {% endif %}
     </div>

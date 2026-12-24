@@ -75,6 +75,10 @@
       <p>{% trans "Follow your Trading 212 trades, holdings and their value, and import deposits, withdrawals, interest, fees and dividends." %}</p>
       <a class="btn btn-outline-primary" href="{% url 'trading212:detail' %}">{% if user.trading212 %}{% trans "Open" context "verb" %}{% else %}{% trans "Connect" context "verb" %}{% endif %}</a>
 
+      <h2 class="h4 mt-5">eToro</h2>
+      <p>{% trans "Follow your eToro positions, holdings and their value, with trades and dividends booked in a dollar account." %}</p>
+      <a class="btn btn-outline-primary" href="{% url 'etoro:detail' %}" id="etoroLink">{% if user.etoro %}{% trans "Open" context "verb" %}{% else %}{% trans "Connect" context "verb" %}{% endif %}</a>
+
       <h2 class="h4 mt-5">{% trans "Receipt scanning" %}</h2>
       <p>
         {% trans "Active provider" %}:

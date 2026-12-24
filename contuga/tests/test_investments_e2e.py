@@ -1,9 +1,13 @@
+from unittest import mock
+
 from django.contrib.staticfiles.testing import LiveServerTestCase
 from django.core.cache import cache
 from django.urls import reverse
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
+from contuga.contrib.etoro.tests.utils import EtoroMixin, FakeEtoro, closed
+from contuga.contrib.etoro.tests.utils import position as etoro_position
 from contuga.contrib.investments import constants
 from contuga.contrib.investments.models import Instrument
 from contuga.contrib.trading212.tests.utils import (
@@ -183,3 +187,68 @@ class ManualPortfolioTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.assertIn("Nothing held.", self.find("body").text)
         self.assertIn("50.00", self.find("#portfolioAccounts").text)
         self.assertIn("50.00", self.find("#results").text)
+
+
+class EtoroTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin, EtoroMixin):
+    server_thread_class = SingleThreadedLiveServerThread
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.selenium = shared_browser()
+
+    def setUp(self):
+        cache.clear()
+        self.user_email = "john.doe@example.com"
+        self.user_password = "password"
+        self.user = self.create_user(email=self.user_email, password=self.user_password)
+        self.dollar = self.create_currency(name="Dollar", code="USD")
+        self.account = self.create_account(name="eToro cash", currency=self.dollar)
+        self.use(
+            FakeEtoro(
+                positions=[etoro_position(units="2", amount="100", pnl="20")],
+                history=[closed(8001, investment="200", profit="30", fees="-4")],
+            )
+        )
+
+    def find(self, selector):
+        return self.selenium.find_element(By.CSS_SELECTOR, selector)
+
+    def test_connect_sync_and_book(self):
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.selenium.get(f"{self.live_server_url}{reverse('etoro:detail')}")
+
+        self.find("#id_api_key").send_keys("public-key")
+        self.find("#id_user_key").send_keys("user-key")
+        with mock.patch(
+            "contuga.contrib.etoro.client.Client.account", return_value="4242"
+        ):
+            self.click_and_wait_for_next_page(self.find("#connectForm [type=submit]"))
+        self.assertIn("The keys were verified and saved.", self.find("body").text)
+
+        self.find("#sync").click()
+        WebDriverWait(self.selenium, 10).until(
+            lambda browser: browser.find_elements(By.CSS_SELECTOR, "#snapshot")
+        )
+        self.assertIn("170.00 USD", self.find("#snapshot").text)
+
+        self.click_and_wait_for_next_page(
+            self.find(f"a[href$='{reverse('etoro:account')}']")
+        )
+        Select(self.find("#id_account")).select_by_visible_text("eToro cash")
+        self.click_and_wait_for_next_page(self.find("#accountForm [type=submit]"))
+        self.assertIn("eToro cash", self.find("#account").text)
+
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(By.LINK_TEXT, "Open the portfolio")
+        )
+        self.assertIn("Acme Inc", self.find("#holdings").text)
+
+        self.selenium.get(f"{self.live_server_url}{reverse('transactions:list')}")
+        text = self.find("body").text
+        self.assertIn("Bought: Acme Inc", text)
+        self.assertIn("Sold: Acme Inc", text)
+        self.assertIn("Dividend: Acme Inc", text)
+        self.account.refresh_from_db()
+        self.assertEqual(self.account.balance, -66)

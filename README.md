@@ -47,6 +47,12 @@ Users connect Trading 212 with a read-only API key, in Settings. The sync reads 
 
 The command waits out Trading 212's rate limits, so a first sync of a long history takes a few minutes.
 
+eToro is connected the same way, with a public API key and a user key that only read. Each position opened is a buy and each close a sale, in USD, booked in the dollar account the user picks; dividends are booked when their position closes, since eToro reports them per position. eToro's API has no deposits or withdrawals, so those are recorded as transfers. The first sync also fills the last year of daily values. To sync daily:
+
+```
+50 23 * * 1-5 cd /path/to/contuga-web && poetry run ./manage.py sync_etoro
+```
+
 Portfolios without an API, such as bonds, are kept by hand: trades, payments and current prices are entered on the portfolio's page. Trades of either kind are booked as transactions in the portfolio's account in their currency. The analytics page (also under `/api/investment-analytics/`) reports in the base currency, and its sales and payments reports export to CSV with each day's rate, for a tax return. With an AI provider set up for receipts, the instrument page can suggest a sector.
 
 ### Tests

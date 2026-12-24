@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     "contuga.contrib.notifications.apps.NotificationsConfig",
     "contuga.contrib.imports.apps.ImportsConfig",
     "contuga.contrib.trading212.apps.Trading212Config",
+    "contuga.contrib.etoro.apps.EtoroConfig",
     "contuga.contrib.investments.apps.InvestmentsConfig",
 ]
 
@@ -181,6 +182,9 @@ IMPORT_RATE_LIMIT = (30, 3600)
 
 # (max attempts, window in seconds) per user for saving Trading 212 keys.
 TRADING212_CONNECT_RATE_LIMIT = (10, 3600)
+
+# (max attempts, window in seconds) per user for saving eToro keys.
+ETORO_CONNECT_RATE_LIMIT = (10, 3600)
 
 # The import preview posts up to three fields for each of its 10,000 rows;
 # Django's default of 1,000 fields rejects statements over a few hundred rows.

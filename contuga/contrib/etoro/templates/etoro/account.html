@@ -1,0 +1,24 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Choose an account" %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-8 col-xl-6">
+      <h1>{% trans "Choose an account" %}</h1>
+      <p class="text-muted">
+        {% trans "eToro keeps your money in US dollars. Choose the dollar account that receives the trades and dividends." %}
+        <a href="{% url 'accounts:create' %}">{% trans "Add a new account" %}</a>
+      </p>
+      <form method="POST" id="accountForm">
+        {% csrf_token %}
+        {% include 'contuga/forms/field.html' with field=form.account %}
+        <button type="submit" class="btn btn-primary">{% trans "Save" context "verb" %}</button>
+        <a class="btn btn-link" href="{% url 'etoro:detail' %}">{% trans "Cancel" %}</a>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

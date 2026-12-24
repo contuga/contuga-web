@@ -93,3 +93,55 @@ class BookingTimeTestCase(TestCase, TestMixin, InvestmentsMixin):
 
         trade.refresh_from_db()
         self.assertEqual(trade.transaction.date, timezone.localdate(trade.executed_at))
+
+
+class PaymentBookingTestCase(TestCase, TestMixin, InvestmentsMixin):
+    def setUp(self):
+        self.user = self.create_user()
+        self.currency = self.create_currency(name="Euro", code="EUR")
+        self.account = self.create_account(name="Broker")
+        self.portfolio = self.create_portfolio(accounts=[self.account])
+        self.dividend = self.create_payment(amount="12.50", when=date(2025, 9, 15))
+
+    def test_dividends_are_income_in_the_account_of_their_currency(self):
+        self.create_payment(amount="3", currency_code="USD")
+
+        self.assertEqual(services.book_payments(self.portfolio), 1)
+
+        self.dividend.refresh_from_db()
+        transaction = self.dividend.transaction
+        self.assertTrue(self.dividend.booked)
+        self.assertEqual(transaction.account, self.account)
+        self.assertEqual(transaction.amount, Decimal("12.50"))
+        self.assertEqual(transaction.date, date(2025, 9, 15))
+        self.assertEqual(transaction.description, "Dividend: Acme")
+        self.account.refresh_from_db()
+        self.assertEqual(self.account.balance, Decimal("12.50"))
+
+    def test_they_count_as_income_in_the_overview(self):
+        services.book_payments(self.portfolio)
+
+        result = generate_overview(
+            self.user, start_date=date(2025, 9, 1), end_date=date(2025, 9, 30)
+        )
+
+        self.assertEqual(result["currencies"][0]["income"], Decimal("12.50"))
+
+    def test_a_deleted_transaction_stays_deleted(self):
+        services.book_payments(self.portfolio)
+        self.dividend.refresh_from_db()
+        self.dividend.transaction.delete()
+
+        self.assertEqual(services.book_payments(self.portfolio), 0)
+        self.dividend.refresh_from_db()
+        self.assertIsNone(self.dividend.transaction)
+
+    def test_trades_and_payments_dont_share_fingerprints(self):
+        trade = self.create_trade(value="5")
+        trade.reference = self.dividend.reference
+        trade.save()
+
+        services.book_trades(self.portfolio)
+        services.book_payments(self.portfolio)
+
+        self.assertEqual(self.account.transactions.count(), 2)

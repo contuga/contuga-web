@@ -1,9 +1,14 @@
 from django.utils.translation import gettext_lazy as _
 
 TRADING212 = "trading212"
+ETORO = "etoro"
 MANUAL = "manual"
 
-PROVIDER_CHOICES = ((TRADING212, "Trading 212"), (MANUAL, _("Manual")))
+PROVIDER_CHOICES = (
+    (TRADING212, "Trading 212"),
+    (ETORO, "eToro"),
+    (MANUAL, _("Manual")),
+)
 
 BUY = "buy"
 SELL = "sell"

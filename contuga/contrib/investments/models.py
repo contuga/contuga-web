@@ -175,6 +175,15 @@ class Payment(TimestampModel):
         _("Withheld tax"), **MONEY, null=True, blank=True
     )
     paid_at = models.DateTimeField(_("Paid at"), db_index=True)
+    # Booked as income only for brokers that don't report it as cash.
+    transaction = models.OneToOneField(
+        "transactions.Transaction",
+        related_name="payment",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    booked = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["-paid_at", "-created_at"]

@@ -1,0 +1,100 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}eToro{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-lg-8">
+      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+        <h1>eToro</h1>
+        <button type="button" class="btn btn-primary" id="sync" data-url="{% url 'etoro:sync' %}">
+          <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+          {% trans "Sync" context "verb" %}
+        </button>
+      </div>
+      {% csrf_token %}
+      <p class="text-muted" id="syncStatus" role="status">
+        {% if connection.last_synced_at %}
+          {% blocktrans with when=connection.last_synced_at %}Last synced: {{ when }}{% endblocktrans %}
+        {% else %}
+          {% trans "Not synced yet. The first sync reads your whole history, a page at a time." %}
+        {% endif %}
+      </p>
+      <div class="alert alert-danger d-none" id="syncError" role="alert"></div>
+
+      {% if portfolio.total is not None %}
+        <h2 class="h4">{% trans "Value" %}</h2>
+        <dl class="row" id="snapshot">
+          <dt class="col-6 col-md-4">{% trans "Total" %}</dt>
+          <dd class="col-6 col-md-8">{{ portfolio.total }} USD</dd>
+          <dt class="col-6 col-md-4">{% trans "Free cash" %}</dt>
+          <dd class="col-6 col-md-8">{{ portfolio.cash }} USD</dd>
+          <dt class="col-6 col-md-4">{% trans "Invested" %}</dt>
+          <dd class="col-6 col-md-8">{{ portfolio.invested }} USD</dd>
+          <dt class="col-6 col-md-4">{% trans "Unrealised profit or loss" %}</dt>
+          <dd class="col-6 col-md-8 {% if portfolio.unrealised < 0 %}text-danger{% else %}text-success{% endif %}">{{ portfolio.unrealised }} USD</dd>
+        </dl>
+        <p class="small text-muted">{% trans "Trades are booked in the account below as money in and out. What you hold is valued at market price on the portfolio page." %} <a href="{{ portfolio.get_absolute_url }}">{% trans "Open the portfolio" %}</a></p>
+      {% endif %}
+
+      <h2 class="h4 mt-4">{% trans "Account" %}</h2>
+      <p id="account">
+        {% if account %}
+          <a href="{{ account.get_absolute_url }}">{{ account }}</a>
+        {% else %}
+          {% trans "No account chosen, so nothing is booked yet." %}
+        {% endif %}
+        {% if waiting %}
+          <span class="text-muted">· {% blocktrans count count=waiting %}{{ count }} waiting{% plural %}{{ count }} waiting{% endblocktrans %}</span>
+        {% endif %}
+      </p>
+      <a class="btn btn-outline-primary" href="{% url 'etoro:account' %}">{% trans "Choose an account" %}</a>
+      <p class="small text-muted mt-2">
+        {% trans "eToro reports each position's dividends when it closes, so they're booked on that day. Deposits and withdrawals aren't in eToro's API: record them as transfers into this account." %}
+      </p>
+
+      <p class="mt-4">
+        <a href="{% url 'etoro:connect' %}">{% trans "Replace the keys" %}</a> ·
+        <a class="text-danger" href="{% url 'etoro:disconnect' %}">{% trans "Disconnect" %}</a>
+      </p>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block js %}
+{{ block.super }}
+<script type="text/javascript">
+  jQuery(function($) {
+    var $button = $("#sync");
+    var $error = $("#syncError");
+    var progress = "{% trans 'Syncing. Trades read so far:' as msg %}{{ msg|escapejs }}";
+    var genericError = "{% trans 'The sync stopped. Please try again; it continues where it left off.' as msg %}{{ msg|escapejs }}";
+
+    function next(data) {
+      data.csrfmiddlewaretoken = $("input[name=csrfmiddlewaretoken]").val();
+      $.ajax({url: $button.data("url"), method: "POST", data: data, dataType: "json"})
+        .done(function(response) {
+          if (response.done) {
+            window.location.reload();
+            return;
+          }
+          $("#syncStatus").text(progress + " " + response.count);
+          setTimeout(function() { next({}); }, response.wait * 1000);
+        })
+        .fail(function(xhr) {
+          $error.text((xhr.responseJSON && xhr.responseJSON.error) || genericError).removeClass("d-none");
+          $button.prop("disabled", false).find(".spinner-border").addClass("d-none");
+        });
+    }
+
+    $button.on("click", function() {
+      $error.addClass("d-none");
+      $button.prop("disabled", true).find(".spinner-border").removeClass("d-none");
+      next({start: 1});
+    });
+  });
+</script>
+{% endblock %}

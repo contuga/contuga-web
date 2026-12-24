@@ -16,12 +16,13 @@
         {% endif %}
         <a class="btn btn-outline-primary" href="{% url 'investments:create' %}" id="addPortfolio"><i class="fa fa-plus"></i> {% trans "Add portfolio" %}</a>
         <a class="btn btn-primary" href="{% url 'trading212:detail' %}">Trading 212</a>
+        <a class="btn btn-primary" href="{% url 'etoro:detail' %}">eToro</a>
       </div>
     </div>
     <div class="col-12">
       {% if not object_list %}
         <div class="alert alert-primary" role="alert">
-          {% trans "No portfolios yet. Connect Trading 212 with a read-only API key to see your trades, holdings and their value here, or add a portfolio you keep by hand, such as bonds or a broker without an API." %}
+          {% trans "No portfolios yet. Connect Trading 212 or eToro with a read-only API key to see your trades, holdings and their value here, or add a portfolio you keep by hand, such as bonds or a broker without an API." %}
         </div>
       {% endif %}
     </div>

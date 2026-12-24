@@ -51,9 +51,16 @@ def describe(trade):
     return _("Sold: %(name)s") % {"name": trade.instrument.name}
 
 
-def fingerprint(trade):
+def describe_payment(payment):
+    if payment.instrument is None:
+        return _("Interest: %(name)s") % {"name": payment.portfolio.name}
+    return _("Dividend: %(name)s") % {"name": payment.instrument.name}
+
+
+def fingerprint(record):
+    kind = "trade" if isinstance(record, Trade) else "payment"
     key = "\x1f".join(
-        ["trade", trade.portfolio.provider, trade.reference or str(trade.pk)]
+        [kind, record.portfolio.provider, record.reference or str(record.pk)]
     )
     return hashlib.sha256(key.encode()).hexdigest()
 
@@ -64,22 +71,51 @@ def book_trades(portfolio):
     account in its currency: a buy is money out, a sale money in. Trades in
     a currency without an account wait for one. Returns how many were
     booked."""
+    return book(
+        portfolio,
+        portfolio.trades.order_by("executed_at"),
+        lambda trade: (
+            EXPENDITURE if trade.is_buy else INCOME,
+            trade.value,
+            describe(trade),
+            trade.executed_at,
+        ),
+    )
+
+
+@db_transaction.atomic
+def book_payments(portfolio):
+    """Dividends and interest become income, as trades do. Only for brokers
+    that don't report them with the rest of the cash history."""
+    return book(
+        portfolio,
+        portfolio.payments.order_by("paid_at"),
+        lambda payment: (
+            INCOME,
+            payment.amount,
+            describe_payment(payment),
+            payment.paid_at,
+        ),
+    )
+
+
+def book(portfolio, records, entry):
     accounts = {
         account.currency.code.upper(): account
         for account in portfolio.accounts.select_related("currency")
         if account.currency and account.currency.code
     }
-    trades = [
-        trade
-        for trade in portfolio.trades.filter(booked=False)
-        .select_related("instrument", "portfolio")
-        .order_by("executed_at")
-        if trade.currency_code.upper() in accounts
+    records = [
+        record
+        for record in records.filter(booked=False).select_related(
+            "instrument", "portfolio"
+        )
+        if record.currency_code.upper() in accounts
     ]
-    if not trades:
+    if not records:
         return 0
 
-    fingerprints = {trade.pk: fingerprint(trade) for trade in trades}
+    fingerprints = {record.pk: fingerprint(record) for record in records}
     # Booked before, such as by a connection that was later removed.
     existing = {
         transaction.import_fingerprint: transaction
@@ -89,26 +125,29 @@ def book_trades(portfolio):
         )
     }
     new = []
-    for trade in trades:
-        transaction = existing.get(fingerprints[trade.pk])
+    for record in records:
+        transaction = existing.get(fingerprints[record.pk])
         if transaction is None:
+            kind, amount, description, moment = entry(record)
             transaction = Transaction(
                 author=portfolio.owner,
-                account=accounts[trade.currency_code.upper()],
-                type=EXPENDITURE if trade.is_buy else INCOME,
-                amount=trade.value,
-                description=describe(trade),
-                date=timezone.localdate(trade.executed_at),
-                import_fingerprint=fingerprints[trade.pk],
+                account=accounts[record.currency_code.upper()],
+                type=kind,
+                amount=amount,
+                description=description,
+                date=timezone.localdate(moment),
+                import_fingerprint=fingerprints[record.pk],
             )
             new.append(transaction)
-        trade.transaction = transaction
-        trade.booked = True
+        record.transaction = transaction
+        record.booked = True
     # In bulk: the balance signal would run once per transaction.
     Transaction.objects.bulk_create(new)
-    Trade.objects.bulk_update(trades, ["transaction", "booked", "updated_at"])
+    type(records[0]).objects.bulk_update(
+        records, ["transaction", "booked", "updated_at"]
+    )
     recalculate_balances(portfolio.owner)
-    return len(trades)
+    return len(records)
 
 
 @db_transaction.atomic

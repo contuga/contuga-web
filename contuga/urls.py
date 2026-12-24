@@ -73,6 +73,7 @@ urlpatterns = i18n_patterns(
     path("budgets/", include(("contuga.contrib.budgets.urls", "budgets"))),
     path("imports/", include(("contuga.contrib.imports.urls", "imports"))),
     path("trading212/", include(("contuga.contrib.trading212.urls", "trading212"))),
+    path("etoro/", include(("contuga.contrib.etoro.urls", "etoro"))),
     path("investments/", include(("contuga.contrib.investments.urls", "investments"))),
     path("dashboard/", include(("contuga.contrib.dashboard.urls", "dashboard"))),
     path(
