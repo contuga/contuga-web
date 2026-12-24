@@ -1,0 +1,29 @@
+when:
+  - event: push
+  - event: pull_request
+  - event: manual
+
+steps:
+  - name: install
+    image: node:24
+    commands:
+      - npm ci
+
+  - name: test
+    image: python:3.12
+    depends_on: [install]
+    environment:
+      DJANGO_ENV: test
+      MOZ_HEADLESS: "1"
+    commands:
+      # As in the Dockerfile: sassc, cssmin and uglify-js build the static
+      # bundles, and gettext compiles the translations.
+      - apt-get update && apt-get install -y --no-install-recommends sassc cssmin uglifyjs gettext firefox-esr
+      - pip install poetry
+      - poetry install --with dev --no-root
+      - poetry run ./manage.py makemigrations --check --dry-run
+      - poetry run ./manage.py compilemessages
+      - poetry run ./manage.py collectstatic --no-input
+      # Selenium downloads geckodriver; once here, not in every parallel worker.
+      - poetry run python -c "from selenium.webdriver import Firefox; Firefox().quit()"
+      - poetry run ./manage.py test --parallel auto

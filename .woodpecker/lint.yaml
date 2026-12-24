@@ -1,0 +1,15 @@
+when:
+  - event: push
+  - event: pull_request
+  - event: manual
+
+steps:
+  - name: lint
+    image: python:3.12
+    commands:
+      - pip install poetry
+      - poetry install --with dev --no-root
+      - poetry run black --check contuga manage.py
+      - poetry run isort --check-only contuga manage.py
+      - poetry run flake8 contuga manage.py
+      - poetry run bandit -r contuga -ll -q

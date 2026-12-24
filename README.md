@@ -77,6 +77,8 @@ DJANGO_ENV=test poetry run ./manage.py test --parallel auto
 
 The browser tests drive Firefox. Without a display, set `MOZ_HEADLESS=1`. `--parallel auto` runs one worker per CPU core, each with its own database and browser; drop it to run the tests one at a time.
 
+On every push and pull request, [Woodpecker](https://ci.contuga.eu) runs the tests and the linters, as set up in `.woodpecker/`.
+
 ### Exchange rates
 
 Statistics convert totals into each user's base currency with their exchange rates. Rates can be entered by hand, fetched from the Exchange rates page, or fetched for every user with a base currency from the Bulgarian National Bank:
