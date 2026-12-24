@@ -27,6 +27,12 @@ class AIProviderCredentialTests(TestCase, TestMixin):
         self.assertEqual(credential.api_key, "sk-abcdef1234")
         self.assertEqual(credential.masked_key, "••••1234")
 
+    def test_str_names_the_provider_and_the_user(self):
+        credential = AIProviderCredential(user=self.user, provider=constants.CLAUDE)
+
+        self.assertIn(self.user.email, str(credential))
+        self.assertIn("Claude", str(credential))
+
     def test_blank_key(self):
         credential = self.make(constants.OPENAI_COMPATIBLE, key="")
         self.assertEqual(credential.api_key, "")

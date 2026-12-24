@@ -26,8 +26,18 @@ class APITestCase(APITestCase, TestMixin, InvestmentsMixin):
         other = self.create_user(email="jane@example.com")
         self.theirs = self.create_portfolio(name="Theirs", owner=other)
         their_instrument = self.create_instrument("THEM", owner=other)
-        self.create_trade(portfolio=self.theirs, instrument=their_instrument)
-        self.create_payment(portfolio=self.theirs, instrument=their_instrument)
+        their_trade = self.create_trade(
+            portfolio=self.theirs, instrument=their_instrument
+        )
+        their_payment = self.create_payment(
+            portfolio=self.theirs, instrument=their_instrument
+        )
+        self.others_objects = {
+            "portfolio": self.theirs,
+            "instrument": their_instrument,
+            "trade": their_trade,
+            "payment": their_payment,
+        }
 
     def absolute(self, name, pk):
         return "http://testserver" + reverse(f"{name}-detail", args=[pk])
@@ -81,14 +91,36 @@ class ListTestCase(APITestCase):
         self.assertEqual(payment["withheld_tax"], "0.50")
 
     def test_someone_elses_objects_are_not_found(self):
-        response = self.client.get(reverse("portfolio-detail", args=[self.theirs.pk]))
+        for name, theirs in self.others_objects.items():
+            with self.subTest(name=name):
+                response = self.client.get(self.absolute(name, theirs.pk))
 
-        self.assertEqual(response.status_code, 404)
+                self.assertEqual(response.status_code, 404)
+
+    def test_details(self):
+        own = {
+            "portfolio": self.portfolio,
+            "instrument": self.acme,
+            "trade": self.create_trade("100", instrument=self.acme),
+            "payment": self.create_payment("3.50", instrument=self.acme),
+        }
+        for name, instance in own.items():
+            with self.subTest(name=name):
+                url = self.absolute(name, instance.pk)
+                response = self.client.get(url)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["url"], url)
 
     def test_read_only(self):
-        response = self.client.post(reverse("portfolio-list"), {"name": "New"})
+        for name in self.others_objects:
+            with self.subTest(name=name):
+                response = self.client.post(reverse(f"{name}-list"), {"name": "New"})
 
-        self.assertEqual(response.status_code, 405)
+                self.assertEqual(response.status_code, 405)
+
+        url = self.absolute("portfolio", self.portfolio.pk)
+        self.assertEqual(self.client.delete(url).status_code, 405)
 
     def test_the_account_links_its_portfolio(self):
         response = self.client.get(reverse("account-detail", args=[self.account.pk]))

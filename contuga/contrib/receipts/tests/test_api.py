@@ -55,6 +55,13 @@ class AIProviderCredentialAPITests(APITestCase, TestMixin):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(AIProviderCredential.objects.count(), 0)
 
+    def test_create_without_a_provider(self):
+        response = self.client.post(
+            self.list_url, {"api_key": "sk-abcdef1234"}, format="json"
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("provider", response.json())
+
     def test_create_duplicate(self):
         self.make_credential()
         response = self.client.post(

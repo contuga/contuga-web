@@ -7,7 +7,7 @@ from django.utils import timezone, translation
 from contuga.contrib.budgets.models import Budget
 from contuga.mixins import TestMixin
 
-from ..models import BUDGET_OVER, PAYMENT_DUE, Notification
+from ..models import BUDGET_NEARLY_SPENT, BUDGET_OVER, PAYMENT_DUE, Notification
 
 
 class NotificationViewsTestCase(TestCase, TestMixin):
@@ -53,6 +53,15 @@ class NotificationViewsTestCase(TestCase, TestMixin):
         self.assertEqual(over.get_absolute_url(), reverse("budgets:list"))
         self.assertEqual(
             due.get_absolute_url(), f"{reverse('analytics:list')}?tab=recurring"
+        )
+
+    def test_message_of_a_nearly_spent_budget(self):
+        notice = self.notice(spent="850.00", ratio="85.0")
+        notice.kind = BUDGET_NEARLY_SPENT
+
+        self.assertEqual(
+            notice.message(),
+            "Food is nearly spent for December 2026: 850.00 of 1,000.00 EUR (85.0%).",
         )
 
     def test_messages_in_bulgarian(self):

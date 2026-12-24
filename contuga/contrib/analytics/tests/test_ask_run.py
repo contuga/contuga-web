@@ -181,6 +181,41 @@ class GroupsTestCase(RunTestCase):
         self.assertEqual(result["labels"], ["C0", "C1", "C2"])
         self.assertIn("Showing 3 of 5.", result["notes"])
 
+    def test_a_pie_with_a_limit_still_shows_the_whole(self):
+        for number in range(4):
+            category = self.create_category(name=f"C{number}")
+            self.spend(str(40 - number), category=category)
+
+        result = self.result(group_by=q.CATEGORY, chart=q.PIE, limit=2)
+        self.assertEqual(self.points(result), {"C0": 40, "C1": 39, "Other": 75})
+
+    def test_a_table_shows_more_than_a_chart(self):
+        for number in range(20):
+            category = self.create_category(name=f"C{number}")
+            self.spend(str(100 - number), category=category)
+
+        result = self.result(group_by=q.CATEGORY, chart=q.TABLE)
+        self.assertEqual(len(result["labels"]), 20)
+        self.assertNotIn("Other", result["labels"])
+
+    def test_split_groups_that_fit_have_no_note(self):
+        self.spend("10")
+        self.spend("4", category=self.fun)
+
+        result = self.result(group_by=q.CATEGORY, split_by=q.ACCOUNT)
+        self.assertEqual(result["labels"], ["Food", "Fun"])
+        self.assertEqual(result["notes"], [])
+
+    def test_split_groups_that_are_left_out_are_noted(self):
+        for number in range(3):
+            category = self.create_category(name=f"C{number}")
+            self.spend(str(40 - number), category=category)
+
+        result = self.result(group_by=q.CATEGORY, split_by=q.ACCOUNT, limit=2)
+        self.assertEqual(result["labels"], ["C0", "C1"])
+        self.assertIn("2", result["notes"][0])
+        self.assertIn("3", result["notes"][0])
+
     def test_split_into_series(self):
         self.spend("10")
         self.spend("4", category=self.fun)
@@ -219,6 +254,16 @@ class TagsAndTextsTestCase(RunTestCase):
         result = self.result(group_by=q.TAG)
         self.assertEqual(self.points(result), {"Home": 15, "Lidl": 10})
         self.assertIn("several tags", result["notes"][0])
+
+    def test_more_tags_than_fit_are_not_added_up(self):
+        for number in range(6):
+            self.spend("20", tags=[self.create_tag(name=f"T{number}")])
+
+        result = self.result(group_by=q.MONTH, split_by=q.TAG)
+        labels = [series["label"] for series in result["series"]]
+        self.assertEqual(len(labels), 6)
+        self.assertNotIn("Other", labels)
+        self.assertTrue(any("8" in note for note in result["notes"]))
 
     def test_a_transaction_with_two_chosen_tags_counts_once(self):
         tags = (self.choice(self.lidl), self.choice(self.home))

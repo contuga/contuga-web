@@ -221,6 +221,13 @@ class ClaudeExtractorTests(SimpleTestCase):
             extractor.extract(JPEG_INPUT, CONTEXT)
         self.assertEqual(str(cm.exception), "The provider rejected the request.")
 
+    def test_too_long(self):
+        extractor = self.extractor(
+            error(400, "invalid_request_error", "prompt is too long: 210000 tokens")
+        )
+        with self.assertRaisesMessage(ExtractionFailed, "too long"):
+            extractor.extract(JPEG_INPUT, CONTEXT)
+
     def test_models_without_image_support(self):
         extractor = self.extractor(
             error(400, "invalid_request_error", "This model has no vision support")

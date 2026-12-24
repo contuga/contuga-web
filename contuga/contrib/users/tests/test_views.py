@@ -1,3 +1,4 @@
+import re
 from unittest import mock
 
 from django.conf import settings
@@ -143,6 +144,94 @@ class UsersTestCase(TestCase, TestMixin):
             fetch_redirect_response=True,
         )
 
+    def test_registration_with_a_taken_email(self):
+        self.create_user()
+
+        response = self.client.post(
+            reverse("users:registration"),
+            {
+                "email": "john.doe@example.com",
+                "password1": "Secret123+",
+                "password2": "Secret123+",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("email", response.context["form"].errors)
+        self.assertEqual(UserModel.objects.count(), 1)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_registration_when_it_is_closed(self):
+        with self.settings(REGISTRATION_OPEN=False):
+            response = self.client.get(reverse("users:registration"), follow=True)
+
+        self.assertRedirects(response, reverse("users:registration_disallowed"))
+        self.assertContains(response, _("Registration is currently disallowed"))
+
+    def test_activation_with_an_invalid_key(self):
+        user = self.create_user(is_active=False)
+        key = self.get_activation_key(user) + "x"
+
+        self.assert_not_activated(user, key)
+
+    def test_activation_with_an_expired_key(self):
+        user = self.create_user(is_active=False)
+        key = self.get_activation_key(user)
+
+        with self.settings(ACCOUNT_ACTIVATION_DAYS=-1):
+            self.assert_not_activated(user, key)
+
+    def assert_not_activated(self, user, key):
+        response = self.client.post(
+            reverse("users:activate", args=[key]), {"activation_key": key}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        user.refresh_from_db()
+        self.assertFalse(user.is_active)
+
+    def test_login_is_refused(self):
+        self.create_user()
+        self.create_user(email="inactive@example.com", is_active=False)
+
+        for email, password in (
+            ("john.doe@example.com", "wrong"),
+            ("nobody@example.com", "password"),
+            ("inactive@example.com", "password"),
+        ):
+            with self.subTest(email=email):
+                response = self.client.post(
+                    reverse("users:login"), {"username": email, "password": password}
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.context["form"].non_field_errors())
+                self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_login_does_not_redirect_to_other_sites(self):
+        self.create_user()
+
+        response = self.client.post(
+            reverse("users:login") + "?next=https://example.org/",
+            {"username": "john.doe@example.com", "password": "password"},
+        )
+
+        self.assertRedirects(
+            response, reverse("dashboard:index"), fetch_redirect_response=False
+        )
+
+    def test_logout(self):
+        self.client.force_login(self.create_user())
+        url = reverse("users:logout")
+
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertIn("_auth_user_id", self.client.session)
+
+        response = self.client.post(url)
+
+        self.assertRedirects(response, "/", fetch_redirect_response=False)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
     def get_activation_key(self, user):
         REGISTRATION_SALT = getattr(settings, "REGISTRATION_SALT", "registration")
         return signing.dumps(obj=user.get_username(), salt=REGISTRATION_SALT)
@@ -151,3 +240,139 @@ class UsersTestCase(TestCase, TestMixin):
         return wsgi_request.build_absolute_uri(
             reverse("users:activate", args=[activation_key])
         )
+
+
+class PasswordChangeTestCase(TestCase, TestMixin):
+    def setUp(self):
+        self.user = self.create_user()
+        self.client.force_login(self.user)
+        self.url = reverse("users:password_change")
+
+    def change(self, old="password", new="Secret123+", repeated=None):
+        return self.client.post(
+            self.url,
+            {
+                "old_password": old,
+                "new_password1": new,
+                "new_password2": repeated or new,
+            },
+            follow=True,
+        )
+
+    def has_password(self, password):
+        self.user.refresh_from_db()
+        return self.user.check_password(password)
+
+    def test_form(self):
+        response = self.client.get(self.url)
+
+        self.assertTemplateUsed(response, "users/password_change_form.html")
+
+    def test_change(self):
+        response = self.change()
+
+        self.assertRedirects(response, reverse("users:password_change_done"))
+        self.assertTemplateUsed(response, "users/password_change_done.html")
+        self.assertTrue(self.has_password("Secret123+"))
+        # Still logged in
+        self.assertEqual(response.context["user"], self.user)
+
+    def test_refused(self):
+        for field, passwords in (
+            ("old_password", {"old": "wrong"}),
+            ("new_password2", {"repeated": "Different123+"}),
+            ("new_password2", {"new": "12345"}),
+        ):
+            with self.subTest(**passwords):
+                response = self.change(**passwords)
+
+                self.assertIn(field, response.context["form"].errors)
+                self.assertTrue(self.has_password("password"))
+
+    def test_login_is_required(self):
+        self.client.logout()
+
+        for name in ("password_change", "password_change_done"):
+            with self.subTest(name=name):
+                response = self.client.get(reverse(f"users:{name}"))
+
+                self.assertEqual(response.status_code, 302)
+                self.assertIn("/users/login/", response.url)
+
+
+class PasswordResetTestCase(TestCase, TestMixin):
+    def setUp(self):
+        self.user = self.create_user()
+
+    def request_reset(self, email="john.doe@example.com"):
+        return self.client.post(
+            reverse("users:password_reset"), {"email": email}, follow=True
+        )
+
+    def get_link(self):
+        self.request_reset()
+        return re.search(r"http://testserver(\S+)", mail.outbox[-1].body)[1]
+
+    def test_form(self):
+        response = self.client.get(reverse("users:password_reset"))
+
+        self.assertTemplateUsed(response, "users/password_reset_form.html")
+
+    def test_sends_a_link(self):
+        response = self.request_reset()
+
+        self.assertRedirects(response, reverse("users:password_reset_done"))
+        self.assertTemplateUsed(response, "users/password_reset_done.html")
+        [message] = mail.outbox
+        self.assertEqual(message.to, [self.user.email])
+        self.assertIn("/users/reset/", message.body)
+
+    def test_does_not_reveal_who_has_an_account(self):
+        self.create_user(email="inactive@example.com", is_active=False)
+
+        for email in ("nobody@example.com", "inactive@example.com"):
+            with self.subTest(email=email):
+                response = self.request_reset(email)
+
+                self.assertRedirects(response, reverse("users:password_reset_done"))
+                self.assertEqual(len(mail.outbox), 0)
+
+    def test_the_link_sets_a_new_password_once(self):
+        link = self.get_link()
+        form = self.client.get(link, follow=True)
+        self.assertTrue(form.context["validlink"])
+
+        response = self.client.post(
+            form.request["PATH_INFO"],
+            {"new_password1": "Secret123+", "new_password2": "Secret123+"},
+            follow=True,
+        )
+
+        self.assertRedirects(response, reverse("users:password_reset_complete"))
+        self.assertTemplateUsed(response, "users/password_reset_complete.html")
+        self.assertTrue(
+            self.client.login(username=self.user.email, password="Secret123+")
+        )
+        self.assertFalse(
+            self.client.get(link, follow=True).context["validlink"], "used twice"
+        )
+
+    def test_a_weak_password_is_refused(self):
+        form = self.client.get(self.get_link(), follow=True)
+
+        response = self.client.post(
+            form.request["PATH_INFO"],
+            {"new_password1": "12345", "new_password2": "12345"},
+        )
+
+        self.assertIn("new_password2", response.context["form"].errors)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("password"))
+
+    def test_an_invalid_link(self):
+        response = self.client.get(
+            reverse("users:password_reset_confirm", args=["MQ", "wrong-token"])
+        )
+
+        self.assertFalse(response.context["validlink"])
+        self.assertContains(response, "password reset link was invalid")

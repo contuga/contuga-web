@@ -87,6 +87,22 @@ class StaticViewsTestCase(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "text/xml")
 
+    def test_browserconfig(self):
+        response = self.client.get(reverse("browserconfig"))
+
+        self.assertEqual(response["Content-Type"], "text/xml")
+        self.assertContains(response, "icons/mstile-150x150")
+
+    def test_language_can_be_switched(self):
+        response = self.client.post(
+            reverse("set_language"), {"language": "bg", "next": reverse("users:login")}
+        )
+
+        self.assertRedirects(
+            response, "/bg/users/login/", fetch_redirect_response=False
+        )
+        self.assertContains(self.client.get(response.url), "Забравена парола")
+
 
 class AdminTestCase(TestCase, TestMixin):
     def setUp(self):

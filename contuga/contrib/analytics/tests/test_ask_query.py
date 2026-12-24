@@ -94,6 +94,7 @@ class ParseTestCase(QueryTestCase):
             {"start_date": "last May"},
             {"start_date": "2026-06-01", "end_date": "2026-05-01"},
             {"limit": "ten"},
+            {"min_amount": float("inf")},
             {"texts": "Lidl"},
         ):
             with self.subTest(data=data):
@@ -190,6 +191,9 @@ class DescribeTestCase(QueryTestCase):
             "Expenditures by month and account · Food · description or tag "
             "contains “Lidl” · at least 5 · 01/01/2026 – 12/24/2026",
         )
+
+    def test_the_largest_amount(self):
+        self.assertIn("at most 50", describe(self.build(max_amount=50)))
 
     def test_a_comparison(self):
         text = describe(

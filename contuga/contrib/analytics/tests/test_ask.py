@@ -10,7 +10,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
-from contuga.contrib.ai.exceptions import ExtractionFailed
+from contuga.contrib.ai.exceptions import ExtractionFailed, NotConfigured
 from contuga.mixins import TestMixin
 
 from ..ask import prompts
@@ -243,6 +243,18 @@ class FiguresTestCase(SimpleTestCase):
         )
         self.assertEqual(described["total_change_percent"], "100.0")
 
+    def test_works_out_the_average_over_time(self):
+        described = text.describe_result(
+            self.query(group_by=q.MONTH), self.result(["75.00", "25.00"])
+        )
+        self.assertEqual(described["average_per_row"], "50.00")
+
+    def test_names_the_compared_period(self):
+        described = text.figures(
+            self.query(compare=q.PREVIOUS_YEAR), "Expenditures", []
+        )
+        self.assertEqual(described["compared_period"], ["2024-01-01", "2024-02-28"])
+
     def test_no_totals_for_what_does_not_add_up(self):
         described = text.describe_result(
             self.query(group_by=q.TAG), self.result(["75.00", None], adds_up=False)
@@ -338,6 +350,18 @@ class TryQuestionsTestCase(TestCase, TestMixin):
         )
         self.assertIn("categories: ['Eating out']", output)
         self.assertIn("title: Total", output)
+
+    def test_a_provider_that_is_not_set_up(self):
+        error = NotConfigured("Add a key first.")
+        with mock.patch.object(try_questions, "get_provider", side_effect=error):
+            with self.assertRaisesMessage(CommandError, "Add a key first."):
+                call_command("try_questions", user=self.create_user().email)
+
+    def test_refusals_are_shown(self):
+        self.assertIn("refused: No.", self.run_with(answer(cannot_answer="No.")))
+
+    def test_unusable_answers_are_shown(self):
+        self.assertIn("error: ", self.run_with("not json"))
 
     def test_unknown_user(self):
         with self.assertRaises(CommandError):

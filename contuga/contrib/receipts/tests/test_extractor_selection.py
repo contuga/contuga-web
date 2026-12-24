@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from unittest import mock
 
 from cryptography.fernet import Fernet
@@ -5,7 +6,12 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 
 from contuga.contrib.ai import constants
-from contuga.contrib.ai.exceptions import InvalidCredentials, NotConfigured, RateLimited
+from contuga.contrib.ai.exceptions import (
+    ExtractionFailed,
+    InvalidCredentials,
+    NotConfigured,
+    RateLimited,
+)
 from contuga.mixins import TestMixin
 
 from .. import services
@@ -16,6 +22,7 @@ from ..extractors.gemini import GeminiExtractor
 from ..extractors.openai_compatible import OpenAICompatibleExtractor
 from ..models import AIProviderCredential
 from ..verification import get_verifier, verify_credential
+from .utils import CONTEXT
 
 EXTRACTOR_CLASSES = {
     constants.CLAUDE: ClaudeExtractor,
@@ -51,6 +58,17 @@ class GetExtractorTests(TestCase, CredentialMixin):
         self.make_credential(provider=constants.CLAUDE)
         with self.assertRaises(NotConfigured):
             get_extractor(self.user)
+
+    def test_unknown_kinds_of_receipts_are_refused(self):
+        for provider in EXTRACTOR_CLASSES:
+            with self.subTest(provider=provider):
+                extractor = get_extractor_for_credential(
+                    self.make_credential(
+                        provider=provider, base_url="https://llm.example.com/v1"
+                    )
+                )
+                with self.assertRaisesMessage(ExtractionFailed, "this kind of file"):
+                    extractor.extract(SimpleNamespace(kind="html"), CONTEXT)
 
     def test_missing_settings(self):
         self.user.settings.delete()
