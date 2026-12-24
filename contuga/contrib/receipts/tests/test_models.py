@@ -3,9 +3,9 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 
+from contuga.contrib.ai import constants
 from contuga.mixins import TestMixin
 
-from .. import constants
 from ..models import AIProviderCredential
 
 

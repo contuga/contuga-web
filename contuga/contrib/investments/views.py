@@ -15,9 +15,9 @@ from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from contuga.contrib.ai.exceptions import AIError
+from contuga.contrib.ai.providers import is_available
 from contuga.contrib.analytics.export import csv_response
-from contuga.contrib.receipts.exceptions import ReceiptError
-from contuga.contrib.receipts.extractors import is_available
 
 from . import (
     constants,
@@ -283,7 +283,7 @@ class SuggestSectorView(mixins.LoginRequiredMixin, generic.View):
         url = instrument.get_absolute_url()
         try:
             sector = sectors.suggest(request.user, [instrument])[instrument]
-        except ReceiptError as error:
+        except AIError as error:
             messages.error(request, str(error))
             return redirect(url)
 
@@ -364,7 +364,7 @@ class SuggestSectorsView(mixins.LoginRequiredMixin, generic.View):
             return redirect(url)
         try:
             suggestions = sectors.suggest(request.user, page.object_list)
-        except ReceiptError as error:
+        except AIError as error:
             messages.error(request, str(error))
             return redirect(url)
 

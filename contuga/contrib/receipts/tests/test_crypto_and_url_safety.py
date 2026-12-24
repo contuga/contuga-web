@@ -7,9 +7,9 @@ from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.test import SimpleTestCase, override_settings
 
 from contuga import crypto
+from contuga.contrib.ai.url_safety import validate_base_url
 
 from .. import checks
-from ..url_safety import validate_base_url
 
 
 class CryptoTests(SimpleTestCase):

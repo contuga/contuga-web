@@ -1,0 +1,176 @@
+{% load i18n %}
+<script type="text/javascript">
+  jQuery(function($) {
+    const $form = $('#askForm');
+    const $question = $('#askQuestion');
+    const $button = $form.find('button');
+    const $spinner = $form.find('.spinner-border');
+    const $answers = $('#askAnswers');
+    const primaryColor = '#254c7c';
+    const mutedColor = '#9b9a95';
+    const other = '{% trans "Other"|escapejs %}';
+
+    // Everything is added as text: titles come from a model, and names from
+    // whatever the user typed.
+    function element(tag, className, text) {
+      return $(`<${tag}>`).addClass(className).text(text || '');
+    }
+
+    function table(result) {
+      const $table = element('table', 'table table-sm');
+      const $head = $('<tr>').appendTo($('<thead>').appendTo($table));
+      const $body = $('<tbody>').appendTo($table);
+      result.columns.forEach((column) => $head.append(element('th', '', column).attr('scope', 'col')));
+      result.rows.forEach((row) => {
+        const $row = $('<tr>').appendTo($body);
+        row.forEach((cell) => $row.append(element('td', '', cell)));
+      });
+      return element('div', 'table-responsive').append($table);
+    }
+
+    function figure(result) {
+      const [, ...values] = result.rows[0];
+      const $figure = element('div', 'd-flex flex-wrap gap-5');
+      values.forEach((value, index) => {
+        const $value = $('<div>').appendTo($figure);
+        $value.append(element('div', 'small text-muted', result.columns[index + 1]));
+        $value.append(element('div', index ? 'fs-3 text-muted' : 'fs-2 fw-bold', value));
+      });
+      return $figure;
+    }
+
+    function colors(result) {
+      const compared = result.series.length === 2 && result.compared;
+      return result.series.map((series, index) => {
+        if (series.label === other || (compared && index)) {
+          return mutedColor;
+        }
+        return result.series.length === 1 || compared ? primaryColor : palette(index + 1)[index];
+      });
+    }
+
+    function draw(canvas, result) {
+      const pie = result.chart === 'pie';
+      const line = result.chart === 'line';
+      const stacked = result.chart === 'stacked_bar';
+      const seriesColors = colors(result);
+      const sliceColors = palette(result.labels.length).map(
+        (color, index) => (result.labels[index] === other ? mutedColor : color),
+      );
+      const amount = (value) => `${Number(value).toLocaleString()} ${result.unit}`.trim();
+
+      new Chart(canvas, {
+        type: pie ? 'pie' : line ? 'line' : 'bar',
+        data: {
+          labels: result.labels,
+          datasets: result.series.map((series, index) => ({
+            label: series.label,
+            data: series.data.map((value) => (value === null ? null : Number(value))),
+            backgroundColor: pie ? sliceColors : seriesColors[index],
+            ...(pie ? {} : {borderColor: seriesColors[index]}),
+          })),
+        },
+        options: {
+          animation: false,
+          maintainAspectRatio: false,
+          scales: pie ? {} : {
+            x: {stacked: stacked, grid: {display: false}},
+            y: {stacked: stacked, beginAtZero: true},
+          },
+          plugins: {
+            legend: {display: pie || result.series.length > 1, position: 'bottom'},
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  if (!pie) {
+                    return `${context.dataset.label}: ${amount(context.parsed.y)}`;
+                  }
+                  const total = context.dataset.data.reduce((sum, value) => sum + value, 0);
+                  const share = total ? Math.round(context.parsed / total * 100) : 0;
+                  return `${context.label}: ${amount(context.parsed)} (${share}%)`;
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    function showResult($card, result, title) {
+      if (result.chart === 'figure') {
+        $card.append(figure(result));
+      } else if (result.chart === 'table') {
+        $card.append(table(result));
+      } else {
+        const $chart = $('<div style="height: 340px"><canvas role="img"></canvas></div>').appendTo($card);
+        $chart.find('canvas').attr('aria-label', title);
+        draw($chart.find('canvas')[0], result);
+        const $details = $('<details class="mt-2">').appendTo($card);
+        $details.append(element('summary', 'small', '{% trans "Show as a table"|escapejs %}'), table(result));
+      }
+      result.notes.forEach((note) => $card.append(element('p', 'small text-muted mb-0 mt-2', note)));
+    }
+
+    function showAnswer(answer) {
+      const $card = element('div', 'card card-body mb-4 ask-answer').appendTo($answers);
+      $card.append(element('h2', 'h5', answer.title || answer.understood));
+      $card.append(element('p', 'small text-muted ask-understood', answer.understood));
+      if (!answer.results.length) {
+        $card.append(element('p', 'mb-0', '{% trans "No transactions match."|escapejs %}'));
+      }
+      answer.results.forEach((result) => showResult($card, result, answer.title || answer.understood));
+    }
+
+    function showMessage(kind, text) {
+      $answers.append(element('div', `alert alert-${kind}`, text).attr('role', 'alert'));
+    }
+
+    // The charts are already there, so a failure only costs the text.
+    function describe(figures) {
+      const $text = element('p', 'text-muted ask-text', '{% trans "Writing the answer…"|escapejs %}').appendTo($answers);
+      $.ajax({
+        url: $form.data('text-url'),
+        method: 'POST',
+        data: {csrfmiddlewaretoken: $form.find('[name=csrfmiddlewaretoken]').val(), figures: figures},
+        dataType: 'json',
+      }).done(function(response) {
+        $text.removeClass('text-muted').text(response.text);
+      }).fail(function(xhr) {
+        $text.addClass('small').text((xhr.responseJSON || {}).message || '{% trans "The answer could not be written."|escapejs %}');
+      });
+    }
+
+    $form.on('submit', function(event) {
+      event.preventDefault();
+      $button.prop('disabled', true);
+      $spinner.removeClass('d-none');
+      $.ajax({
+        url: $form.attr('action'),
+        method: 'POST',
+        data: $form.serialize(),
+        dataType: 'json',
+      }).done(function(response) {
+        $answers.empty();
+        response.answers.forEach(showAnswer);
+        if (response.figures) {
+          describe(response.figures);
+        }
+        if (response.message) {
+          showMessage('info', response.message);
+        }
+      }).fail(function(xhr) {
+        $answers.empty();
+        const message = (xhr.responseJSON || {}).message;
+        showMessage('danger', message || '{% trans "The question could not be answered. Please try again."|escapejs %}');
+      }).always(function() {
+        $button.prop('disabled', false);
+        $spinner.addClass('d-none');
+      });
+    });
+
+    $('#askExamples button').on('click', function() {
+      $question.val($(this).text());
+      $form.trigger('submit');
+    });
+  });
+</script>

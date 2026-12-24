@@ -4,10 +4,11 @@ from cryptography.fernet import Fernet
 from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 
+from contuga.contrib.ai import constants
+from contuga.contrib.ai.exceptions import InvalidCredentials, NotConfigured, RateLimited
 from contuga.mixins import TestMixin
 
-from .. import constants, services
-from ..exceptions import InvalidCredentials, NotConfigured, RateLimited
+from .. import services
 from ..extractors import get_extractor, get_extractor_for_credential
 from ..extractors.claude import ClaudeExtractor
 from ..extractors.fake import FakeExtractor

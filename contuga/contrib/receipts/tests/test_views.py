@@ -4,9 +4,9 @@ from unittest import mock
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from contuga.contrib.ai import constants
 from contuga.mixins import TestMixin
 
-from .. import constants
 from ..models import AIProviderCredential
 
 PUBLIC_ADDRINFO = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]

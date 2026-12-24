@@ -10,10 +10,11 @@ from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
-from . import exceptions
+from contuga.contrib.ai import exceptions
+from contuga.contrib.ai.rate_limit import hit_rate_limit
+
 from .documents import prepare_receipt
 from .extractors import get_extractor
-from .rate_limit import hit_rate_limit
 from .suggestions import build_form_suggestion, build_receipt_context
 
 logger = logging.getLogger("contuga.receipts")
@@ -29,7 +30,7 @@ STATUS_BY_ERROR = (
 def parse_receipt(user, uploaded_file):
     """Return ``{"fields": {...}, "warnings": [...]}`` for an uploaded receipt.
 
-    Raises ValidationError (bad upload) or a ReceiptError subclass. Every call
+    Raises ValidationError (bad upload) or an AIError subclass. Every call
     counts towards the user's rate limit.
     """
     if not hit_rate_limit("parse-rate", user, settings.RECEIPT_RATE_LIMIT):

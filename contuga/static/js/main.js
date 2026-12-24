@@ -4,6 +4,7 @@ const PALETTE = [
   '#6f42c1', '#20c997', '#8d6e63', '#17a2b8', '#9b9a95',
 ];
 
-function palette(count) {
+// The bundle is wrapped in a function, so page scripts only see what is on window.
+window.palette = function(count) {
   return Array.from({length: count}, (_, index) => PALETTE[index % PALETTE.length]);
-}
+};

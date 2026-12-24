@@ -4,9 +4,9 @@ from django.urls import reverse
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient, APITestCase
 
+from contuga.contrib.ai import constants
 from contuga.mixins import TestMixin
 
-from .. import constants
 from ..models import AIProviderCredential
 
 

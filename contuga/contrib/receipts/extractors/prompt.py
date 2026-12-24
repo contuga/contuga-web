@@ -6,9 +6,10 @@ import re
 from decimal import Decimal, InvalidOperation
 
 from django.utils.translation import get_language_info
-from django.utils.translation import gettext as _
 
-from ..exceptions import ExtractionFailed
+from contuga.contrib.ai.answers import invalid_answer, load_json_object, matches
+from contuga.contrib.ai.exceptions import ExtractionFailed
+
 from .base import ParsedReceipt
 
 MAX_DESCRIPTION_LENGTH = 120
@@ -248,110 +249,6 @@ def receipt_text_block(text):
 
 # --- Parsing ---------------------------------------------------------------
 
-_FENCE_RE = re.compile(r"```[a-zA-Z0-9_-]*\s*\n?(.*?)```", re.DOTALL)
-
-
-def _invalid():
-    return ExtractionFailed(_("The model's answer could not be read."))
-
-
-def _find_json_object(text):
-    decoder = json.JSONDecoder(parse_float=Decimal)
-    index = text.find("{")
-    while index != -1:
-        try:
-            value, _end = decoder.raw_decode(text, index)
-        except json.JSONDecodeError:
-            index = text.find("{", index + 1)
-            continue
-        if isinstance(value, dict):
-            return value
-        index = text.find("{", index + 1)
-    raise _invalid()
-
-
-_TYPES = {
-    "object": lambda v: isinstance(v, dict),
-    "array": lambda v: isinstance(v, list),
-    "string": lambda v: isinstance(v, str),
-    "number": lambda v: isinstance(v, (int, float, Decimal))
-    and not isinstance(v, bool),
-    "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
-    "boolean": lambda v: isinstance(v, bool),
-    "null": lambda v: v is None,
-}
-
-
-def _matches(value, schema):
-    """A small validator for the JSON Schema subset used in build_schema()."""
-    if "anyOf" in schema:
-        return any(_matches(value, option) for option in schema["anyOf"])
-
-    expected = schema.get("type")
-    if expected is not None:
-        types = expected if isinstance(expected, list) else [expected]
-        if not any(_TYPES[t](value) for t in types):
-            return False
-
-    if "enum" in schema and value not in schema["enum"]:
-        return False
-
-    if isinstance(value, list) and "items" in schema:
-        if not all(_matches(item, schema["items"]) for item in value):
-            return False
-
-    if isinstance(value, dict):
-        properties = schema.get("properties", {})
-        if any(key not in value for key in schema.get("required", ())):
-            return False
-        if schema.get("additionalProperties") is False and any(
-            key not in properties for key in value
-        ):
-            return False
-        for key, subschema in properties.items():
-            if key in value and not _matches(value[key], subschema):
-                return False
-    return True
-
-
-def validate(data, schema=RECEIPT_SCHEMA):
-    if not _matches(data, schema):
-        raise _invalid()
-    return data
-
-
-def load_json_object(text):
-    """The first JSON object in a model's answer, not validated.
-
-    Handles Markdown code fences and prose around the object.
-    """
-    if not isinstance(text, str) or not text.strip():
-        raise _invalid()
-
-    candidates = [match.group(1) for match in _FENCE_RE.finditer(text)]
-    candidates.append(text)
-
-    for candidate in candidates:
-        try:
-            return _find_json_object(candidate)
-        except ExtractionFailed:
-            continue
-    raise _invalid()
-
-
-def parse_json_payload(text, schema=RECEIPT_SCHEMA):
-    """Extract the first JSON object from a model's answer and validate it.
-
-    Models that can't be held to the schema sometimes leave out keys or add
-    their own, so missing properties are treated as null and unknown ones are
-    dropped before validation; the types are then checked strictly.
-    """
-    data = load_json_object(text)
-    properties = schema.get("properties", {})
-    data = {key: data.get(key) for key in properties}
-    return validate(data, schema)
-
-
 _PLAIN_NUMBER_RE = re.compile(r"\d+(\.\d+)?")
 _CURRENCY_RE = re.compile(r"^[A-Za-z]{3}$")
 
@@ -369,9 +266,9 @@ def _parse_total(value):
     try:
         total = Decimal(str(value))
     except (InvalidOperation, ValueError):
-        raise _invalid()
+        raise invalid_answer()
     if not total.is_finite():
-        raise _invalid()
+        raise invalid_answer()
     return total
 
 
@@ -381,11 +278,11 @@ def _parse_date(value):
         return None
     # Only the plain YYYY-MM-DD form; fromisoformat() also accepts others.
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
-        raise _invalid()
+        raise invalid_answer()
     try:
         return datetime.date.fromisoformat(value)
     except ValueError:
-        raise _invalid()
+        raise invalid_answer()
 
 
 def _parse_currency(value):
@@ -393,7 +290,7 @@ def _parse_currency(value):
     if not value:
         return None
     if not _CURRENCY_RE.match(value):
-        raise _invalid()
+        raise invalid_answer()
     return value.upper()
 
 
@@ -447,8 +344,8 @@ def to_parsed_receipt(data, schema=RECEIPT_SCHEMA):
             if _PLAIN_NUMBER_RE.fullmatch(value):
                 value = Decimal(value)
         try:
-            if not _matches(value, subschema):
-                raise _invalid()
+            if not matches(value, subschema):
+                raise invalid_answer()
             fields[name] = _PARSERS[name](value)
         except ExtractionFailed:
             unreadable.append(name)
@@ -456,7 +353,7 @@ def to_parsed_receipt(data, schema=RECEIPT_SCHEMA):
     if unreadable and not any(
         value for name, value in fields.items() if name != "confidence"
     ):
-        raise _invalid()
+        raise invalid_answer()
     return ParsedReceipt(**fields, unreadable=tuple(unreadable))
 
 

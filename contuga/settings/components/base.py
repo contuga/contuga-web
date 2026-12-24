@@ -171,7 +171,7 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {
-        "ReceiptProviderEnum": "contuga.contrib.receipts.constants.PROVIDER_CHOICES",
+        "ReceiptProviderEnum": "contuga.contrib.ai.constants.PROVIDER_CHOICES",
         "ImportStatusEnum": "contuga.contrib.imports.models.STATUS_CHOICES",
         "BudgetStatusEnum": "contuga.contrib.budgets.utils.STATUSES",
     },
@@ -179,6 +179,9 @@ SPECTACULAR_SETTINGS = {
 
 # (max uploads, window in seconds) per user for bank statement imports.
 IMPORT_RATE_LIMIT = (30, 3600)
+
+# (max questions, window in seconds) per user for asking about the statistics.
+ASK_RATE_LIMIT = (30, 3600)
 
 # (max attempts, window in seconds) per user for saving Trading 212 keys.
 TRADING212_CONNECT_RATE_LIMIT = (10, 3600)

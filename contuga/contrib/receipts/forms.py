@@ -2,7 +2,7 @@ from django import forms
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
-from . import constants
+from contuga.contrib.ai import constants
 
 
 class CredentialForm(forms.Form):

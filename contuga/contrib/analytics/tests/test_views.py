@@ -916,6 +916,7 @@ class AnalyticsTabsTestCase(TestCase, TestMixin):
                 ("Accounts", False),
                 ("Largest expenditures", False),
                 ("Recurring", False),
+                ("Ask", False),
             ],
         )
         self.assertEqual(tabs[2]["url"], "?report_unit=days&tab=accounts")

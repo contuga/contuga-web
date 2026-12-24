@@ -71,7 +71,8 @@ PIPELINE = {
                 "vendor/tagify/dist/tagify.min.js",
                 "js/main.js",
             ),
-            "output_filename": "js/main.js",
+            # Not the name of a source: collecting again would bundle the old bundle.
+            "output_filename": "js/bundle.js",
         }
     },
     "COMPILERS": ("pipeline.compilers.sass.SASSCompiler",),

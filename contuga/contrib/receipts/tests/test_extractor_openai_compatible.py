@@ -9,9 +9,15 @@ import openai
 from django.core.cache import cache
 from django.test import SimpleTestCase, override_settings
 
+from contuga.contrib.ai.exceptions import (
+    ExtractionFailed,
+    InvalidCredentials,
+    RateLimited,
+)
+from contuga.contrib.ai.providers import openai_compatible
+
+from .. import documents
 from ..documents import ReceiptInput
-from ..exceptions import ExtractionFailed, InvalidCredentials, RateLimited
-from ..extractors import openai_compatible
 from ..extractors.openai_compatible import OpenAICompatibleExtractor
 from ..extractors.prompt import RECEIPT_SCHEMA, SYSTEM_PROMPT, build_schema
 from .helpers import make_pdf_bytes
@@ -410,7 +416,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
 
     def test_logs_contain_no_key_or_body(self, getaddrinfo):
         extractor = self.extractor(error(401, f"Incorrect API key provided: {API_KEY}"))
-        with self.assertLogs("contuga.receipts", "WARNING") as logs:
+        with self.assertLogs("contuga.ai", "WARNING") as logs:
             with self.assertRaises(InvalidCredentials):
                 extractor.extract(JPEG_INPUT, CONTEXT)
         output = "\n".join(logs.output)
@@ -490,9 +496,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
     def test_unrenderable_pdf_without_text_asks_for_a_photo(self, getaddrinfo):
         receipt = ReceiptInput(kind="pdf", data=make_pdf_bytes(lines=()))
         extractor = self.extractor()
-        with mock.patch.object(
-            openai_compatible.documents, "render_pdf_pages", return_value=[]
-        ):
+        with mock.patch.object(documents, "render_pdf_pages", return_value=[]):
             with self.assertRaises(ExtractionFailed) as cm:
                 extractor.extract(receipt, CONTEXT)
         self.assertIn("photo or a screenshot", str(cm.exception))
@@ -501,9 +505,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
     def test_whitespace_only_text_layer_falls_back_to_page_images(self, getaddrinfo):
         receipt = ReceiptInput(kind="pdf", data=make_pdf_bytes())
         extractor = self.extractor(completion(json.dumps(RECEIPT_JSON)))
-        with mock.patch.object(
-            openai_compatible.documents, "extract_pdf_text", return_value=" \n\t "
-        ):
+        with mock.patch.object(documents, "extract_pdf_text", return_value=" \n\t "):
             extractor.extract(receipt, CONTEXT)
 
         _, page = self.transport.json_bodies()[0]["messages"][1]["content"]

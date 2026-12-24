@@ -8,7 +8,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
-from contuga.contrib.receipts.exceptions import ExtractionFailed
+from contuga.contrib.ai.exceptions import ExtractionFailed
 from contuga.mixins import TestMixin
 
 from .. import summary, utils
@@ -38,13 +38,13 @@ class SummaryTestCase(TestCase, TestMixin):
         self.url = reverse("analytics:summary")
 
     def enable(self, enabled=True):
-        self.user.settings.analytics_summary = enabled
+        self.user.settings.analytics_ai = enabled
         self.user.settings.save()
 
     def answering(self, text):
         extractor = mock.Mock()
         extractor.answer.return_value = json.dumps({"summary": text})
-        return mock.patch.object(summary, "get_extractor", return_value=extractor)
+        return mock.patch.object(summary, "get_provider", return_value=extractor)
 
     def post(self, **data):
         return self.client.post(self.url, {**PERIOD, "report_unit": "months", **data})
@@ -67,10 +67,10 @@ class FiguresTestCase(SummaryTestCase):
         self.assertEqual(category["change_percent"], "20.0")
 
     def test_sends_no_transactions_or_accounts(self):
-        with self.answering("Fine.") as get_extractor:
+        with self.answering("Fine.") as get_provider:
             self.post()
 
-        _system, prompt, _schema, _name = get_extractor.return_value.answer.call_args[0]
+        _system, prompt, _schema, _name = get_provider.return_value.answer.call_args[0]
         self.assertIn("Groceries", prompt)
         self.assertNotIn("Secret", prompt)
 
@@ -88,23 +88,23 @@ class SummaryViewTestCase(SummaryTestCase):
 
     def test_off_by_default(self):
         self.assertFalse(
-            self.create_user(email="new@example.com").settings.analytics_summary
+            self.create_user(email="new@example.com").settings.analytics_ai
         )
 
     def test_nothing_is_sent_when_it_is_off(self):
         self.enable(False)
-        with self.answering("Fine.") as get_extractor:
+        with self.answering("Fine.") as get_provider:
             response = self.post()
 
         self.assertEqual(response.status_code, 404)
-        get_extractor.assert_not_called()
+        get_provider.assert_not_called()
 
     def test_opening_the_page_only_shows_the_button(self):
-        with self.answering("Fine.") as get_extractor:
+        with self.answering("Fine.") as get_provider:
             response = self.client.get(reverse("analytics:list"), PERIOD)
         self.assertContains(response, 'id="summaryForm"')
         self.assertContains(response, 'name="start_date" value="2025-03-01"')
-        get_extractor.assert_not_called()
+        get_provider.assert_not_called()
 
         response = self.client.get(
             reverse("analytics:list"), {**PERIOD, "tab": "spending"}
@@ -121,7 +121,7 @@ class SummaryViewTestCase(SummaryTestCase):
 
     def test_provider_errors(self):
         with mock.patch.object(
-            summary, "get_extractor", side_effect=ExtractionFailed("Broken.")
+            summary, "get_provider", side_effect=ExtractionFailed("Broken.")
         ):
             response = self.post()
 

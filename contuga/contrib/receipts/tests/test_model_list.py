@@ -12,22 +12,22 @@ from django.utils import timezone
 from google.genai import errors as genai_errors
 from google.genai import types
 
-from contuga.mixins import TestMixin
-
-from .. import constants
-from ..exceptions import (
+from contuga.contrib.ai import constants
+from contuga.contrib.ai.exceptions import (
+    AIError,
     ExtractionFailed,
     InvalidCredentials,
     NotConfigured,
     RateLimited,
-    ReceiptError,
 )
-from ..extractors import FakeExtractor
+from contuga.contrib.ai.rate_limit import hit_rate_limit
+from contuga.mixins import TestMixin
+
 from ..extractors.claude import ClaudeExtractor
+from ..extractors.fake import FakeExtractor
 from ..extractors.gemini import GeminiExtractor
 from ..extractors.openai_compatible import OpenAICompatibleExtractor
 from ..models import AIProviderCredential
-from ..rate_limit import hit_rate_limit
 from ..views import MAX_API_KEY_LENGTH
 from .utils import API_KEY, FakeTransport, json_response
 
@@ -128,7 +128,7 @@ class ClaudeListModelsTests(SimpleTestCase):
 @override_settings(RECEIPT_DEFAULT_MODELS=DEFAULTS)
 class GeminiListModelsTests(SimpleTestCase):
     def setUp(self):
-        patcher = mock.patch("contuga.contrib.receipts.extractors.gemini.genai.Client")
+        patcher = mock.patch("contuga.contrib.ai.providers.gemini.genai.Client")
         self.client_class = patcher.start()
         self.addCleanup(patcher.stop)
         self.list = self.client_class.return_value.models.list
@@ -345,7 +345,7 @@ class ModelListViewTests(TestCase, TestMixin):
                 self.assertEqual(response.json(), {"error": str(error)})
 
     def test_unclassified_receipt_error_is_a_generic_502(self):
-        self.extractor.list_models.side_effect = ReceiptError("internal detail")
+        self.extractor.list_models.side_effect = AIError("internal detail")
         response = self.client.post(self.url, {"api_key": "k"})
         self.assertEqual(response.status_code, 502)
         self.assertEqual(
@@ -429,7 +429,7 @@ class ModelListViewTests(TestCase, TestMixin):
 
     def test_key_not_logged(self):
         self.extractor.list_models.side_effect = ExtractionFailed("failed")
-        with self.assertNoLogs("contuga.receipts", level="DEBUG"):
+        with self.assertNoLogs("contuga", level="DEBUG"):
             self.client.post(self.url, {"api_key": "sk-typed-1"})
 
 

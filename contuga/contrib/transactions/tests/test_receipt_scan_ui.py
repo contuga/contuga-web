@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from contuga.contrib.receipts import constants as receipt_constants
+from contuga.contrib.ai import constants as ai_constants
 from contuga.contrib.receipts.models import AIProviderCredential
 from contuga.contrib.settings.models import Settings
 from contuga.mixins import TestMixin
@@ -21,10 +21,10 @@ class ReceiptScanUITests(TestCase, TestMixin):
 
     def enable_provider(self):
         AIProviderCredential.objects.create(
-            user=self.user, provider=receipt_constants.CLAUDE
+            user=self.user, provider=ai_constants.CLAUDE
         )
         Settings.objects.filter(user=self.user).update(
-            receipt_provider=receipt_constants.CLAUDE
+            receipt_provider=ai_constants.CLAUDE
         )
 
     def pages(self):

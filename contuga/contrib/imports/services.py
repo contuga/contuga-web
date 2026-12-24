@@ -9,10 +9,10 @@ from django.db import transaction as db_transaction
 from django.utils import timezone
 
 from contuga.contrib.accounts.signals import recalculate_balances
+from contuga.contrib.ai.rate_limit import hit_rate_limit
 from contuga.contrib.categories import constants as category_constants
 from contuga.contrib.categories import rules
 from contuga.contrib.categories.models import Category, CategoryRule
-from contuga.contrib.receipts.rate_limit import hit_rate_limit
 from contuga.contrib.tags.models import Tag
 from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
 from contuga.contrib.transactions.models import Transaction

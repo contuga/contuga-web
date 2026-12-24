@@ -8,7 +8,7 @@ from django.urls import reverse_lazy
 from django.utils.translation import gettext as _
 from django.views import generic
 
-from contuga.contrib.receipts.rate_limit import hit_rate_limit
+from contuga.contrib.ai.rate_limit import hit_rate_limit
 
 from . import forms, services
 from .client import RateLimited, Trading212Error

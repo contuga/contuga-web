@@ -7,12 +7,13 @@ from django.test import SimpleTestCase, override_settings
 from google.genai import errors as genai_errors
 from google.genai import types
 
-from ..exceptions import (
+from contuga.contrib.ai.exceptions import (
     ExtractionFailed,
     InvalidCredentials,
     NotConfigured,
     RateLimited,
 )
+
 from ..extractors.gemini import GeminiExtractor
 from ..extractors.prompt import RECEIPT_SCHEMA, SYSTEM_PROMPT, build_schema
 from .utils import (
@@ -70,7 +71,7 @@ def api_error(code, status, message="Something went wrong", details=None):
 @override_settings(RECEIPT_DEFAULT_MODELS={"gemini": "gemini-3.5-flash-lite"})
 class GeminiExtractorTests(SimpleTestCase):
     def setUp(self):
-        patcher = mock.patch("contuga.contrib.receipts.extractors.gemini.genai.Client")
+        patcher = mock.patch("contuga.contrib.ai.providers.gemini.genai.Client")
         self.client_class = patcher.start()
         self.addCleanup(patcher.stop)
         self.generate = self.client_class.return_value.models.generate_content
@@ -248,7 +249,7 @@ class GeminiExtractorTests(SimpleTestCase):
         self.generate.side_effect = api_error(
             401, "UNAUTHENTICATED", f"bad key {API_KEY}"
         )
-        with self.assertLogs("contuga.receipts", "WARNING") as logs:
+        with self.assertLogs("contuga.ai", "WARNING") as logs:
             with self.assertRaises(InvalidCredentials):
                 self.extract()
         output = "\n".join(logs.output)

@@ -59,6 +59,16 @@ eToro is connected the same way, with a public API key and a user key that only 
 
 Portfolios without an API, such as bonds, are kept by hand: trades, payments and current prices are entered on the portfolio's page. Trades of either kind, and payments entered by hand, are booked as transactions in the portfolio's account in their currency. The analytics page (also under `/api/investment-analytics/`) reports in the base currency, and its sales and payments reports export to CSV with each day's rate, for a tax return. With an AI provider set up for receipts, the instrument page can suggest a sector, and the allocation tab links to a page that suggests all the missing ones.
 
+### Questions about the statistics
+
+With an AI provider set up and "AI in statistics" turned on in Settings, the Ask tab in Statistics answers questions with charts and tables. The provider gets the question and the names of the user's categories, tags and accounts, and answers with a description of an analysis; Contuga checks it and calculates the figures itself. The provider then gets the totals to put them into words, and a text with numbers that aren't among them is left out. Single transactions and their descriptions are never sent.
+
+To see how well a provider and model understand questions, run a set of samples about made-up categories. It uses that user's API key and sends about 40 requests:
+
+```
+poetry run ./manage.py try_questions --user you@example.com
+```
+
 ### Tests
 
 ```

@@ -1,0 +1,30 @@
+{% load i18n %}
+<section class="row pt-3">
+  <div class="col-12 col-md-10 offset-md-1">
+    {% if ask_enabled %}
+      <form method="POST" action="{% url 'analytics:ask' %}" id="askForm" data-text-url="{% url 'analytics:ask-text' %}">
+        {% csrf_token %}
+        <label for="askQuestion" class="form-label">{% trans "Ask about your income and spending" %}</label>
+        <div class="input-group">
+          <input type="text" class="form-control" id="askQuestion" name="question" maxlength="{{ ask_max_length }}" autocomplete="off" required>
+          <button type="submit" class="btn btn-primary">
+            <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+            {% trans "Ask" %}
+          </button>
+        </div>
+        <div class="form-text">{% trans "Your question, the names of your categories, tags and accounts, and the totals in the answer are sent to the AI provider in your settings. Single transactions and their descriptions are not. The figures are calculated here." %}</div>
+      </form>
+      <div class="d-flex flex-wrap gap-2 mt-3" id="askExamples">
+        {% for example in ask_examples %}
+          <button type="button" class="btn btn-outline-secondary btn-sm">{{ example }}</button>
+        {% endfor %}
+      </div>
+      <div id="askAnswers" class="mt-4" aria-live="polite"></div>
+    {% else %}
+      <p id="askDisabled">
+        {% url 'settings:update' as settings_url %}
+        {% blocktrans %}Ask questions about your income and spending and get charts. To use this, set up an AI provider and turn on “AI in statistics” in your <a href="{{ settings_url }}">settings</a>.{% endblocktrans %}
+      </p>
+    {% endif %}
+  </div>
+</section>

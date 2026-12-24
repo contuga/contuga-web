@@ -8,8 +8,8 @@ from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 
 from contuga.contrib.accounts.models import Account
+from contuga.contrib.ai import constants as ai_constants
 from contuga.contrib.categories.models import Category
-from contuga.contrib.receipts import constants as receipt_constants
 
 from . import constants
 
@@ -82,7 +82,7 @@ class Settings(models.Model):
     receipt_provider = models.CharField(
         _("Receipt scanning provider"),
         max_length=32,
-        choices=receipt_constants.PROVIDER_CHOICES,
+        choices=ai_constants.PROVIDER_CHOICES,
         blank=True,
         help_text=_("Leave empty to disable receipt scanning."),
     )
@@ -118,13 +118,14 @@ class Settings(models.Model):
             max_length=RECEIPT_INSTRUCTIONS_MAX_LENGTH,
         ),
     )
-    analytics_summary = models.BooleanField(
-        _("Written summaries in statistics"),
+    analytics_ai = models.BooleanField(
+        _("AI in statistics"),
         default=False,
         help_text=_(
-            "Adds a button that asks your AI provider to describe the chosen "
-            "period. It is sent your totals and the names and amounts of your "
-            "largest spending categories, only when you press the button."
+            "Ask questions about your statistics and get charts, or have a period "
+            "described in words. Your AI provider is then sent your questions, the "
+            "names of your categories, tags and accounts, and totals. It is never "
+            "sent single transactions or balances."
         ),
     )
     dividend_tax_rate = models.DecimalField(

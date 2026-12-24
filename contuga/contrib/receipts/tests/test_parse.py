@@ -9,11 +9,11 @@ from django.utils import timezone, translation
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
+from contuga.contrib.ai import exceptions
 from contuga.contrib.settings.models import Settings
 from contuga.contrib.transactions.models import Transaction
 from contuga.mixins import TestMixin
 
-from .. import exceptions
 from ..extractors.fake import FAKE_DESCRIPTION, FakeExtractor
 from ..suggestions import get_category_choices
 from .helpers import (

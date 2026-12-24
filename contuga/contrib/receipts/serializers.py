@@ -1,7 +1,9 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from . import constants, models, services
+from contuga.contrib.ai import constants
+
+from . import models, services
 
 
 class AIProviderCredentialSerializer(serializers.ModelSerializer):

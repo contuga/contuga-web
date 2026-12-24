@@ -5,9 +5,8 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from contuga import crypto
+from contuga.contrib.ai import constants
 from contuga.models import TimestampModel
-
-from . import constants
 
 
 class AIProviderCredential(TimestampModel):

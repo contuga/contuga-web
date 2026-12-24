@@ -9,8 +9,8 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
+from contuga.contrib.ai import constants as ai_constants
 from contuga.contrib.categories import constants as category_constants
-from contuga.contrib.receipts import constants as receipt_constants
 from contuga.contrib.receipts.extractors import fake
 from contuga.contrib.receipts.models import AIProviderCredential
 from contuga.contrib.receipts.tests.helpers import (
@@ -66,10 +66,10 @@ class SeleniumTestCase(
         )
 
         AIProviderCredential.objects.create(
-            user=self.user, provider=receipt_constants.CLAUDE
+            user=self.user, provider=ai_constants.CLAUDE
         )
         user_settings = self.user.settings
-        user_settings.receipt_provider = receipt_constants.CLAUDE
+        user_settings.receipt_provider = ai_constants.CLAUDE
         user_settings.default_account = self.account
         user_settings.default_expenditures_category = self.category
         user_settings.save()

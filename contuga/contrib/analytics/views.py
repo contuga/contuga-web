@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.contrib.auth import mixins
+from django.core.signing import BadSignature
 from django.http import Http404, JsonResponse
 from django.utils.formats import number_format
 from django.utils.translation import gettext as _
@@ -10,14 +11,17 @@ from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from contuga.contrib.ai.exceptions import AIError
 from contuga.contrib.pages import constants as page_constants
 from contuga.contrib.pages.models import Page
-from contuga.contrib.receipts.exceptions import ReceiptError
 from contuga.contrib.receipts.parsing import error_payload
 
 from . import api_parameters, constants, export
 from . import summary as period_summary
 from . import utils
+from .ask import services as ask_services
+from .ask import text as ask_text
+from .ask.query import CannotAnswer
 from .forms import ReportsFilterForm
 from .serializers import (
     OverviewSerializer,
@@ -153,6 +157,7 @@ SPENDING_TAB = "spending"
 ACCOUNTS_TAB = "accounts"
 LARGEST_TAB = "largest"
 RECURRING_TAB = "recurring"
+ASK_TAB = "ask"
 
 TAB_SECTIONS = {
     OVERVIEW_TAB: frozenset({overview_utils.BUDGETS, overview_utils.CONVERTED}),
@@ -161,6 +166,8 @@ TAB_SECTIONS = {
     LARGEST_TAB: frozenset({overview_utils.LARGEST}),
     # Recurring payments come from their own query, not the overview.
     RECURRING_TAB: None,
+    # Nothing is calculated until a question is asked.
+    ASK_TAB: None,
 }
 
 
@@ -199,6 +206,7 @@ class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
             ACCOUNTS_TAB: _("Accounts"),
             LARGEST_TAB: _("Largest expenditures"),
             RECURRING_TAB: _("Recurring"),
+            ASK_TAB: _("Ask"),
         }
         query = self.request.GET.copy()
         tabs = []
@@ -242,6 +250,15 @@ class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
         if tab == RECURRING_TAB:
             end_date = form.cleaned_data.get("end_date") if valid else None
             context["recurring"] = recurring_payments(user, end_date)
+        elif tab == ASK_TAB:
+            context["ask_enabled"] = period_summary.is_enabled(user)
+            context["ask_max_length"] = ask_services.MAX_QUESTION_LENGTH
+            context["ask_examples"] = [
+                _("How much did I spend each month this year?"),
+                _("What share of my spending is each category?"),
+                _("Compare my spending by category with last year"),
+                _("What were my ten largest expenditures this year?"),
+            ]
         elif not (tab == ACCOUNTS_TAB and category):
             sections = TAB_SECTIONS[tab]
             if valid:
@@ -271,6 +288,8 @@ class AnalyticsView(mixins.LoginRequiredMixin, TemplateView):
             context["has_data"] = bool(context["recurring"]["payments"])
         elif tab == ACCOUNTS_TAB:
             context["has_data"] = bool(reports)
+        elif tab == ASK_TAB:
+            context["has_data"] = True
         else:
             context["has_data"] = "overview" in context
         if tab in (LARGEST_TAB, RECURRING_TAB):
@@ -296,7 +315,7 @@ class SummaryView(mixins.LoginRequiredMixin, View):
     http_method_names = ["post"]
 
     def post(self, request):
-        if not request.user.settings.analytics_summary:
+        if not request.user.settings.analytics_ai:
             raise Http404
 
         form = ReportsFilterForm(request.user, request.POST)
@@ -309,10 +328,54 @@ class SummaryView(mixins.LoginRequiredMixin, View):
             return JsonResponse({"message": _("No data")}, status=400)
         try:
             text = period_summary.write(request.user, overview)
-        except ReceiptError as error:
+        except AIError as error:
             status, body = error_payload(error)
             return JsonResponse(body, status=status)
         return JsonResponse({"summary": text})
+
+
+class AskView(mixins.LoginRequiredMixin, View):
+    """Charts and tables that answer a question about the user's transactions."""
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        if not request.user.settings.analytics_ai:
+            raise Http404
+
+        question = " ".join(request.POST.get("question", "").split())
+        if not question:
+            return JsonResponse({"message": _("Enter a question.")}, status=400)
+        if len(question) > ask_services.MAX_QUESTION_LENGTH:
+            return JsonResponse({"message": _("The question is too long.")}, status=400)
+        try:
+            answer = ask_services.ask(request.user, question)
+        except CannotAnswer as reason:
+            return JsonResponse({"answers": [], "message": str(reason)})
+        except AIError as error:
+            status, body = error_payload(error)
+            return JsonResponse(body, status=status)
+        return JsonResponse(answer)
+
+
+class AskTextView(mixins.LoginRequiredMixin, View):
+    """Puts an answer into words. Separate from AskView, so that the charts
+    don't wait for it and stay when it fails."""
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        if not request.user.settings.analytics_ai:
+            raise Http404
+
+        try:
+            text = ask_text.write(request.user, request.POST.get("figures", ""))
+        except BadSignature:
+            return JsonResponse({"message": _("Ask the question again.")}, status=400)
+        except AIError as error:
+            status, body = error_payload(error)
+            return JsonResponse(body, status=status)
+        return JsonResponse({"text": text})
 
 
 class AnalyticsViewSet(viewsets.ViewSet):

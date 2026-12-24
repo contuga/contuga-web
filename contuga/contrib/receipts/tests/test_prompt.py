@@ -5,18 +5,19 @@ from decimal import Decimal
 
 from django.test import SimpleTestCase
 
-from ..exceptions import ExtractionFailed
+from contuga.contrib.ai import answers
+from contuga.contrib.ai.answers import validate
+from contuga.contrib.ai.exceptions import ExtractionFailed
+
 from ..extractors.base import ParsedReceipt, ReceiptContext
 from ..extractors.prompt import (
     RECEIPT_SCHEMA,
     SYSTEM_PROMPT,
     build_schema,
     build_user_prompt,
-    parse_json_payload,
     parse_receipt_text,
     schema_for,
     to_parsed_receipt,
-    validate,
 )
 from .utils import CONTEXT
 
@@ -35,6 +36,10 @@ VALID = {
 
 def payload(**overrides):
     return {**VALID, **overrides}
+
+
+def parse_json_payload(text, schema=RECEIPT_SCHEMA):
+    return answers.parse_json_payload(text, schema)
 
 
 class SystemPromptTests(SimpleTestCase):

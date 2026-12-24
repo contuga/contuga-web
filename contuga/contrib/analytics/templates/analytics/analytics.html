@@ -14,6 +14,7 @@
       </div>
     </header>
 
+    {% if tab != "ask" %}
     <div class="container-fluid">
       <section class="row form">
         <div class="col-12 col-md-11 offset-md-1">
@@ -48,6 +49,7 @@
         </div>
       </section>
     </div>
+    {% endif %}
     <div class="container-fluid">
       {# One row that scrolls sideways on phones instead of wrapping. #}
       <ul class="nav nav-tabs analytics-tabs flex-nowrap overflow-auto justify-content-md-center" role="tablist">
@@ -57,7 +59,7 @@
           </li>
         {% endfor %}
       </ul>
-      {% if tab != "accounts" and form.category.value %}
+      {% if tab != "accounts" and tab != "ask" and form.category.value %}
         <p class="text-muted small text-center mt-2 category-filter-note">
           {% trans "The category filter applies to the Accounts tab." %}
         </p>
@@ -71,6 +73,8 @@
           {% include "analytics/tabs/spending.html" %}
         {% elif tab == "accounts" %}
           {% include "analytics/tabs/accounts.html" %}
+        {% elif tab == "ask" %}
+          {% include "analytics/tabs/ask.html" %}
         {% elif tab == "recurring" %}
           {% include "analytics/tabs/recurring.html" %}
         {% else %}
@@ -103,6 +107,9 @@
       }
     })();
   </script>
+  {% if ask_enabled %}
+    {% include "analytics/includes/ask_script.html" %}
+  {% endif %}
   {% if summary_enabled %}
     <script type="text/javascript">
       jQuery(function($) {

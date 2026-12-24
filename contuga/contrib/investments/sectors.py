@@ -5,10 +5,10 @@ from django.conf import settings
 from django.utils import translation
 from django.utils.translation import gettext as _
 
-from contuga.contrib.receipts import exceptions
-from contuga.contrib.receipts.extractors import get_extractor
-from contuga.contrib.receipts.extractors.prompt import load_json_object
-from contuga.contrib.receipts.rate_limit import hit_rate_limit
+from contuga.contrib.ai import exceptions
+from contuga.contrib.ai.answers import load_json_object
+from contuga.contrib.ai.providers import get_provider
+from contuga.contrib.ai.rate_limit import hit_rate_limit
 
 from . import constants
 
@@ -64,14 +64,14 @@ def build_prompt(instruments):
 
 def suggest(user, instruments):
     """{instrument: sector number or None}. An answer that isn't a sector
-    counts as none, unless they all are. Raises a ReceiptError then, and when
+    counts as none, unless they all are. Raises an AIError then, and when
     the provider isn't set up or fails, as receipt scanning does."""
     if not hit_rate_limit("sector-rate", user, settings.RECEIPT_RATE_LIMIT):
         raise exceptions.RateLimited(_("Too many requests. Try again later."))
 
     instruments = list(instruments)
     schema = build_schema(len(instruments))
-    text = get_extractor(user).answer(
+    text = get_provider(user).answer(
         SYSTEM_PROMPT, build_prompt(instruments), schema, SCHEMA_NAME
     )
     answers = load_json_object(text)

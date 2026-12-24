@@ -4,7 +4,7 @@ from django.urls import reverse
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
-from contuga.contrib.receipts import constants as receipt_constants
+from contuga.contrib.ai import constants as ai_constants
 from contuga.contrib.receipts.models import AIProviderCredential
 from contuga.mixins import TestMixin
 
@@ -152,20 +152,20 @@ class ReceiptSettingsApiTests(ReceiptSettingsTestBase):
 
     def test_patch_provider_with_a_key(self):
         AIProviderCredential.objects.create(
-            user=self.user, provider=receipt_constants.CLAUDE
+            user=self.user, provider=ai_constants.CLAUDE
         )
 
         response = self.api.patch(
-            self.api_url, {"receipt_provider": receipt_constants.CLAUDE}, format="json"
+            self.api_url, {"receipt_provider": ai_constants.CLAUDE}, format="json"
         )
 
         self.assertEqual(response.status_code, 200)
         self.settings.refresh_from_db()
-        self.assertEqual(self.settings.receipt_provider, receipt_constants.CLAUDE)
+        self.assertEqual(self.settings.receipt_provider, ai_constants.CLAUDE)
 
     def test_patch_provider_without_a_key(self):
         response = self.api.patch(
-            self.api_url, {"receipt_provider": receipt_constants.CLAUDE}, format="json"
+            self.api_url, {"receipt_provider": ai_constants.CLAUDE}, format="json"
         )
 
         self.assertEqual(response.status_code, 400)

@@ -3,8 +3,8 @@ from django.http import HttpResponseRedirect
 from django.views import generic
 from rest_framework import permissions, viewsets
 
+from contuga.contrib.ai import constants as ai_constants
 from contuga.contrib.categories import constants as category_constants
-from contuga.contrib.receipts import constants as receipt_constants
 
 from . import models, serializers
 
@@ -31,7 +31,7 @@ class SettingsDetailView(
         }
         context["receipt_providers"] = [
             {"value": value, "label": label, "credential": credentials.get(value)}
-            for value, label in receipt_constants.PROVIDER_CHOICES
+            for value, label in ai_constants.PROVIDER_CHOICES
         ]
         return context
 
@@ -52,7 +52,7 @@ class SettingsUpdateView(
         "receipt_fill_category",
         "receipt_fill_tags",
         "receipt_instructions",
-        "analytics_summary",
+        "analytics_ai",
         "dividend_tax_rate",
         "sale_tax_rate",
     )

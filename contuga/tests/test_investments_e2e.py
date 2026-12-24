@@ -134,7 +134,11 @@ class InvestmentsTestCase(
         self.click_and_wait_for_next_page(
             self.selenium.find_element(By.LINK_TEXT, "Allocation")
         )
-        self.assertTrue(self.find("#valueBySectorChart").is_displayed())
+        self.assertTrue(
+            self.selenium.execute_script(
+                "return Boolean(Chart.getChart('valueBySectorChart'))"
+            )
+        )
 
         self.click_and_wait_for_next_page(
             self.selenium.find_element(By.LINK_TEXT, "Sales report")

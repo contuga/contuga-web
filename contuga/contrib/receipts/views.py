@@ -16,10 +16,12 @@ from rest_framework import permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from . import constants, exceptions, forms, models, serializers, services
+from contuga.contrib.ai import constants, exceptions
+from contuga.contrib.ai.rate_limit import hit_rate_limit
+from contuga.contrib.ai.url_safety import validate_base_url
+
+from . import forms, models, serializers, services
 from .extractors import get_extractor_for_credential
-from .rate_limit import hit_rate_limit
-from .url_safety import validate_base_url
 
 logger = logging.getLogger("contuga.receipts")
 
@@ -182,7 +184,7 @@ class ModelListView(mixins.LoginRequiredMixin, ProviderMixin, generic.View):
             try:
                 extractor = get_extractor_for_credential(credential)
                 models_list = extractor.list_models()
-            except exceptions.ReceiptError as e:
+            except exceptions.AIError as e:
                 for error_class, status in self.STATUS_BY_ERROR:
                     if isinstance(e, error_class):
                         return self._error(e, status)

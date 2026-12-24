@@ -6,8 +6,8 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 
+from contuga.contrib.ai.exceptions import AIError
 from contuga.contrib.receipts.documents import prepare_receipt
-from contuga.contrib.receipts.exceptions import ReceiptError
 from contuga.contrib.receipts.extractors import get_extractor
 from contuga.contrib.receipts.suggestions import (
     build_form_suggestion,
@@ -54,7 +54,7 @@ class Command(BaseCommand):
             extractor = get_extractor(account)
             self.stderr.write(f"Using {extractor!r} for a {receipt.kind} receipt")
             parsed = extractor.extract(receipt, build_receipt_context(account))
-        except ReceiptError as e:
+        except AIError as e:
             raise CommandError(f"{type(e).__name__}: {e}")
 
         suggestion = build_form_suggestion(account, parsed)

@@ -8,13 +8,14 @@ import anthropic
 import httpx2
 from django.test import SimpleTestCase, override_settings
 
-from ..documents import ReceiptInput
-from ..exceptions import (
+from contuga.contrib.ai.exceptions import (
     ExtractionFailed,
     InvalidCredentials,
     NotConfigured,
     RateLimited,
 )
+
+from ..documents import ReceiptInput
 from ..extractors.claude import ClaudeExtractor
 from ..extractors.prompt import RECEIPT_SCHEMA, SYSTEM_PROMPT, build_schema
 from .utils import (
@@ -288,7 +289,7 @@ class ClaudeExtractorTests(SimpleTestCase):
         extractor = self.extractor(
             error(401, "authentication_error", f"bad key {API_KEY}")
         )
-        with self.assertLogs("contuga.receipts", "WARNING") as logs:
+        with self.assertLogs("contuga.ai", "WARNING") as logs:
             with self.assertRaises(InvalidCredentials):
                 extractor.extract(JPEG_INPUT, CONTEXT)
         output = "\n".join(logs.output)

@@ -1,5 +1,5 @@
-from . import constants
-from .exceptions import NotConfigured
+from contuga.contrib.ai import constants
+from contuga.contrib.ai.exceptions import NotConfigured
 
 
 def _verify_with_extractor(credential):
@@ -14,7 +14,7 @@ def get_verifier(provider):
 
     The verifier makes a minimal real request through the provider's
     extractor (or the FakeExtractor when RECEIPT_EXTRACTOR_OVERRIDE="fake")
-    and raises a ReceiptError if the credential doesn't work.
+    and raises an AIError if the credential doesn't work.
     """
     if provider not in constants.PROVIDERS:
         return None
@@ -22,7 +22,7 @@ def get_verifier(provider):
 
 
 def verify_credential(credential):
-    """Raise a ReceiptError if the credential does not work."""
+    """Raise an AIError if the credential does not work."""
     verifier = get_verifier(credential.provider)
     if verifier is None:
         raise NotConfigured("Unknown provider.")

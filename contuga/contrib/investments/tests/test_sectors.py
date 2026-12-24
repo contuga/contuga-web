@@ -5,12 +5,12 @@ from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.utils import translation
 
-from contuga.contrib.receipts.exceptions import (
+from contuga.contrib.ai.exceptions import (
     ExtractionFailed,
     NotConfigured,
     RateLimited,
 )
-from contuga.contrib.receipts.extractors import is_available
+from contuga.contrib.ai.providers import is_available
 from contuga.mixins import TestMixin
 
 from .. import constants, sectors, views
@@ -29,7 +29,7 @@ class SectorsTestCase(TestCase, TestMixin, InvestmentsMixin):
     def answering(self, answer):
         extractor = mock.Mock()
         extractor.answer.return_value = json.dumps(answer)
-        return mock.patch.object(sectors, "get_extractor", return_value=extractor)
+        return mock.patch.object(sectors, "get_provider", return_value=extractor)
 
 
 class PromptTestCase(SectorsTestCase):
@@ -52,14 +52,14 @@ class PromptTestCase(SectorsTestCase):
 
 class SuggestTestCase(SectorsTestCase):
     def test_maps_answers_to_instruments(self):
-        with self.answering({"i0": "45", "i1": "none"}) as get_extractor:
+        with self.answering({"i0": "45", "i1": "none"}) as get_provider:
             suggestions = sectors.suggest(self.user, [self.acme, self.fund])
 
         self.assertEqual(
             suggestions,
             {self.acme: constants.INFORMATION_TECHNOLOGY, self.fund: None},
         )
-        system, text, schema, name = get_extractor.return_value.answer.call_args.args
+        system, text, schema, name = get_provider.return_value.answer.call_args.args
         self.assertEqual(system, sectors.SYSTEM_PROMPT)
         self.assertIn("Acme Corp", text)
         self.assertEqual(name, "sectors")
@@ -189,10 +189,10 @@ class SectorsViewTestCase(SectorsTestCase):
         )
 
     def test_suggestions_are_filled_in_but_not_saved(self):
-        with self.answering({"i0": "45", "i1": "none"}) as get_extractor:
+        with self.answering({"i0": "45", "i1": "none"}) as get_provider:
             response = self.client.post(self.suggest_url, {"page": 1}, follow=True)
 
-        get_extractor.return_value.answer.assert_called_once()
+        get_provider.return_value.answer.assert_called_once()
         self.assertRedirects(response, f"{self.url}?page=1")
         self.assertContains(response, "Suggested 1 of 2 sectors.")
         values = [form["sector"].value() for form in response.context["form"]]
@@ -242,10 +242,10 @@ class SectorsViewTestCase(SectorsTestCase):
     def test_nothing_missing(self):
         self.user.instruments.update(sector=constants.ENERGY)
 
-        with self.answering({}) as get_extractor:
+        with self.answering({}) as get_provider:
             response = self.client.post(self.suggest_url, follow=True)
 
-        get_extractor.assert_not_called()
+        get_provider.assert_not_called()
         self.assertContains(response, "Every instrument has a sector.")
 
     def test_the_allocation_tab_links_here_while_some_are_missing(self):

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:49+0200\n"
+"POT-Creation-Date: 2026-12-24 20:19+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Hristo Gatsinski <gatsinski@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -40,6 +40,7 @@ msgstr "Име"
 #: contuga/contrib/accounts/models.py:31
 #: contuga/contrib/accounts/templates/accounts/account_detail.html:51
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:27
+#: contuga/contrib/analytics/ask/run.py:482
 #: contuga/contrib/analytics/export.py:36
 #: contuga/contrib/analytics/export.py:61
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:20
@@ -67,7 +68,7 @@ msgstr "Активна"
 #: contuga/contrib/accounts/models.py:34
 #: contuga/contrib/accounts/templates/accounts/account_list.html:57
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:14
-#: contuga/contrib/analytics/templates/analytics/analytics.html:399
+#: contuga/contrib/analytics/templates/analytics/analytics.html:406
 #: contuga/contrib/imports/forms.py:23
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_statistics.html:20
 #: contuga/tests/test_accounts_e2e.py:190
@@ -82,7 +83,10 @@ msgstr "Баланс"
 msgid "Portfolio"
 msgstr "Портфейл"
 
-#: contuga/contrib/accounts/models.py:51 contuga/contrib/analytics/export.py:38
+#: contuga/contrib/accounts/models.py:51
+#: contuga/contrib/analytics/ask/labels.py:26
+#: contuga/contrib/analytics/ask/run.py:484
+#: contuga/contrib/analytics/export.py:38
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:22
 #: contuga/contrib/categories/templates/categories/category_detail.html:44
 #: contuga/contrib/etoro/forms.py:33
@@ -101,7 +105,7 @@ msgstr "Сметка"
 #: contuga/contrib/accounts/templates/accounts/account_list.html:4
 #: contuga/contrib/accounts/templates/accounts/account_list.html:38
 #: contuga/contrib/analytics/constants.py:13
-#: contuga/contrib/analytics/views.py:199
+#: contuga/contrib/analytics/views.py:206
 #: contuga/contrib/investments/forms.py:147
 #: contuga/contrib/trading212/templates/trading212/detail.html:59
 #: contuga/templates/base/includes/footer.html:46
@@ -213,6 +217,7 @@ msgid "No transactions"
 msgstr "Няма трансакции"
 
 #: contuga/contrib/accounts/templates/accounts/account_detail.html:43
+#: contuga/contrib/analytics/ask/run.py:485
 #: contuga/contrib/analytics/export.py:39
 #: contuga/contrib/analytics/export.py:64
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:23
@@ -234,14 +239,18 @@ msgid "Amount"
 msgstr "Сума"
 
 #: contuga/contrib/accounts/templates/accounts/account_detail.html:44
+#: contuga/contrib/analytics/ask/labels.py:24
+#: contuga/contrib/analytics/ask/run.py:483
 #: contuga/contrib/analytics/export.py:37
-#: contuga/contrib/analytics/export.py:62 contuga/contrib/analytics/forms.py:21
+#: contuga/contrib/analytics/export.py:62
+#: contuga/contrib/analytics/forms.py:21
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:21
 #: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:34
-#: contuga/contrib/budgets/models.py:24 contuga/contrib/categories/models.py:33
+#: contuga/contrib/budgets/models.py:24
+#: contuga/contrib/categories/models.py:33
 #: contuga/contrib/categories/models.py:105
 #: contuga/contrib/imports/templates/imports/import_preview.html:71
-#: contuga/contrib/receipts/models.py:99
+#: contuga/contrib/receipts/models.py:98
 #: contuga/contrib/transactions/export.py:28
 #: contuga/contrib/transactions/models.py:47
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:73
@@ -268,12 +277,14 @@ msgid "Tags"
 msgstr "Тагове"
 
 #: contuga/contrib/accounts/templates/accounts/account_detail.html:46
+#: contuga/contrib/analytics/ask/run.py:481
 #: contuga/contrib/analytics/export.py:35
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:19
 #: contuga/contrib/categories/templates/categories/category_detail.html:46
 #: contuga/contrib/currencies/models.py:69
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:50
-#: contuga/contrib/imports/forms.py:15 contuga/contrib/investments/forms.py:192
+#: contuga/contrib/imports/forms.py:15
+#: contuga/contrib/investments/forms.py:192
 #: contuga/contrib/investments/forms.py:307
 #: contuga/contrib/investments/templates/investments/analytics/payments.html:11
 #: contuga/contrib/investments/templates/investments/analytics/sales.html:11
@@ -300,7 +311,8 @@ msgstr "Дата"
 #: contuga/contrib/investments/models.py:44
 #: contuga/contrib/tags/templates/tags/tag_detail.html:47
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:101
-#: contuga/models.py:7 contuga/tests/mixins/transaction_detail_page_mixin.py:89
+#: contuga/models.py:7
+#: contuga/tests/mixins/transaction_detail_page_mixin.py:89
 #: contuga/tests/test_accounts_e2e.py:210
 msgid "Updated at"
 msgstr "Обновен на"
@@ -341,7 +353,7 @@ msgid "Save"
 msgstr "Запиши"
 
 #: contuga/contrib/accounts/templates/accounts/account_list.html:13
-#: contuga/contrib/analytics/templates/analytics/analytics.html:22
+#: contuga/contrib/analytics/templates/analytics/analytics.html:23
 #: contuga/contrib/categories/templates/categories/category_list.html:13
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:13
 #: contuga/contrib/investments/templates/investments/analytics.html:23
@@ -351,8 +363,8 @@ msgid "Filters"
 msgstr "Филтри"
 
 #: contuga/contrib/accounts/templates/accounts/account_list.html:27
-#: contuga/contrib/analytics/templates/analytics/analytics.html:42
-#: contuga/contrib/analytics/templates/analytics/analytics.html:434
+#: contuga/contrib/analytics/templates/analytics/analytics.html:43
+#: contuga/contrib/analytics/templates/analytics/analytics.html:441
 #: contuga/contrib/categories/templates/categories/category_list.html:24
 #: contuga/contrib/categories/templates/categories/categoryrule_apply.html:53
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:27
@@ -447,9 +459,9 @@ msgid ""
 "An investment account holds a portfolio's cash in one currency; its trades "
 "are booked there. The value adds what the portfolio holds, at market prices."
 msgstr ""
-"Инвестиционната сметка държи свободните средства на портфейл в една валута и "
-"в нея се записват сделките му. Стойността добавя притежаваното от портфейла "
-"по пазарни цени."
+"Инвестиционната сметка държи свободните средства на портфейл в една валута и"
+" в нея се записват сделките му. Стойността добавя притежаваното от портфейла"
+" по пазарни цени."
 
 #: contuga/contrib/accounts/templates/accounts/account_update_form.html:4
 #: contuga/contrib/categories/templates/categories/category_update_form.html:4
@@ -461,7 +473,8 @@ msgstr "Промяна"
 
 #: contuga/contrib/accounts/templates/accounts/includes/account_detail_table.html:22
 msgid ""
-"The balance is the portfolio's cash in this currency. Trades are booked here."
+"The balance is the portfolio's cash in this currency. Trades are booked "
+"here."
 msgstr ""
 "Балансът е свободните средства на портфейла в тази валута. Сделките се "
 "записват тук."
@@ -473,10 +486,347 @@ msgstr ""
 #: contuga/contrib/currencies/templates/currencies/includes/currency_detail_table.html:18
 #: contuga/contrib/tags/templates/tags/tag_list.html:53
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:97
-#: contuga/models.py:6 contuga/tests/mixins/transaction_detail_page_mixin.py:82
+#: contuga/models.py:6
+#: contuga/tests/mixins/transaction_detail_page_mixin.py:82
 #: contuga/tests/test_accounts_e2e.py:202
 msgid "Created at"
 msgstr "Създаден на"
+
+#: contuga/contrib/ai/answers.py:15 contuga/contrib/analytics/ask/query.py:280
+#: contuga/contrib/investments/sectors.py:88
+msgid "The model's answer could not be read."
+msgstr "Отговорът на модела не може да бъде прочетен."
+
+#: contuga/contrib/ai/constants.py:10
+msgid "Claude"
+msgstr "Claude"
+
+#: contuga/contrib/ai/constants.py:11
+msgid "Gemini"
+msgstr "Gemini"
+
+#: contuga/contrib/ai/constants.py:12
+msgid "OpenAI-compatible"
+msgstr "Съвместим с OpenAI"
+
+#: contuga/contrib/ai/providers/__init__.py:31
+msgid "Unknown AI provider."
+msgstr "Непознат AI доставчик."
+
+#: contuga/contrib/ai/providers/__init__.py:39
+msgid "The stored API key can't be read. Please enter it again."
+msgstr ""
+"Записаният API ключ не може да бъде прочетен. Моля, въведете го отново."
+
+#: contuga/contrib/ai/providers/__init__.py:42
+msgid "AI features aren't set up on this server."
+msgstr "AI функциите не са настроени на този сървър."
+
+#: contuga/contrib/ai/providers/__init__.py:60
+msgid "No AI provider is chosen in your settings."
+msgstr "В настройките ви не е избран AI доставчик."
+
+#: contuga/contrib/ai/providers/__init__.py:66
+#: contuga/contrib/ai/providers/base.py:103
+msgid "Add an API key for this provider in your settings."
+msgstr "Добавете API ключ за този доставчик в настройките си."
+
+#: contuga/contrib/ai/providers/base.py:107
+msgid "The API key was rejected by the provider."
+msgstr "Доставчикът отхвърли API ключа."
+
+#: contuga/contrib/ai/providers/base.py:112
+msgid "The model was not found. Check the model name in your settings."
+msgstr "Моделът не е намерен. Проверете името на модела в настройките си."
+
+#: contuga/contrib/ai/providers/base.py:117
+msgid "This model doesn't accept images."
+msgstr "Този модел не приема изображения."
+
+#: contuga/contrib/ai/providers/base.py:122
+msgid "The provider's rate limit or quota was reached. Try again later."
+msgstr ""
+"Достигнат е лимитът на заявките или квотата при доставчика. Опитайте отново "
+"по-късно."
+
+#: contuga/contrib/ai/providers/base.py:127
+msgid "The provider took too long to respond."
+msgstr "Доставчикът не отговори навреме."
+
+#: contuga/contrib/ai/providers/base.py:131
+msgid "The provider could not be reached."
+msgstr "Няма връзка с доставчика."
+
+#: contuga/contrib/ai/providers/base.py:135
+msgid "The provider returned an error. Try again later."
+msgstr "Доставчикът върна грешка. Опитайте отново по-късно."
+
+#: contuga/contrib/ai/providers/base.py:139
+msgid "This provider can't read this kind of file."
+msgstr "Този доставчик не може да чете такъв вид файлове."
+
+#: contuga/contrib/ai/providers/base.py:143
+msgid "The provider rejected the request."
+msgstr "Доставчикът отхвърли заявката."
+
+#: contuga/contrib/ai/providers/base.py:147
+msgid "The model declined to answer."
+msgstr "Моделът отказа да отговори."
+
+#: contuga/contrib/ai/providers/base.py:151
+msgid "The model's answer was cut off."
+msgstr "Отговорът на модела е прекъснат."
+
+#: contuga/contrib/ai/providers/base.py:155
+msgid "This is too long for the model to read."
+msgstr "Текстът е твърде дълъг за модела."
+
+#: contuga/contrib/ai/providers/base.py:159
+#: contuga/contrib/analytics/ask/text.py:140
+#: contuga/contrib/analytics/summary.py:134
+msgid "The model returned no answer."
+msgstr "Моделът не върна отговор."
+
+#: contuga/contrib/ai/providers/openai_compatible.py:48
+msgid "The base URL is not allowed."
+msgstr "Този базов URL адрес не е позволен."
+
+#: contuga/contrib/ai/providers/openai_compatible.py:76
+#: contuga/contrib/receipts/models.py:69
+msgid "The model is required for this provider."
+msgstr "Моделът е задължителен за този доставчик."
+
+#: contuga/contrib/ai/url_safety.py:41 contuga/contrib/ai/url_safety.py:47
+#: contuga/contrib/ai/url_safety.py:50
+msgid "Enter a valid URL."
+msgstr "Въведете валиден URL адрес."
+
+#: contuga/contrib/ai/url_safety.py:46
+msgid "The URL must use https."
+msgstr "URL адресът трябва да използва https."
+
+#: contuga/contrib/ai/url_safety.py:57 contuga/contrib/ai/url_safety.py:60
+msgid "The host could not be resolved."
+msgstr "Адресът на сървъра не може да бъде открит."
+
+#: contuga/contrib/ai/url_safety.py:70
+msgid "The URL points to a private or reserved network address."
+msgstr "URL адресът сочи към частен или резервиран мрежов адрес."
+
+#: contuga/contrib/analytics/ask/labels.py:10
+#: contuga/contrib/analytics/templates/analytics/analytics.html:239
+#: contuga/contrib/analytics/templates/analytics/analytics.html:386
+#: contuga/contrib/analytics/views.py:120
+msgid "Expenditures"
+msgstr "Разход"
+
+#: contuga/contrib/analytics/ask/labels.py:11
+#: contuga/contrib/analytics/templates/analytics/analytics.html:381
+#: contuga/contrib/analytics/views.py:113
+#: contuga/contrib/categories/constants.py:8
+#: contuga/contrib/categories/forms.py:23
+#: contuga/contrib/categories/serializers.py:27
+#: contuga/contrib/categories/tests/test_api_detail.py:248
+#: contuga/contrib/categories/tests/test_api_detail.py:440
+#: contuga/contrib/categories/tests/test_update_views.py:161
+#: contuga/contrib/investments/views.py:490
+#: contuga/contrib/transactions/constants.py:6
+#: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_statistics.html:18
+msgid "Income"
+msgstr "Приход"
+
+#: contuga/contrib/analytics/ask/labels.py:12
+#: contuga/contrib/analytics/views.py:127
+msgid "Net"
+msgstr "Нетно"
+
+#: contuga/contrib/analytics/ask/labels.py:13
+msgid "Number of expenditures"
+msgstr "Брой разходи"
+
+#: contuga/contrib/analytics/ask/labels.py:14
+msgid "Average expenditure"
+msgstr "Среден разход"
+
+#: contuga/contrib/analytics/ask/labels.py:15
+#: contuga/contrib/analytics/views.py:134
+msgid "Savings rate"
+msgstr "Норма на спестяване"
+
+#: contuga/contrib/analytics/ask/labels.py:18
+#: contuga/contrib/etoro/templates/etoro/detail.html:30
+#: contuga/contrib/trading212/templates/trading212/detail.html:30
+#: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_statistics.html:46
+msgid "Total"
+msgstr "Общо"
+
+#: contuga/contrib/analytics/ask/labels.py:19
+msgid "Day"
+msgstr "Ден"
+
+#: contuga/contrib/analytics/ask/labels.py:20
+msgid "Week from"
+msgstr "Седмица от"
+
+#: contuga/contrib/analytics/ask/labels.py:21
+msgid "Month"
+msgstr "Месец"
+
+#: contuga/contrib/analytics/ask/labels.py:22
+msgid "Year"
+msgstr "Година"
+
+#: contuga/contrib/analytics/ask/labels.py:23
+msgid "Day of the week"
+msgstr "Ден от седмицата"
+
+#: contuga/contrib/analytics/ask/labels.py:25
+#: contuga/contrib/investments/forms.py:95 contuga/contrib/tags/models.py:20
+msgid "Tag"
+msgstr "Таг"
+
+#: contuga/contrib/analytics/ask/labels.py:30
+msgctxt "grouped by"
+msgid "day"
+msgstr "ден"
+
+#: contuga/contrib/analytics/ask/labels.py:31
+msgctxt "grouped by"
+msgid "week"
+msgstr "седмица"
+
+#: contuga/contrib/analytics/ask/labels.py:32
+msgctxt "grouped by"
+msgid "month"
+msgstr "месец"
+
+#: contuga/contrib/analytics/ask/labels.py:33
+msgctxt "grouped by"
+msgid "year"
+msgstr "година"
+
+#: contuga/contrib/analytics/ask/labels.py:34
+msgctxt "grouped by"
+msgid "day of the week"
+msgstr "ден от седмицата"
+
+#: contuga/contrib/analytics/ask/labels.py:35
+msgctxt "grouped by"
+msgid "category"
+msgstr "категория"
+
+#: contuga/contrib/analytics/ask/labels.py:36
+msgctxt "grouped by"
+msgid "tag"
+msgstr "таг"
+
+#: contuga/contrib/analytics/ask/labels.py:37
+msgctxt "grouped by"
+msgid "account"
+msgstr "сметка"
+
+#: contuga/contrib/analytics/ask/labels.py:57
+#, python-format
+msgid "compared with %(period)s"
+msgstr "в сравнение с %(period)s"
+
+#: contuga/contrib/analytics/ask/labels.py:67
+msgid "Largest incomes"
+msgstr "Най-големи приходи"
+
+#: contuga/contrib/analytics/ask/labels.py:69
+#: contuga/contrib/analytics/views.py:207
+msgid "Largest expenditures"
+msgstr "Най-големи разходи"
+
+#: contuga/contrib/analytics/ask/labels.py:76
+#, python-format
+msgid "%(measure)s by %(group)s"
+msgstr "%(measure)s по %(group)s"
+
+#: contuga/contrib/analytics/ask/labels.py:78
+#, python-format
+msgid "%(measure)s by %(group)s and %(split)s"
+msgstr "%(measure)s по %(group)s и %(split)s"
+
+#: contuga/contrib/analytics/ask/labels.py:89
+#, python-format
+msgid "description or tag contains %(texts)s"
+msgstr "описание или таг съдържа %(texts)s"
+
+#: contuga/contrib/analytics/ask/labels.py:94
+#, python-format
+msgid "at least %(amount)s"
+msgstr "поне %(amount)s"
+
+#: contuga/contrib/analytics/ask/labels.py:98
+#, python-format
+msgid "at most %(amount)s"
+msgstr "най-много %(amount)s"
+
+#: contuga/contrib/analytics/ask/query.py:185
+#: contuga/contrib/analytics/ask/run.py:351
+#: contuga/contrib/analytics/ask/run.py:491
+#: contuga/contrib/analytics/templates/analytics/analytics.html:196
+#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:31
+#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:47
+msgid "Uncategorised"
+msgstr "Без категория"
+
+#: contuga/contrib/analytics/ask/query.py:212
+msgid "This can't be answered from your transactions."
+msgstr "На този въпрос не може да се отговори от вашите трансакции."
+
+#: contuga/contrib/analytics/ask/query.py:278
+msgid "That period is in the future."
+msgstr "Този период е в бъдещето."
+
+#: contuga/contrib/analytics/ask/run.py:227
+msgid "Choose a base currency in your settings to see one total."
+msgstr ""
+"Изберете основна валута в настройките си, за да видите една обща сума."
+
+#: contuga/contrib/analytics/ask/run.py:252
+#, python-format
+msgid "Converted into %(currency)s with your exchange rates on %(date)s."
+msgstr "Превърнати в %(currency)s с вашите обменни курсове към %(date)s."
+
+#: contuga/contrib/analytics/ask/run.py:260
+#, python-format
+msgid "Left out, because they have no exchange rate: %(currencies)s."
+msgstr "Не са включени, защото нямат обменен курс: %(currencies)s."
+
+#: contuga/contrib/analytics/ask/run.py:289
+#: contuga/contrib/analytics/templates/analytics/tabs/spending.html:23
+msgid "A transaction with several tags counts towards each of them."
+msgstr "Трансакция с няколко етикета се отчита към всеки от тях."
+
+#: contuga/contrib/analytics/ask/run.py:326
+#, python-format
+msgid "Showing %(shown)s of %(total)s."
+msgstr "Показани са %(shown)s от %(total)s."
+
+#: contuga/contrib/analytics/ask/run.py:417
+#: contuga/contrib/analytics/ask/run.py:446
+#: contuga/contrib/analytics/templates/analytics/analytics.html:197
+#: contuga/contrib/analytics/templates/analytics/includes/ask_script.html:11
+#: contuga/settings/components/base.py:152
+msgid "Other"
+msgstr "Други"
+
+#: contuga/contrib/analytics/ask/services.py:37
+#: contuga/contrib/analytics/ask/text.py:133
+#: contuga/contrib/analytics/summary.py:127 contuga/contrib/etoro/views.py:58
+#: contuga/contrib/investments/sectors.py:70
+#: contuga/contrib/receipts/parsing.py:37
+#: contuga/contrib/receipts/views.py:172
+#: contuga/contrib/trading212/views.py:62
+msgid "Too many requests. Try again later."
+msgstr "Твърде много заявки. Опитайте отново по-късно."
+
+#: contuga/contrib/analytics/ask/text.py:143
+msgid "The written answer didn't match the figures, so it was left out."
+msgstr "Написаният отговор не съвпадаше със сумите и затова не е показан."
 
 #: contuga/contrib/analytics/constants.py:8
 #: contuga/contrib/investments/reports.py:27
@@ -553,18 +903,6 @@ msgstr "Крайната дата не може да бъде преди 2019."
 msgid "The start date cannot be after the end date."
 msgstr "Началната дата не може да бъде след крайната дата."
 
-#: contuga/contrib/analytics/summary.py:127 contuga/contrib/etoro/views.py:58
-#: contuga/contrib/investments/sectors.py:70
-#: contuga/contrib/receipts/parsing.py:36 contuga/contrib/receipts/views.py:170
-#: contuga/contrib/trading212/views.py:62
-msgid "Too many requests. Try again later."
-msgstr "Твърде много заявки. Опитайте отново по-късно."
-
-#: contuga/contrib/analytics/summary.py:134
-#: contuga/contrib/receipts/extractors/base.py:210
-msgid "The model returned no answer."
-msgstr "Моделът не върна отговор."
-
 #: contuga/contrib/analytics/templates/analytics/analytics.html:10
 #: contuga/templates/base/includes/footer.html:132
 #: contuga/templates/base/includes/navigation.html:127
@@ -575,105 +913,74 @@ msgstr "Статистика"
 msgid "Monthly reports to help you analyze your financial performance."
 msgstr "Месечни отчети за лесно анализиране на финансовото представяне."
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:22
+#: contuga/contrib/analytics/templates/analytics/analytics.html:23
 #: contuga/contrib/investments/templates/investments/analytics.html:23
 msgid "on"
 msgstr "вкл."
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:62
+#: contuga/contrib/analytics/templates/analytics/analytics.html:64
 msgid "The category filter applies to the Accounts tab."
 msgstr "Филтърът по категория важи за раздела „Сметки“."
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:85
-#: contuga/contrib/analytics/views.py:309
+#: contuga/contrib/analytics/templates/analytics/analytics.html:89
+#: contuga/contrib/analytics/views.py:328
 #: contuga/contrib/investments/templates/investments/analytics.html:97
 msgid "No data"
 msgstr "Няма данни"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:189
-#: contuga/contrib/analytics/templates/analytics/tabs/largest.html:31
-#: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:47
-msgid "Uncategorised"
-msgstr "Без категория"
-
-#: contuga/contrib/analytics/templates/analytics/analytics.html:190
-#: contuga/settings/components/base.py:152
-msgid "Other"
-msgstr "Други"
-
-#: contuga/contrib/analytics/templates/analytics/analytics.html:191
+#: contuga/contrib/analytics/templates/analytics/analytics.html:198
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:40
 msgid "No expenditures in this period."
 msgstr "Няма разходи за този период."
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:232
-#: contuga/contrib/analytics/templates/analytics/analytics.html:379
-#: contuga/contrib/analytics/views.py:116
-msgid "Expenditures"
-msgstr "Разход"
-
-#: contuga/contrib/analytics/templates/analytics/analytics.html:305
-#: contuga/contrib/analytics/views.py:143
+#: contuga/contrib/analytics/templates/analytics/analytics.html:312
+#: contuga/contrib/analytics/views.py:147
 #: contuga/contrib/dashboard/templates/dashboard/dashboard.html:36
 #: contuga/contrib/dashboard/templates/dashboard/dashboard.html:172
 msgid "Net worth"
 msgstr "Нетна стойност"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:322
+#: contuga/contrib/analytics/templates/analytics/analytics.html:329
 #: contuga/contrib/analytics/templates/analytics/tabs/accounts.html:6
 msgid "Total balance"
 msgstr "Общ баланс"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:374
-#: contuga/contrib/analytics/views.py:109
-#: contuga/contrib/categories/constants.py:8
-#: contuga/contrib/categories/forms.py:23
-#: contuga/contrib/categories/serializers.py:27
-#: contuga/contrib/categories/tests/test_api_detail.py:248
-#: contuga/contrib/categories/tests/test_api_detail.py:440
-#: contuga/contrib/categories/tests/test_update_views.py:161
-#: contuga/contrib/investments/views.py:490
-#: contuga/contrib/transactions/constants.py:6
-#: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_statistics.html:18
-msgid "Income"
-msgstr "Приход"
-
-#: contuga/contrib/analytics/templates/analytics/analytics.html:421
+#: contuga/contrib/analytics/templates/analytics/analytics.html:428
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:44
 msgid "Today"
 msgstr "Днес"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:422
+#: contuga/contrib/analytics/templates/analytics/analytics.html:429
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:45
 msgid "Yesterday"
 msgstr "Вчера"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:423
+#: contuga/contrib/analytics/templates/analytics/analytics.html:430
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:46
 msgid "Last 7 Days"
 msgstr "Последните 7 дни"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:424
+#: contuga/contrib/analytics/templates/analytics/analytics.html:431
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:47
 msgid "Last 30 Days"
 msgstr "Последните 30 дни"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:425
+#: contuga/contrib/analytics/templates/analytics/analytics.html:432
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:48
 msgid "This Month"
 msgstr "Този месец"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:426
+#: contuga/contrib/analytics/templates/analytics/analytics.html:433
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:49
 msgid "Last Month"
 msgstr "Последния месец"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:435
+#: contuga/contrib/analytics/templates/analytics/analytics.html:442
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:58
 msgid "Clear"
 msgstr "Изчисти"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:436
+#: contuga/contrib/analytics/templates/analytics/analytics.html:443
 #: contuga/contrib/categories/forms.py:88
 #: contuga/contrib/currencies/models.py:53
 #: contuga/contrib/transactions/forms.py:185
@@ -681,119 +988,139 @@ msgstr "Изчисти"
 msgid "From"
 msgstr "От"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:437
+#: contuga/contrib/analytics/templates/analytics/analytics.html:444
 #: contuga/contrib/categories/forms.py:93
 #: contuga/contrib/currencies/models.py:59
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:60
 msgid "To"
 msgstr "До"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:438
+#: contuga/contrib/analytics/templates/analytics/analytics.html:445
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:61
 msgid "Custom"
 msgstr "По избор"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:440
+#: contuga/contrib/analytics/templates/analytics/analytics.html:447
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:63
 msgctxt "Day of the week"
 msgid "Su"
 msgstr "Нд"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:441
+#: contuga/contrib/analytics/templates/analytics/analytics.html:448
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:64
 msgctxt "Day of the week"
 msgid "Mo"
 msgstr "Пн"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:442
+#: contuga/contrib/analytics/templates/analytics/analytics.html:449
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:65
 msgctxt "Day of the week"
 msgid "Tu"
 msgstr "Вт"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:443
+#: contuga/contrib/analytics/templates/analytics/analytics.html:450
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:66
 msgctxt "Day of the week"
 msgid "We"
 msgstr "Ср"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:444
+#: contuga/contrib/analytics/templates/analytics/analytics.html:451
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:67
 msgctxt "Day of the week"
 msgid "Th"
 msgstr "Чт"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:445
+#: contuga/contrib/analytics/templates/analytics/analytics.html:452
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:68
 msgctxt "Day of the week"
 msgid "Fr"
 msgstr "Пт"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:446
+#: contuga/contrib/analytics/templates/analytics/analytics.html:453
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:69
 msgctxt "Day of the week"
 msgid "Sa"
 msgstr "Ст"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:449
+#: contuga/contrib/analytics/templates/analytics/analytics.html:456
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:72
 msgid "January"
 msgstr "Януари"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:450
+#: contuga/contrib/analytics/templates/analytics/analytics.html:457
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:73
 msgid "February"
 msgstr "Февруари"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:451
+#: contuga/contrib/analytics/templates/analytics/analytics.html:458
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:74
 msgid "March"
 msgstr "Март"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:452
+#: contuga/contrib/analytics/templates/analytics/analytics.html:459
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:75
 msgid "April"
 msgstr "Април"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:453
+#: contuga/contrib/analytics/templates/analytics/analytics.html:460
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:76
 msgid "May"
 msgstr "Май"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:454
+#: contuga/contrib/analytics/templates/analytics/analytics.html:461
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:77
 msgid "June"
 msgstr "Юни"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:455
+#: contuga/contrib/analytics/templates/analytics/analytics.html:462
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:78
 msgid "July"
 msgstr "Юли"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:456
+#: contuga/contrib/analytics/templates/analytics/analytics.html:463
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:79
 msgid "August"
 msgstr "Август"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:457
+#: contuga/contrib/analytics/templates/analytics/analytics.html:464
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:80
 msgid "September"
 msgstr "Септември"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:458
+#: contuga/contrib/analytics/templates/analytics/analytics.html:465
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:81
 msgid "October"
 msgstr "Октомври"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:459
+#: contuga/contrib/analytics/templates/analytics/analytics.html:466
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:82
 msgid "November"
 msgstr "Ноември"
 
-#: contuga/contrib/analytics/templates/analytics/analytics.html:460
+#: contuga/contrib/analytics/templates/analytics/analytics.html:467
 #: contuga/contrib/transactions/templates/transactions/transaction_list.html:83
 msgid "December"
 msgstr "Декември"
+
+#: contuga/contrib/analytics/templates/analytics/includes/ask_script.html:109
+msgid "Show as a table"
+msgstr "Покажи като таблица"
+
+#: contuga/contrib/analytics/templates/analytics/includes/ask_script.html:119
+msgid "No transactions match."
+msgstr "Няма съвпадащи трансакции."
+
+#: contuga/contrib/analytics/templates/analytics/includes/ask_script.html:130
+msgid "Writing the answer…"
+msgstr "Отговорът се пише…"
+
+#: contuga/contrib/analytics/templates/analytics/includes/ask_script.html:139
+msgid "The answer could not be written."
+msgstr "Отговорът не можа да бъде написан."
+
+#: contuga/contrib/analytics/templates/analytics/includes/ask_script.html:164
+msgid "The question could not be answered. Please try again."
+msgstr "На въпроса не можа да бъде отговорено. Моля, опитайте отново."
 
 #: contuga/contrib/analytics/templates/analytics/includes/summary.html:4
 msgid "The summary could not be written. Please try again."
@@ -807,11 +1134,45 @@ msgstr "Опиши този период"
 msgid ""
 "Your totals and largest spending categories are sent to the AI provider in "
 "your settings."
-msgstr "Общите ви суми и категориите с най-големи разходи се изпращат на AI доставчика в настройките ви."
+msgstr ""
+"Общите ви суми и категориите с най-големи разходи се изпращат на AI "
+"доставчика в настройките ви."
 
 #: contuga/contrib/analytics/templates/analytics/includes/summary.html:16
 msgid "Written by AI from the figures on this page. It can contain mistakes."
-msgstr "Написано от AI по данните на тази страница. Възможно е да съдържа грешки."
+msgstr ""
+"Написано от AI по данните на тази страница. Възможно е да съдържа грешки."
+
+#: contuga/contrib/analytics/templates/analytics/tabs/ask.html:7
+msgid "Ask about your income and spending"
+msgstr "Попитайте за приходите и разходите си"
+
+#: contuga/contrib/analytics/templates/analytics/tabs/ask.html:12
+#: contuga/contrib/analytics/views.py:209
+msgid "Ask"
+msgstr "Попитайте"
+
+#: contuga/contrib/analytics/templates/analytics/tabs/ask.html:15
+msgid ""
+"Your question, the names of your categories, tags and accounts, and the "
+"totals in the answer are sent to the AI provider in your settings. Single "
+"transactions and their descriptions are not. The figures are calculated "
+"here."
+msgstr ""
+"Въпросът ви, имената на категориите, таговете и сметките ви и общите суми в "
+"отговора се изпращат на AI доставчика в настройките ви. Отделните трансакции"
+" и описанията им не се изпращат. Сумите се изчисляват тук."
+
+#: contuga/contrib/analytics/templates/analytics/tabs/ask.html:26
+#, python-format
+msgid ""
+"Ask questions about your income and spending and get charts. To use this, "
+"set up an AI provider and turn on “AI in statistics” in your <a "
+"href=\"%(settings_url)s\">settings</a>."
+msgstr ""
+"Задавайте въпроси за приходите и разходите си и получавайте графики. За "
+"целта настройте AI доставчик и включете „AI в статистиката“ в <a "
+"href=\"%(settings_url)s\">настройките</a> си."
 
 #: contuga/contrib/analytics/templates/analytics/tabs/largest.html:5
 #: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:5
@@ -872,7 +1233,7 @@ msgid "Add exchange rate"
 msgstr "Добавяне на обменен курс"
 
 #: contuga/contrib/analytics/templates/analytics/tabs/overview.html:38
-#: contuga/contrib/analytics/views.py:197
+#: contuga/contrib/analytics/views.py:204
 msgid "Overview"
 msgstr "Обобщение"
 
@@ -894,9 +1255,9 @@ msgstr "Повтарящи се плащания"
 #: contuga/contrib/analytics/templates/analytics/tabs/recurring.html:13
 #, python-format
 msgid ""
-"Expenditures that repeat weekly, monthly, quarterly or yearly with a similar "
-"amount, found from %(start)s to %(end)s. The start date filter doesn't apply "
-"here."
+"Expenditures that repeat weekly, monthly, quarterly or yearly with a similar"
+" amount, found from %(start)s to %(end)s. The start date filter doesn't "
+"apply here."
 msgstr ""
 "Разходи, които се повтарят всяка седмица, месец, тримесечие или година с "
 "близка сума, открити от %(start)s до %(end)s. Филтърът за начална дата не "
@@ -914,58 +1275,70 @@ msgstr "Разходи по категории във времето"
 msgid "Expenditures by tag"
 msgstr "Разходи по етикети"
 
-#: contuga/contrib/analytics/templates/analytics/tabs/spending.html:23
-msgid "A transaction with several tags counts towards each of them."
-msgstr "Трансакция с няколко етикета се отчита към всеки от тях."
-
 #: contuga/contrib/analytics/tests/test_views.py:175
 msgid "Enter a valid date."
 msgstr "Въведете валидна дата."
 
 #. Translators: short for percentage points
-#: contuga/contrib/analytics/views.py:96
+#: contuga/contrib/analytics/views.py:100
 msgid "pp"
 msgstr "п.п."
 
-#: contuga/contrib/analytics/views.py:123
-msgid "Net"
-msgstr "Нетно"
-
-#: contuga/contrib/analytics/views.py:130
-msgid "Savings rate"
-msgstr "Норма на спестяване"
-
-#: contuga/contrib/analytics/views.py:169
+#: contuga/contrib/analytics/views.py:176
 msgid "Weekly"
 msgstr "Седмично"
 
-#: contuga/contrib/analytics/views.py:170
+#: contuga/contrib/analytics/views.py:177
 msgid "Monthly"
 msgstr "Месечно"
 
-#: contuga/contrib/analytics/views.py:171
+#: contuga/contrib/analytics/views.py:178
 msgid "Quarterly"
 msgstr "Тримесечно"
 
-#: contuga/contrib/analytics/views.py:172
+#: contuga/contrib/analytics/views.py:179
 msgid "Yearly"
 msgstr "Годишно"
 
-#: contuga/contrib/analytics/views.py:198
+#: contuga/contrib/analytics/views.py:205
 msgid "Spending"
 msgstr "Разходи"
 
-#: contuga/contrib/analytics/views.py:200
-msgid "Largest expenditures"
-msgstr "Най-големи разходи"
-
-#: contuga/contrib/analytics/views.py:201
+#: contuga/contrib/analytics/views.py:208
 msgid "Recurring"
 msgstr "Повтарящи се"
 
-#: contuga/contrib/analytics/views.py:304
+#: contuga/contrib/analytics/views.py:257
+msgid "How much did I spend each month this year?"
+msgstr "Колко похарчих всеки месец тази година?"
+
+#: contuga/contrib/analytics/views.py:258
+msgid "What share of my spending is each category?"
+msgstr "Какъв дял от разходите ми е всяка категория?"
+
+#: contuga/contrib/analytics/views.py:259
+msgid "Compare my spending by category with last year"
+msgstr "Сравни разходите ми по категории с миналата година"
+
+#: contuga/contrib/analytics/views.py:260
+msgid "What were my ten largest expenditures this year?"
+msgstr "Кои са десетте ми най-големи разхода тази година?"
+
+#: contuga/contrib/analytics/views.py:323
 msgid "The filters are invalid."
 msgstr "Филтрите са невалидни."
+
+#: contuga/contrib/analytics/views.py:348
+msgid "Enter a question."
+msgstr "Въведете въпрос."
+
+#: contuga/contrib/analytics/views.py:350
+msgid "The question is too long."
+msgstr "Въпросът е твърде дълъг."
+
+#: contuga/contrib/analytics/views.py:374
+msgid "Ask the question again."
+msgstr "Задайте въпроса отново."
 
 #: contuga/contrib/budgets/models.py:33
 msgid "Monthly amount"
@@ -1418,8 +1791,8 @@ msgstr "Обновяване от БНБ"
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:27
 msgid ""
 "Statistics use the latest rate on or before the end of each period to "
-"convert your currencies into your base currency. A rate also works the other "
-"way round."
+"convert your currencies into your base currency. A rate also works the other"
+" way round."
 msgstr ""
 "Статистиката използва последния курс към края на всеки период, за да "
 "превърне валутите ви в основната валута. Всеки курс важи и в обратната "
@@ -1427,8 +1800,8 @@ msgstr ""
 
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:29
 msgid ""
-"Update from BNB adds today's rates from the Bulgarian National Bank for your "
-"currencies."
+"Update from BNB adds today's rates from the Bulgarian National Bank for your"
+" currencies."
 msgstr ""
 "„Обновяване от БНБ“ добавя днешните курсове на Българската народна банка за "
 "вашите валути."
@@ -1545,7 +1918,8 @@ msgstr ""
 
 #: contuga/contrib/dashboard/templates/dashboard/dashboard.html:89
 #, python-format
-msgid "%(category)s is on course for %(projected)s of %(amount)s %(currency)s."
+msgid ""
+"%(category)s is on course for %(projected)s of %(amount)s %(currency)s."
 msgstr "%(category)s върви към %(projected)s от %(amount)s %(currency)s."
 
 #: contuga/contrib/dashboard/templates/dashboard/dashboard.html:92
@@ -1619,8 +1993,8 @@ msgstr "Потребителски ключ"
 msgid "Don't book"
 msgstr "Не записвай"
 
-#: contuga/contrib/etoro/models.py:19 contuga/contrib/receipts/models.py:18
-#: contuga/contrib/receipts/models.py:92
+#: contuga/contrib/etoro/models.py:19 contuga/contrib/receipts/models.py:17
+#: contuga/contrib/receipts/models.py:91
 #: contuga/contrib/trading212/models.py:19 contuga/contrib/users/models.py:35
 msgid "User"
 msgstr "Потребител"
@@ -1717,12 +2091,6 @@ msgstr ""
 "Все още не е синхронизирано. Първото синхронизиране прочита цялата ви "
 "история, страница по страница."
 
-#: contuga/contrib/etoro/templates/etoro/detail.html:30
-#: contuga/contrib/trading212/templates/trading212/detail.html:30
-#: contuga/contrib/transactions/templates/transactions/includes/transaction_filter_statistics.html:46
-msgid "Total"
-msgstr "Общо"
-
 #: contuga/contrib/etoro/templates/etoro/detail.html:32
 #: contuga/contrib/trading212/templates/trading212/detail.html:32
 msgid "Free cash"
@@ -1737,8 +2105,8 @@ msgstr "Инвестирани"
 
 #: contuga/contrib/etoro/templates/etoro/detail.html:39
 msgid ""
-"Trades are booked in the account below as money in and out. What you hold is "
-"valued at market price on the portfolio page."
+"Trades are booked in the account below as money in and out. What you hold is"
+" valued at market price on the portfolio page."
 msgstr ""
 "Сделките се записват в сметката по-долу като входящи и изходящи суми. "
 "Притежаваното се оценява по пазарна цена на страницата на портфейла."
@@ -1762,8 +2130,8 @@ msgstr[1] "%(count)s чакащи"
 
 #: contuga/contrib/etoro/templates/etoro/detail.html:55
 msgid ""
-"eToro reports each position's dividends when it closes, so they're booked on "
-"that day. Deposits and withdrawals aren't in eToro's API: record them as "
+"eToro reports each position's dividends when it closes, so they're booked on"
+" that day. Deposits and withdrawals aren't in eToro's API: record them as "
 "transfers into this account."
 msgstr ""
 "eToro отчита дивидентите на всяка позиция при затварянето ѝ, затова те се "
@@ -2130,8 +2498,8 @@ msgstr "Изберете колоните"
 #: contuga/contrib/imports/templates/imports/import_mapping.html:10
 #, python-format
 msgid ""
-"Tell us what the columns of %(name)s hold. %(account)s remembers your choice "
-"for the next import."
+"Tell us what the columns of %(name)s hold. %(account)s remembers your choice"
+" for the next import."
 msgstr ""
 "Посочете какво съдържат колоните на %(name)s. Сметката %(account)s ще "
 "запомни избора Ви за следващото импортиране."
@@ -2141,8 +2509,8 @@ msgid ""
 "The dates can be read with the day or the month first. Choose the date "
 "format."
 msgstr ""
-"Датите могат да се прочетат и с деня, и с месеца отпред. Изберете формата на "
-"датата."
+"Датите могат да се прочетат и с деня, и с месеца отпред. Изберете формата на"
+" датата."
 
 #: contuga/contrib/imports/templates/imports/import_mapping.html:56
 #: contuga/contrib/imports/templates/imports/import_upload.html:21
@@ -2226,7 +2594,8 @@ msgstr "Прилича на превод към %(account)s на %(date)s."
 
 #: contuga/contrib/imports/templates/imports/import_preview.html:63
 msgid ""
-"It's a currency conversion. The two halves are linked once both are imported."
+"It's a currency conversion. The two halves are linked once both are "
+"imported."
 msgstr ""
 "Това е обмяна на валута. Двете части се свързват, след като импортирате и "
 "двете."
@@ -2390,10 +2759,6 @@ msgstr "Инструмент"
 msgid "Sector"
 msgstr "Сектор"
 
-#: contuga/contrib/investments/forms.py:95 contuga/contrib/tags/models.py:20
-msgid "Tag"
-msgstr "Таг"
-
 #: contuga/contrib/investments/forms.py:99
 #: contuga/contrib/investments/templates/investments/analytics/allocation.html:10
 msgid "Held now"
@@ -2487,7 +2852,7 @@ msgid "Choose the instrument that paid it."
 msgstr "Изберете инструмента, който го е изплатил."
 
 #: contuga/contrib/investments/models.py:27
-#: contuga/contrib/receipts/models.py:21
+#: contuga/contrib/receipts/models.py:20
 #: contuga/contrib/settings/templates/settings/settings_detail.html:96
 msgid "Provider"
 msgstr "Доставчик"
@@ -2605,11 +2970,6 @@ msgstr "Тримесечия"
 #: contuga/contrib/investments/reports.py:30
 msgid "Years"
 msgstr "Години"
-
-#: contuga/contrib/investments/sectors.py:88
-#: contuga/contrib/receipts/extractors/prompt.py:255
-msgid "The model's answer could not be read."
-msgstr "Отговорът на модела не може да бъде прочетен."
 
 #: contuga/contrib/investments/services.py:50
 #, python-format
@@ -2851,8 +3211,8 @@ msgstr[0] ""
 "%(count)s продажба е пропусната в общите суми: резултатът или курсът ѝ е "
 "неизвестен."
 msgstr[1] ""
-"%(count)s продажби са пропуснати в общите суми: резултатите или курсовете им "
-"са неизвестни."
+"%(count)s продажби са пропуснати в общите суми: резултатите или курсовете им"
+" са неизвестни."
 
 #: contuga/contrib/investments/templates/investments/analytics/sales.html:59
 msgid "No sales in this period."
@@ -2878,11 +3238,11 @@ msgstr "Средна цена на продажба"
 #: contuga/contrib/investments/templates/investments/portfolio_detail.html:56
 #, python-format
 msgid ""
-"The result of %(count)s sale is unknown: the trades before it are missing or "
-"in another currency."
+"The result of %(count)s sale is unknown: the trades before it are missing or"
+" in another currency."
 msgid_plural ""
-"The result of %(count)s sales is unknown: the trades before them are missing "
-"or in another currency."
+"The result of %(count)s sales is unknown: the trades before them are missing"
+" or in another currency."
 msgstr[0] ""
 "Резултатът от %(count)s продажба е неизвестен: сделките преди нея липсват "
 "или са в друга валута."
@@ -2966,8 +3326,8 @@ msgid ""
 "Its trades, payments and holdings are deleted. The transactions its trades "
 "booked stay in your accounts."
 msgstr ""
-"Сделките, плащанията и притежанията му се изтриват. Трансакциите от сделките "
-"му остават в сметките ви."
+"Сделките, плащанията и притежанията му се изтриват. Трансакциите от сделките"
+" му остават в сметките ви."
 
 #: contuga/contrib/investments/templates/investments/portfolio_detail.html:13
 #: contuga/contrib/investments/templates/investments/portfolio_detail.html:15
@@ -3060,7 +3420,8 @@ msgid ""
 "holdings come from the trades you add, at the prices you set."
 msgstr ""
 "Портфейл, който водите ръчно, например облигации или брокер без API. "
-"Притежанията му идват от добавените от вас сделки, по цените, които зададете."
+"Притежанията му идват от добавените от вас сделки, по цените, които "
+"зададете."
 
 #: contuga/contrib/investments/templates/investments/portfolio_list.html:14
 #: contuga/contrib/pages/constants.py:11
@@ -3076,7 +3437,8 @@ msgid ""
 msgstr ""
 "Все още няма портфейли. Свържете Trading 212 или eToro с API ключ само за "
 "четене, за да виждате тук сделките, притежанията и стойността им, или "
-"добавете портфейл, който водите ръчно, например облигации или брокер без API."
+"добавете портфейл, който водите ръчно, например облигации или брокер без "
+"API."
 
 #: contuga/contrib/investments/templates/investments/prices_form.html:11
 #, python-format
@@ -3094,7 +3456,9 @@ msgstr "Липсващи сектори"
 msgid ""
 "Instruments without a sector, the ones you hold first. Leave a fund spread "
 "over many sectors empty."
-msgstr "Инструменти без сектор, като първи са тези, които притежавате. Оставете празно за фонд, разпределен в много сектори."
+msgstr ""
+"Инструменти без сектор, като първи са тези, които притежавате. Оставете "
+"празно за фонд, разпределен в много сектори."
 
 #: contuga/contrib/investments/templates/investments/sectors_form.html:18
 msgid "Suggest sectors"
@@ -3104,7 +3468,9 @@ msgstr "Предложи сектори"
 msgid ""
 "The suggestions come from the AI provider in your settings. Only the names, "
 "tickers and ISINs on this page are sent."
-msgstr "Предложенията идват от AI доставчика в настройките ви. Изпращат се само имената, тикерите и ISIN кодовете на тази страница."
+msgstr ""
+"Предложенията идват от AI доставчика в настройките ви. Изпращат се само "
+"имената, тикерите и ISIN кодовете на тази страница."
 
 #: contuga/contrib/investments/templates/investments/sectors_form.html:48
 msgid "Previous"
@@ -3134,8 +3500,8 @@ msgstr "Нов инструмент"
 
 #: contuga/contrib/investments/templates/investments/trade_form.html:28
 msgid ""
-"The trade is booked in the portfolio's account in the instrument's currency: "
-"a buy as quantity × price plus fees, a sale as quantity × price less fees."
+"The trade is booked in the portfolio's account in the instrument's currency:"
+" a buy as quantity × price plus fees, a sale as quantity × price less fees."
 msgstr ""
 "Сделката се записва в сметката на портфейла във валутата на инструмента: "
 "покупката като количество × цена плюс таксите, продажбата като количество × "
@@ -3181,7 +3547,8 @@ msgstr "Секторите са запазени."
 #: contuga/contrib/investments/views.py:379
 #, python-format
 msgid "Suggested %(found)s of %(total)s sectors. Check them and save."
-msgstr "Предложени са %(found)s от %(total)s сектора. Проверете ги и запазете."
+msgstr ""
+"Предложени са %(found)s от %(total)s сектора. Проверете ги и запазете."
 
 #: contuga/contrib/investments/views.py:416
 #, python-format
@@ -3403,18 +3770,6 @@ msgstr "Прост уеб-базиран инструмент за управл�
 msgid "Receipts"
 msgstr "Касови бележки"
 
-#: contuga/contrib/receipts/constants.py:10
-msgid "Claude"
-msgstr "Claude"
-
-#: contuga/contrib/receipts/constants.py:11
-msgid "Gemini"
-msgstr "Gemini"
-
-#: contuga/contrib/receipts/constants.py:12
-msgid "OpenAI-compatible"
-msgstr "Съвместим с OpenAI"
-
 #: contuga/contrib/receipts/documents.py:147
 msgid "Upload a valid receipt. The file is corrupted or can't be read."
 msgstr ""
@@ -3452,88 +3807,7 @@ msgstr "PDF файлът има твърде много страници. Мак
 msgid "The text file is too large. The maximum size is %(max_kb)s KB."
 msgstr "Текстовият файл е твърде голям. Максималният размер е %(max_kb)s KB."
 
-#: contuga/contrib/receipts/extractors/__init__.py:40
-msgid "Unknown AI provider."
-msgstr "Непознат AI доставчик."
-
-#: contuga/contrib/receipts/extractors/__init__.py:53
-msgid "The stored API key can't be read. Please enter it again."
-msgstr ""
-"Записаният API ключ не може да бъде прочетен. Моля, въведете го отново."
-
-#: contuga/contrib/receipts/extractors/__init__.py:56
-msgid "AI features aren't set up on this server."
-msgstr "AI функциите не са настроени на този сървър."
-
-#: contuga/contrib/receipts/extractors/__init__.py:76
-msgid "No AI provider is chosen in your settings."
-msgstr "В настройките ви не е избран AI доставчик."
-
-#: contuga/contrib/receipts/extractors/__init__.py:82
-#: contuga/contrib/receipts/extractors/base.py:154
-msgid "Add an API key for this provider in your settings."
-msgstr "Добавете API ключ за този доставчик в настройките си."
-
-#: contuga/contrib/receipts/extractors/base.py:158
-msgid "The API key was rejected by the provider."
-msgstr "Доставчикът отхвърли API ключа."
-
-#: contuga/contrib/receipts/extractors/base.py:163
-msgid "The model was not found. Check the model name in your settings."
-msgstr "Моделът не е намерен. Проверете името на модела в настройките си."
-
-#: contuga/contrib/receipts/extractors/base.py:168
-msgid "This model doesn't accept images."
-msgstr "Този модел не приема изображения."
-
-#: contuga/contrib/receipts/extractors/base.py:173
-msgid "The provider's rate limit or quota was reached. Try again later."
-msgstr ""
-"Достигнат е лимитът на заявките или квотата при доставчика. Опитайте отново "
-"по-късно."
-
-#: contuga/contrib/receipts/extractors/base.py:178
-msgid "The provider took too long to respond."
-msgstr "Доставчикът не отговори навреме."
-
-#: contuga/contrib/receipts/extractors/base.py:182
-msgid "The provider could not be reached."
-msgstr "Няма връзка с доставчика."
-
-#: contuga/contrib/receipts/extractors/base.py:186
-msgid "The provider returned an error. Try again later."
-msgstr "Доставчикът върна грешка. Опитайте отново по-късно."
-
-#: contuga/contrib/receipts/extractors/base.py:190
-msgid "This provider can't read this kind of receipt."
-msgstr "Този доставчик не може да чете такъв вид касови бележки."
-
-#: contuga/contrib/receipts/extractors/base.py:194
-msgid "The provider rejected the request."
-msgstr "Доставчикът отхвърли заявката."
-
-#: contuga/contrib/receipts/extractors/base.py:198
-msgid "The model declined to answer."
-msgstr "Моделът отказа да отговори."
-
-#: contuga/contrib/receipts/extractors/base.py:202
-msgid "The model's answer was cut off."
-msgstr "Отговорът на модела е прекъснат."
-
-#: contuga/contrib/receipts/extractors/base.py:206
-msgid "This is too long for the model to read."
-msgstr "Текстът е твърде дълъг за модела."
-
-#: contuga/contrib/receipts/extractors/openai_compatible.py:48
-msgid "The base URL is not allowed."
-msgstr "Този базов URL адрес не е позволен."
-
-#: contuga/contrib/receipts/extractors/openai_compatible.py:76
-#: contuga/contrib/receipts/models.py:70
-msgid "The model is required for this provider."
-msgstr "Моделът е задължителен за този доставчик."
-
-#: contuga/contrib/receipts/extractors/openai_compatible.py:201
+#: contuga/contrib/receipts/extractors/openai_compatible.py:33
 msgid ""
 "This PDF can't be read. Upload a photo or a screenshot of the receipt "
 "instead."
@@ -3546,7 +3820,7 @@ msgstr ""
 msgid "API key"
 msgstr "API ключ"
 
-#: contuga/contrib/receipts/forms.py:16 contuga/contrib/receipts/models.py:24
+#: contuga/contrib/receipts/forms.py:16 contuga/contrib/receipts/models.py:23
 #: contuga/contrib/settings/templates/settings/settings_detail.html:98
 msgid "Model"
 msgstr "Модел"
@@ -3569,7 +3843,7 @@ msgstr "Незадължително. Локален сървър като Ollam
 msgid "Preset"
 msgstr "Готова настройка"
 
-#: contuga/contrib/receipts/forms.py:53 contuga/contrib/receipts/models.py:25
+#: contuga/contrib/receipts/forms.py:53 contuga/contrib/receipts/models.py:24
 #: contuga/contrib/settings/templates/settings/settings_detail.html:99
 msgid "Base URL"
 msgstr "Базов URL адрес"
@@ -3587,74 +3861,76 @@ msgstr "Изображението има твърде много пиксели
 msgid "Upload a valid image. The file is not an image or is corrupted."
 msgstr "Качете валидно изображение. Файлът не е изображение или е повреден."
 
-#: contuga/contrib/receipts/models.py:23
+#: contuga/contrib/receipts/models.py:22
 msgid "Encrypted API key"
 msgstr "Криптиран API ключ"
 
-#: contuga/contrib/receipts/models.py:27
+#: contuga/contrib/receipts/models.py:26
 #: contuga/contrib/settings/templates/settings/settings_detail.html:100
 msgid "Last verified at"
 msgstr "Последно проверен на"
 
-#: contuga/contrib/receipts/models.py:32
+#: contuga/contrib/receipts/models.py:31
 msgid "AI provider credential"
 msgstr "Достъп до AI доставчик"
 
-#: contuga/contrib/receipts/models.py:33
+#: contuga/contrib/receipts/models.py:32
 msgid "AI provider credentials"
 msgstr "Достъпи до AI доставчици"
 
-#: contuga/contrib/receipts/models.py:59
+#: contuga/contrib/receipts/models.py:58
 msgid "Unreadable, please enter the key again"
 msgstr "Не може да бъде прочетен, моля, въведете ключа отново"
 
-#: contuga/contrib/receipts/models.py:68
+#: contuga/contrib/receipts/models.py:67
 msgid "The base URL is required for this provider."
 msgstr "Базовият URL адрес е задължителен за този доставчик."
 
-#: contuga/contrib/receipts/models.py:74
+#: contuga/contrib/receipts/models.py:73
 msgid "The base URL can only be set for OpenAI-compatible providers."
 msgstr ""
 "Базов URL адрес може да се зададе само за доставчици, съвместими с OpenAI."
 
-#: contuga/contrib/receipts/models.py:77
+#: contuga/contrib/receipts/models.py:76
 msgid "The API key is required for this provider."
 msgstr "API ключът е задължителен за този доставчик."
 
-#: contuga/contrib/receipts/models.py:94
+#: contuga/contrib/receipts/models.py:93
 msgid "Merchant"
 msgstr "Търговец"
 
-#: contuga/contrib/receipts/models.py:104
+#: contuga/contrib/receipts/models.py:103
 msgid "Merchant category rule"
 msgstr "Категория за търговец"
 
-#: contuga/contrib/receipts/models.py:105
+#: contuga/contrib/receipts/models.py:104
 msgid "Merchant category rules"
 msgstr "Категории за търговци"
 
-#: contuga/contrib/receipts/parsing.py:39
+#: contuga/contrib/receipts/parsing.py:40
 msgid "No receipt file was uploaded."
 msgstr "Не е качен файл с касова бележка."
 
-#: contuga/contrib/receipts/parsing.py:64
+#: contuga/contrib/receipts/parsing.py:65
 #: contuga/contrib/transactions/templates/transactions/includes/receipt_scan.html:5
 msgid "The receipt could not be read. Please try again."
 msgstr "Касовата бележка не може да бъде прочетена. Моля, опитайте отново."
 
-#: contuga/contrib/receipts/services.py:22
+#: contuga/contrib/receipts/services.py:24
 msgid "The credential could not be verified."
 msgstr "Достъпът не може да бъде проверен."
 
-#: contuga/contrib/receipts/services.py:33
+#: contuga/contrib/receipts/services.py:35
 msgid "Unknown provider."
 msgstr "Непознат доставчик."
 
-#: contuga/contrib/receipts/services.py:50
+#: contuga/contrib/receipts/services.py:52
 msgid ""
 "Enter the API key for the new base URL. If it needs none, remove this "
 "provider and add it again."
-msgstr "Въведете API ключа за новия базов URL адрес. Ако не е нужен ключ, премахнете доставчика и го добавете отново."
+msgstr ""
+"Въведете API ключа за новия базов URL адрес. Ако не е нужен ключ, премахнете"
+" доставчика и го добавете отново."
 
 #: contuga/contrib/receipts/suggestions.py:117
 #, python-format
@@ -3690,7 +3966,8 @@ msgstr "Валутата не може да бъде прочетена от к�
 
 #: contuga/contrib/receipts/suggestions.py:156
 msgid "The receipt was hard to read. Please check the total and the date."
-msgstr "Касовата бележка се чете трудно. Моля, проверете общата сума и датата."
+msgstr ""
+"Касовата бележка се чете трудно. Моля, проверете общата сума и датата."
 
 #: contuga/contrib/receipts/suggestions.py:186
 msgid "The suggested category isn't one of your categories and was ignored."
@@ -3712,50 +3989,34 @@ msgstr "Нямате активна сметка в %(currency)s."
 
 #: contuga/contrib/receipts/templates/receipts/credential_confirm_delete.html:13
 #, python-format
-msgid "Are you sure you want to remove the saved credentials for %(provider)s?"
-msgstr "Потвърдете, че желаете да премахнете записания достъп за %(provider)s."
+msgid ""
+"Are you sure you want to remove the saved credentials for %(provider)s?"
+msgstr ""
+"Потвърдете, че желаете да премахнете записания достъп за %(provider)s."
 
 #: contuga/contrib/receipts/templates/receipts/credential_form.html:33
 msgid "Load models"
 msgstr "Зареди моделите"
 
 #: contuga/contrib/receipts/templates/receipts/credential_form.html:54
-#: contuga/contrib/receipts/views.py:189
+#: contuga/contrib/receipts/views.py:191
 msgid "The model list could not be loaded."
 msgstr "Списъкът с модели не може да бъде зареден."
 
-#: contuga/contrib/receipts/url_safety.py:41
-#: contuga/contrib/receipts/url_safety.py:47
-#: contuga/contrib/receipts/url_safety.py:50
-msgid "Enter a valid URL."
-msgstr "Въведете валиден URL адрес."
-
-#: contuga/contrib/receipts/url_safety.py:46
-msgid "The URL must use https."
-msgstr "URL адресът трябва да използва https."
-
-#: contuga/contrib/receipts/url_safety.py:57
-#: contuga/contrib/receipts/url_safety.py:60
-msgid "The host could not be resolved."
-msgstr "Адресът на сървъра не може да бъде открит."
-
-#: contuga/contrib/receipts/url_safety.py:70
-msgid "The URL points to a private or reserved network address."
-msgstr "URL адресът сочи към частен или резервиран мрежов адрес."
-
-#: contuga/contrib/receipts/views.py:102 contuga/contrib/trading212/views.py:72
+#: contuga/contrib/receipts/views.py:104
+#: contuga/contrib/trading212/views.py:72
 msgid "The API key was verified and saved."
 msgstr "API ключът е проверен и записан."
 
-#: contuga/contrib/receipts/views.py:155
+#: contuga/contrib/receipts/views.py:157
 msgid "The request is invalid."
 msgstr "Заявката е невалидна."
 
-#: contuga/contrib/receipts/views.py:158
+#: contuga/contrib/receipts/views.py:160
 msgid "Enter the base URL first."
 msgstr "Първо въведете базовия URL адрес."
 
-#: contuga/contrib/receipts/views.py:212
+#: contuga/contrib/receipts/views.py:214
 msgid "The API key works."
 msgstr "API ключът работи."
 
@@ -3834,8 +4095,8 @@ msgstr "Попълвай таговете от касовите бележки"
 
 #: contuga/contrib/settings/models.py:101
 msgid ""
-"Suggest a tag for the shop and tags from your most-used existing tags. Their "
-"names are sent to the provider."
+"Suggest a tag for the shop and tags from your most-used existing tags. Their"
+" names are sent to the provider."
 msgstr ""
 "Предлага таг за магазина и тагове измежду най-използваните ви съществуващи "
 "тагове. Имената им се изпращат на доставчика."
@@ -3848,63 +4109,69 @@ msgstr "Инструкции за сканирането на касови бе�
 #: contuga/contrib/settings/models.py:112
 #, python-brace-format
 msgid ""
-"Optional preferences for the AI that reads your receipts, up to {max_length} "
-"characters. Examples: “Restaurants and cafés go to the Eating out category.” "
-"“Write descriptions in English.” “Ignore deposit and bottle-return lines.”"
+"Optional preferences for the AI that reads your receipts, up to {max_length}"
+" characters. Examples: “Restaurants and cafés go to the Eating out "
+"category.” “Write descriptions in English.” “Ignore deposit and bottle-"
+"return lines.”"
 msgstr ""
 "Незадължителни предпочитания за AI модела, който чете касовите ви бележки, "
-"до {max_length} знака. Примери: „Ресторантите и кафенетата да са в категория "
-"Хранене навън.“ „Пиши описанията на английски.“ „Пренебрегвай редовете за "
+"до {max_length} знака. Примери: „Ресторантите и кафенетата да са в категория"
+" Хранене навън.“ „Пиши описанията на английски.“ „Пренебрегвай редовете за "
 "депозит и връщане на бутилки.“"
 
 #: contuga/contrib/settings/models.py:122
 #: contuga/contrib/settings/templates/settings/settings_detail.html:60
-msgid "Written summaries in statistics"
-msgstr "Писмени обобщения в статистиката"
+msgid "AI in statistics"
+msgstr "AI в статистиката"
 
 #: contuga/contrib/settings/models.py:125
 msgid ""
-"Adds a button that asks your AI provider to describe the chosen period. It "
-"is sent your totals and the names and amounts of your largest spending "
-"categories, only when you press the button."
-msgstr "Добавя бутон, с който AI доставчикът ви описва избрания период. Изпращат му се общите ви суми и имената и сумите на категориите с най-големи разходи, само когато натиснете бутона."
+"Ask questions about your statistics and get charts, or have a period "
+"described in words. Your AI provider is then sent your questions, the names "
+"of your categories, tags and accounts, and totals. It is never sent single "
+"transactions or balances."
+msgstr ""
+"Задавайте въпроси за статистиката си и получавайте графики или описание на "
+"период с думи. Тогава на вашия AI доставчик се изпращат въпросите ви, "
+"имената на категориите, таговете и сметките ви и общи суми. Никога не му се "
+"изпращат отделни трансакции или салда."
 
-#: contuga/contrib/settings/models.py:131
+#: contuga/contrib/settings/models.py:132
 #: contuga/contrib/settings/templates/settings/settings_detail.html:64
 msgid "Tax rate on dividends"
 msgstr "Данъчна ставка за дивиденти"
 
-#: contuga/contrib/settings/models.py:138
+#: contuga/contrib/settings/models.py:139
 msgid ""
 "A percentage. When set, investment reports show the tax due on dividends, "
 "less the tax already withheld. Leave empty to hide it."
 msgstr ""
-"Процент. Когато е зададен, справките за инвестициите показват дължимия данък "
-"върху дивидентите, намален с вече удържания данък. Оставете празно, за да го "
-"скриете."
+"Процент. Когато е зададен, справките за инвестициите показват дължимия данък"
+" върху дивидентите, намален с вече удържания данък. Оставете празно, за да "
+"го скриете."
 
-#: contuga/contrib/settings/models.py:143
+#: contuga/contrib/settings/models.py:144
 #: contuga/contrib/settings/templates/settings/settings_detail.html:68
 msgid "Tax rate on profits from sales"
 msgstr "Данъчна ставка за печалби от продажби"
 
-#: contuga/contrib/settings/models.py:150
+#: contuga/contrib/settings/models.py:151
 msgid ""
 "A percentage. When set, investment reports show the tax due on the net "
 "profit from sales. Leave empty to hide it."
 msgstr ""
-"Процент. Когато е зададен, справките за инвестициите показват дължимия данък "
-"върху нетната печалба от продажби. Оставете празно, за да го скриете."
+"Процент. Когато е зададен, справките за инвестициите показват дължимия данък"
+" върху нетната печалба от продажби. Оставете празно, за да го скриете."
 
-#: contuga/contrib/settings/models.py:157
+#: contuga/contrib/settings/models.py:158
 msgid "User settings"
 msgstr "Потребителски настройки"
 
-#: contuga/contrib/settings/models.py:158
+#: contuga/contrib/settings/models.py:159
 msgid "All user settings"
 msgstr "Настройки на всички потребители"
 
-#: contuga/contrib/settings/models.py:173
+#: contuga/contrib/settings/models.py:174
 msgid "Add an API key for this provider before enabling it."
 msgstr "Добавете API ключ за този доставчик, преди да го включите."
 
@@ -4000,8 +4267,8 @@ msgid ""
 msgstr ""
 "Изображенията на касовите бележки се изпращат на избрания от вас доставчик. "
 "Безплатният план на Gemini и някои доставчици, съвместими с OpenAI, може да "
-"използват изпратените данни за обучение. С локален Ollama данните ви остават "
-"на вашия компютър."
+"използват изпратените данни за обучение. С локален Ollama данните ви остават"
+" на вашия компютър."
 
 #: contuga/contrib/settings/templates/settings/settings_detail.html:138
 msgid "Get a Gemini key from"
@@ -4026,7 +4293,8 @@ msgstr "Метод \"POST\" не е разрешен."
 #: contuga/contrib/transactions/tests/test_transfer_form.py:182
 #: contuga/contrib/transactions/tests/test_update_views.py:126
 #: contuga/contrib/transactions/tests/test_update_views.py:177
-msgid "Select a valid choice. That choice is not one of the available choices."
+msgid ""
+"Select a valid choice. That choice is not one of the available choices."
 msgstr "Изберете валидна стойност. Въведената не е сред разрешените."
 
 #: contuga/contrib/tags/templates/tags/tag_confirm_delete.html:13
@@ -4140,12 +4408,12 @@ msgstr "Свързване с Trading 212"
 #: contuga/contrib/trading212/templates/trading212/connect.html:12
 msgid ""
 "Create an API key in Trading 212 under Settings → API, with access to "
-"account data, history, dividends and transactions only. Contuga never places "
-"orders, so leave those permissions off. Your key is stored encrypted."
+"account data, history, dividends and transactions only. Contuga never places"
+" orders, so leave those permissions off. Your key is stored encrypted."
 msgstr ""
 "Създайте API ключ в Trading 212 от Настройки → API с достъп само до данните "
-"за сметката, историята, дивидентите и трансакциите. Contuga никога не подава "
-"поръчки, затова не разрешавайте този достъп. Ключът Ви се съхранява "
+"за сметката, историята, дивидентите и трансакциите. Contuga никога не подава"
+" поръчки, затова не разрешавайте този достъп. Ключът Ви се съхранява "
 "криптиран."
 
 #: contuga/contrib/trading212/templates/trading212/detail.html:22
@@ -4323,7 +4591,8 @@ msgstr "Направи снимка"
 #: contuga/contrib/transactions/templates/transactions/includes/receipt_scan.html:17
 msgid "Scan a photo or screenshot of a receipt, a PDF or a text file."
 msgstr ""
-"Сканирайте снимка или екранна снимка на касова бележка, PDF или текстов файл."
+"Сканирайте снимка или екранна снимка на касова бележка, PDF или текстов "
+"файл."
 
 #: contuga/contrib/transactions/templates/transactions/includes/transaction_detail_table.html:21
 msgid "at"
@@ -4533,8 +4802,8 @@ msgstr "Моля, поправете грешките долу."
 
 #: contuga/contrib/users/templates/users/password_change_form.html:18
 msgid ""
-"Please enter your old password, for security’s sake, and then enter your new "
-"password twice so we can verify you typed it in correctly."
+"Please enter your old password, for security’s sake, and then enter your new"
+" password twice so we can verify you typed it in correctly."
 msgstr ""
 "Моля, въведете своята стара парола от съображения за сигурност и след това "
 "попълнете своята нова парола два пъти, за да сме сигурни, че е въведена "
