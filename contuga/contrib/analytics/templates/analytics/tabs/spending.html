@@ -1,7 +1,7 @@
 {% load i18n %}
 {% for currency_overview in overview_cards %}
   <section class="row overview-currency">
-    <div class="col-12 col-md-10 offset-md-1">
+    <div class="col-12">
       <h2>{{ currency_overview.currency.name }}</h2>
       {% with summary=currency_overview.summary index=forloop.counter0 %}
         <div class="row g-4">

@@ -1,0 +1,72 @@
+label {
+  margin-bottom: 0.375rem;
+  font-weight: 500;
+}
+
+.form-group,
+.form-check {
+  margin-bottom: 1rem;
+}
+
+.form-check label {
+  margin-bottom: 0;
+  font-weight: 400;
+}
+
+.form-text {
+  display: block;
+}
+
+// A form that is the page's main content gets a card of its own.
+main > .row > [class*="col"] > form:not(.plain) {
+  padding: 1.5rem;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $card-border-radius;
+
+  @include media-breakpoint-down(sm) {
+    padding: 1rem;
+  }
+}
+
+.form-panel {
+  margin-bottom: 1.25rem;
+  padding: 1.25rem;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $card-border-radius;
+}
+
+// Phones fold these filters behind a button, which needs no box around it.
+.filter-panel {
+  @include media-breakpoint-down(md) {
+    margin-bottom: 0.5rem;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+}
+
+form > .table {
+  margin-bottom: 1.25rem;
+}
+
+.tagify.form-control {
+  height: auto;
+}
+
+.tagify__input::before {
+  position: inherit;
+}
+
+.daterangepicker {
+  border-color: $line;
+  border-radius: $border-radius;
+  font-family: inherit;
+
+  td.active,
+  td.active:hover,
+  .ranges li.active {
+    background-color: $primary;
+  }
+}

@@ -29,9 +29,9 @@
         <div class="d-flex flex-wrap gap-2">
           <button type="submit" class="btn btn-primary">{% trans "Save" context "verb" %}</button>
           {% if object %}
-            <a class="btn btn-outline-danger" href="{% url 'investments:trade_delete' portfolio.pk object.pk %}" id="deleteTrade"><i class="fa fa-trash"></i> {% trans "Delete" context "verb" %}</a>
+            <a class="btn btn-quiet-danger" href="{% url 'investments:trade_delete' portfolio.pk object.pk %}" id="deleteTrade"><i class="fa fa-trash"></i> {% trans "Delete" context "verb" %}</a>
           {% endif %}
-          <a class="btn btn-outline-primary" href="{{ portfolio.get_absolute_url }}">{% trans "Cancel" %}</a>
+          <a class="btn btn-quiet" href="{{ portfolio.get_absolute_url }}">{% trans "Cancel" %}</a>
         </div>
       </form>
     </div>

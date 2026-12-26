@@ -2,7 +2,7 @@
 {% include "investments/analytics/export.html" %}
 {% with code=report.currency_code totals=payments.totals %}
   <section class="row pt-3">
-    <div class="col-12 col-md-10 offset-md-1">
+    <div class="col-12">
       {% if payments.rows %}
         <div class="table-responsive">
           <table class="table table-sm align-middle" id="paymentsReport">

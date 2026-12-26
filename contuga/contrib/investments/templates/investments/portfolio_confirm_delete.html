@@ -9,10 +9,10 @@
     <div class="col-12 col-md-8 pt-3">
       <form method="POST">
         {% csrf_token %}
-        <p class="h3">{% blocktrans with name=object.name %}Delete the portfolio {{ name }}?{% endblocktrans %}</p>
+        <p class="h2 mb-3">{% blocktrans with name=object.name %}Delete the portfolio {{ name }}?{% endblocktrans %}</p>
         <p>{% trans "Its trades, payments and holdings are deleted. The transactions its trades booked stay in your accounts." %}</p>
         <button type="submit" class="btn btn-danger">{% trans "Confirm" %}</button>
-        <a class="btn btn-outline-primary" href="{{ object.get_absolute_url }}">{% trans "Cancel" %}</a>
+        <a class="btn btn-quiet" href="{{ object.get_absolute_url }}">{% trans "Cancel" %}</a>
       </form>
     </div>
   </div>

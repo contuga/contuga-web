@@ -1,13 +1,13 @@
 {% load i18n %}
 <div class="row">
-  <div class="col-12 col-md-10 offset-md-1 d-flex justify-content-end pt-3">
-    <a class="btn btn-outline-primary btn-sm" id="exportStatistics" href="{{ export_url }}">
+  <div class="col-12 d-flex justify-content-end pt-3">
+    <a class="btn btn-quiet btn-sm" id="exportStatistics" href="{{ export_url }}">
       <i class="fa fa-download"></i> {% trans "Export CSV" %}
     </a>
   </div>
 </div>
 <section class="row recurring-payments">
-  <div class="col-12 col-md-10 offset-md-1">
+  <div class="col-12">
     <h2>{% trans "Recurring payments" %}</h2>
     <p class="text-muted">
       {% blocktrans with start=recurring.start_date|date:"SHORT_DATE_FORMAT" end=recurring.end_date|date:"SHORT_DATE_FORMAT" %}Expenditures that repeat weekly, monthly, quarterly or yearly with a similar amount, found from {{ start }} to {{ end }}. The start date filter doesn't apply here.{% endblocktrans %}

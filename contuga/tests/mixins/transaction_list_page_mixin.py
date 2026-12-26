@@ -21,7 +21,7 @@ class TransactionListPageMixin:
                 self.verify_description(columns, transaction)
 
     def verify_amount(self, columns, transaction):
-        element = columns[0]
+        element = columns[5]
         self.verify_amount_value(element, transaction)
         self.verify_amount_icon_classes(element, transaction)
         self.verify_amount_link_href(element, transaction)
@@ -54,12 +54,12 @@ class TransactionListPageMixin:
         link = parent.find_element(By.TAG_NAME, "a")
 
         classes = link.get_attribute("class").strip()
-        expected_classes = "text-success" if transaction.is_income else "text-danger"
+        expected_classes = "text-success" if transaction.is_income else "text-body"
 
         self.assertEqual(classes, expected_classes)
 
     def verify_account(self, columns, transaction):
-        account = columns[1].text
+        account = columns[4].text
         expected_account = transaction.account.name
 
         self.assertEqual(account, expected_account)
@@ -78,13 +78,13 @@ class TransactionListPageMixin:
                 self.assertEqual(element.text, transaction_tags[index].name)
 
     def verify_date(self, columns, transaction):
-        date = columns[4].text
+        date = columns[0].text
         expected_date = formats.date_format(transaction.date, "SHORT_DATE_FORMAT")
 
         self.assertEqual(date, expected_date)
 
     def verify_description(self, columns, transaction):
-        description = columns[5].text
+        description = columns[1].text
         expected_description = transaction.description
 
         self.assertEqual(description, expected_description)

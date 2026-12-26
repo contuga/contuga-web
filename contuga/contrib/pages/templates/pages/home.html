@@ -3,42 +3,41 @@
 
 {% block content %}
    <main class="home-page">
-      <header>
+    <div class="home-hero">
+      <div class="container">
+        <h1>{{ page.title|default:_("Contuga") }}</h1>
+        <p>{{ page.description|default:_("Simple web-based expense manager.") }}</p>
+        {% if user.is_authenticated %}
+          <a class="btn btn-light btn-lg" href="{% url 'dashboard:index' %}">{% trans "Dashboard" %}</a>
+        {% else %}
+          <a class="btn btn-light btn-lg" href="{% url 'users:registration' %}">{% trans "Create an account" %}</a>
+        {% endif %}
+      </div>
+    </div>
+    {% for section in page.page_sections %}
+      <section class="home-section">
         <div class="container">
-          <div class="row">
-            <div class="col-12">
-              <h1>{{ page.title|default:_("Contuga") }}</h1>
-              <h2>{{ page.description|default:_("Simple web-based expense manager.") }}</h2>
+          <div class="row g-4 align-items-center">
+            <div class="col-md-6{% if not section.is_image_on_right %} order-md-2{% endif %}">
+              <p class="mb-0">{{ section.text }}</p>
+            </div>
+            <div class="col-md-6 home-page-image">
+              <img src="{{ section.image.url }}" alt="">
             </div>
           </div>
         </div>
-      </header>
-      <div class="container-fluid">
-        <div class="row">
-          <div class="col-12">
-            {% for section in page.page_sections %}
-              <section class="row">
-                <div class="{% if section.is_image_on_right %} offset-md-2 {% else %} order-xs-1 order-md-2 {% endif %} col-md-5 text-center">
-                  <p>
-                    {{ section.text }}
-                  </p>
-                </div>
-                <div class="{% if not section.is_image_on_right %} offset-md-2 order-xs-2 order-md-1 {% endif %}  col-md-3 home-page-image">
-                  <img src="{{ section.image.url }}">
-                </div>
-              </section>
-            {% endfor %}
-          </div>
-        </div>
-      </div>
+      </section>
+    {% endfor %}
   </main>
 {% endblock %}
 
 {% block css %}
   {{ block.super }}
-  <style>
-    .home-page header {
-      background: #254c7c url("{{ page.background.url }}") bottom left / cover no-repeat;
-    }
-  </style>
+  {% if page.background %}
+    <style>
+      .home-page .home-hero {
+        background-image: linear-gradient(rgba(20, 40, 75, 0.55), rgba(20, 40, 75, 0.55)), url("{{ page.background.url }}");
+      }
+    </style>
+  {% endif %}
 {% endblock css %}

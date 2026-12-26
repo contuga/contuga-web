@@ -5,19 +5,16 @@
 
 {% block content %}
 <main class="container dashboard">
-  {# Not <section>: the site styles those as full-width alternating bands. #}
-  <div class="row">
-    <div class="col-12 mb-3">
-      <h1>{% trans "Dashboard" %}</h1>
-      <p class="text-muted mb-0">
-        {% blocktrans with start=month.period.start_date|date:"SHORT_DATE_FORMAT" end=today|date:"SHORT_DATE_FORMAT" %}This month so far: {{ start }} – {{ end }}, compared with the same days of last month.{% endblocktrans %}
-      </p>
-    </div>
+  <div class="page-header">
+    <h1>{% trans "Dashboard" %}</h1>
+    <p class="lead">
+      {% blocktrans with start=month.period.start_date|date:"SHORT_DATE_FORMAT" end=today|date:"SHORT_DATE_FORMAT" %}This month so far: {{ start }} – {{ end }}, compared with the same days of last month.{% endblocktrans %}
+    </p>
   </div>
 
   <div class="row g-4">
     <div class="col-12 col-lg-7 dashboard-month">
-      <h2 class="h4">{% trans "This month" %}</h2>
+      <h2>{% trans "This month" %}</h2>
       {% if converted_month_cards %}
         <h3 class="h6 text-muted">{% blocktrans with currency=month.converted.currency.name %}All currencies in {{ currency }}{% endblocktrans %}</h3>
         {% include "analytics/includes/overview_cards.html" with cards=converted_month_cards.cards columns=2 %}
@@ -29,126 +26,143 @@
           <p class="text-muted">{% trans "No transactions this month or last month yet." %}</p>
         {% endfor %}
       {% endif %}
-      <a href="{% url 'analytics:list' %}">{% trans "See all statistics" %}</a>
+      <a class="card-link-quiet" href="{% url 'analytics:list' %}">{% trans "See all statistics" %}</a>
     </div>
 
     <div class="col-12 col-lg-5 dashboard-net-worth">
-      <h2 class="h4">{% trans "Net worth" %}</h2>
-      {% if net_worth %}
-        <div class="fs-3 fw-semibold">
-          {{ net_worth.net_worth|floatformat:"2g" }} {{ net_worth.currency.code|default:net_worth.currency.name }}
-        </div>
-        <div class="net-worth-sparkline" style="height: 120px">
-          <canvas></canvas>
-        </div>
-        {% if net_worth.missing_rates %}
-          <p class="small text-warning-emphasis mt-2">
-            <i class="fa fa-exclamation-triangle"></i>
-            {% trans "Left out, because they have no exchange rate:" %}
-            {% for currency in net_worth.missing_rates %}{{ currency.code|default:currency.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.
-          </p>
-        {% endif %}
-      {% else %}
-        <ul class="list-unstyled mb-1">
-          {% for row in balances %}
-            <li class="fs-5">{{ row.balance|floatformat:"2g" }} {{ row.currency.code|default:row.currency.name }}</li>
-          {% empty %}
-            <li class="text-muted">{% trans "No balances yet." %}</li>
-          {% endfor %}
-        </ul>
-        <p class="small text-muted">
-          <a href="{% url 'settings:update' %}">{% trans "Choose a base currency" %}</a>
-          {% trans "to see your net worth in one currency, over time." %}
-        </p>
-      {% endif %}
+      <div class="card h-100">
+        <div class="card-body">
+          <h2>{% trans "Net worth" %}</h2>
+          {% if net_worth %}
+            <div class="stat-value">
+              {{ net_worth.net_worth|floatformat:"2g" }} {{ net_worth.currency.code|default:net_worth.currency.name }}
+            </div>
+            <div class="net-worth-sparkline" style="height: 120px">
+              <canvas></canvas>
+            </div>
+            {% if net_worth.missing_rates %}
+              <p class="small text-warning-emphasis mt-2">
+                <i class="fa fa-exclamation-triangle"></i>
+                {% trans "Left out, because they have no exchange rate:" %}
+                {% for currency in net_worth.missing_rates %}{{ currency.code|default:currency.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+              </p>
+            {% endif %}
+          {% else %}
+            <ul class="list-unstyled mb-1">
+              {% for row in balances %}
+                <li class="fs-5">{{ row.balance|floatformat:"2g" }} {{ row.currency.code|default:row.currency.name }}</li>
+              {% empty %}
+                <li class="text-muted">{% trans "No balances yet." %}</li>
+              {% endfor %}
+            </ul>
+            <p class="small text-muted">
+              <a href="{% url 'settings:update' %}">{% trans "Choose a base currency" %}</a>
+              {% trans "to see your net worth in one currency, over time." %}
+            </p>
+          {% endif %}
 
-      {% if forecast.currencies %}
-        <div class="dashboard-forecast mt-4" id="forecast">
-          <h2 class="h4">{% blocktrans with date=forecast.month_end|date:"j F" %}By {{ date }}{% endblocktrans %}</h2>
-          {% for row in forecast.currencies %}
-            <div class="mb-3">
-              <div class="fs-5{% if row.below_zero %} text-danger{% endif %}">
-                {% blocktrans with amount=row.forecast|floatformat:"2g" currency=row.currency.code|default:row.currency.name %}About {{ amount }} {{ currency }}{% endblocktrans %}
-              </div>
-              <div class="small text-muted">
-                {{ row.balance|floatformat:"2g" }} {% trans "now" %}
-                {% if row.recurring %} − {{ row.recurring|floatformat:"2g" }} {% blocktrans count count=row.payments|length %}recurring payment due{% plural %}recurring payments due{% endblocktrans %}{% endif %}
-                {% if row.usual_spending %} − {{ row.usual_spending|floatformat:"2g" }} {% blocktrans with daily=row.daily_spending|floatformat:"2g" %}at {{ daily }} a day{% endblocktrans %}{% endif %}
-              </div>
-              {% if row.below_zero %}
-                <div class="small text-danger"><i class="fa fa-exclamation-triangle"></i> {% trans "At this pace the balance goes below zero before the month ends." %}</div>
-              {% endif %}
-              {% if row.daily_spending is None %}
-                <div class="small text-muted">{% trans "Everyday spending isn't included until there are two weeks of transactions." %}</div>
-              {% endif %}
+          {% if forecast.currencies %}
+            <div class="dashboard-forecast mt-4" id="forecast">
+              <h2>{% blocktrans with date=forecast.month_end|date:"j F" %}By {{ date }}{% endblocktrans %}</h2>
+              {% for row in forecast.currencies %}
+                <div class="mb-3">
+                  <div class="fs-5{% if row.below_zero %} text-danger{% endif %}">
+                    {% blocktrans with amount=row.forecast|floatformat:"2g" currency=row.currency.code|default:row.currency.name %}About {{ amount }} {{ currency }}{% endblocktrans %}
+                  </div>
+                  <div class="small text-muted">
+                    {{ row.balance|floatformat:"2g" }} {% trans "now" %}
+                    {% if row.recurring %} − {{ row.recurring|floatformat:"2g" }} {% blocktrans count count=row.payments|length %}recurring payment due{% plural %}recurring payments due{% endblocktrans %}{% endif %}
+                    {% if row.usual_spending %} − {{ row.usual_spending|floatformat:"2g" }} {% blocktrans with daily=row.daily_spending|floatformat:"2g" %}at {{ daily }} a day{% endblocktrans %}{% endif %}
+                  </div>
+                  {% if row.below_zero %}
+                    <div class="small text-danger"><i class="fa fa-exclamation-triangle"></i> {% trans "At this pace the balance goes below zero before the month ends." %}</div>
+                  {% endif %}
+                  {% if row.daily_spending is None %}
+                    <div class="small text-muted">{% trans "Everyday spending isn't included until there are two weeks of transactions." %}</div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+              {% for budget in forecast.budgets %}
+                <div class="small text-warning-emphasis">
+                  <i class="fa fa-exclamation-triangle"></i>
+                  {% blocktrans with category=budget.category.name projected=budget.projected|floatformat:"2g" amount=budget.amount|floatformat:"2g" currency=budget.currency.code|default:budget.currency.name %}{{ category }} is on course for {{ projected }} of {{ amount }} {{ currency }}.{% endblocktrans %}
+                </div>
+              {% endfor %}
+              <p class="small text-muted mt-2 mb-0">{% trans "Income still to come isn't counted." %}</p>
             </div>
-          {% endfor %}
-          {% for budget in forecast.budgets %}
-            <div class="small text-warning-emphasis">
-              <i class="fa fa-exclamation-triangle"></i>
-              {% blocktrans with category=budget.category.name projected=budget.projected|floatformat:"2g" amount=budget.amount|floatformat:"2g" currency=budget.currency.code|default:budget.currency.name %}{{ category }} is on course for {{ projected }} of {{ amount }} {{ currency }}.{% endblocktrans %}
-            </div>
-          {% endfor %}
-          <p class="small text-muted mt-2 mb-0">{% trans "Income still to come isn't counted." %}</p>
+          {% endif %}
         </div>
-      {% endif %}
+      </div>
     </div>
 
     <div class="col-12 col-lg-7 dashboard-budgets">
-      <h2 class="h4">
-        {% blocktrans with month=today|date:"F Y" %}Budgets for {{ month }}{% endblocktrans %}
-        <a href="{% url 'budgets:list' %}" class="small ms-2">{% trans "Manage" %}</a>
-      </h2>
-      {% for budget in budgets %}
-        <div class="mb-3">
-          <div class="fw-semibold mb-1">{{ budget.category.name }}</div>
-          {% include "budgets/includes/budget_progress.html" %}
+      <div class="card h-100">
+        <div class="card-body">
+          <h2>
+            {% blocktrans with month=today|date:"F Y" %}Budgets for {{ month }}{% endblocktrans %}
+            <a href="{% url 'budgets:list' %}" class="small ms-2">{% trans "Manage" %}</a>
+          </h2>
+          {% for budget in budgets %}
+            <div class="mb-3">
+              <div class="fw-semibold mb-1">{{ budget.category.name }}</div>
+              {% include "budgets/includes/budget_progress.html" %}
+            </div>
+          {% empty %}
+            <p class="text-muted">
+              {% trans "No budgets yet." %}
+              <a href="{% url 'budgets:create' %}">{% trans "Add budget" %}</a>
+            </p>
+          {% endfor %}
         </div>
-      {% empty %}
-        <p class="text-muted">
-          {% trans "No budgets yet." %}
-          <a href="{% url 'budgets:create' %}">{% trans "Add budget" %}</a>
-        </p>
-      {% endfor %}
+      </div>
     </div>
 
     <div class="col-12 col-lg-5 dashboard-due">
-      <h2 class="h4">{% trans "Due in the next 7 days" %}</h2>
-      <ul class="list-group">
-        {% for payment in due %}
-          <li class="list-group-item d-flex justify-content-between align-items-start">
-            <div>
-              <div>{{ payment.description }}</div>
-              <small class="text-muted">{{ payment.next_date|date:"SHORT_DATE_FORMAT" }}</small>
-            </div>
-            <span class="text-nowrap">{{ payment.amount|floatformat:"2g" }} {{ payment.currency.code|default:payment.currency.name }}</span>
-          </li>
-        {% empty %}
-          <li class="list-group-item text-muted">{% trans "No recurring payments due." %}</li>
-        {% endfor %}
-      </ul>
-      <a href="{% url 'analytics:list' %}?tab=recurring" class="d-inline-block mt-2">{% trans "All recurring payments" %}</a>
+      <div class="card h-100">
+        <div class="card-body">
+          <h2>{% trans "Due in the next 7 days" %}</h2>
+          <ul class="list-group list-group-flush">
+            {% for payment in due %}
+              <li class="list-group-item d-flex justify-content-between align-items-start">
+                <div>
+                  <div>{{ payment.description }}</div>
+                  <small class="text-muted">{{ payment.next_date|date:"SHORT_DATE_FORMAT" }}</small>
+                </div>
+                <span class="text-nowrap">{{ payment.amount|floatformat:"2g" }} {{ payment.currency.code|default:payment.currency.name }}</span>
+              </li>
+            {% empty %}
+              <li class="list-group-item text-muted">{% trans "No recurring payments due." %}</li>
+            {% endfor %}
+          </ul>
+          <a href="{% url 'analytics:list' %}?tab=recurring" class="d-inline-block mt-2 card-link-quiet">{% trans "All recurring payments" %}</a>
+        </div>
+      </div>
     </div>
 
     <div class="col-12 dashboard-recent">
-      <h2 class="h4">{% trans "Recent transactions" %}</h2>
-      <ul class="list-group">
-        {% for transaction in recent %}
-          <li class="list-group-item d-flex justify-content-between align-items-start">
-            <div>
-              <a href="{{ transaction.get_absolute_url }}">{{ transaction.description|default:transaction.category|default:_("Transaction") }}</a>
-              <div><small class="text-muted">{{ transaction.date|date:"SHORT_DATE_FORMAT" }} · {{ transaction.account }}</small></div>
-            </div>
-            <span class="text-nowrap {% if transaction.is_income %}text-success{% endif %}">
-              {% if transaction.is_income %}+{% else %}−{% endif %}{{ transaction.amount|floatformat:"2g" }} {{ transaction.account.currency.code|default:transaction.account.currency.name }}
-            </span>
-          </li>
-        {% empty %}
-          <li class="list-group-item text-muted">{% trans "No transactions yet." %}</li>
-        {% endfor %}
-      </ul>
-      <a href="{% url 'transactions:list' %}" class="d-inline-block mt-2">{% trans "All transactions" %}</a>
+      <div class="card h-100">
+        <div class="card-body">
+          <h2>{% trans "Recent transactions" %}</h2>
+          <ul class="list-group list-group-flush">
+            {% for transaction in recent %}
+              <li class="list-group-item d-flex justify-content-between align-items-start">
+                <div>
+                  <a class="text-body" href="{{ transaction.get_absolute_url }}">{{ transaction.description|default:transaction.category|default:_("Transaction") }}</a>
+                  <div><small class="text-muted">{{ transaction.date|date:"SHORT_DATE_FORMAT" }} · {{ transaction.account }}</small></div>
+                </div>
+                <span class="text-nowrap {% if transaction.is_income %}text-success{% endif %}">
+                  {% if transaction.is_income %}+{% else %}−{% endif %}{{ transaction.amount|floatformat:"2g" }} {{ transaction.account.currency.code|default:transaction.account.currency.name }}
+                </span>
+              </li>
+            {% empty %}
+              <li class="list-group-item text-muted">{% trans "No transactions yet." %}</li>
+            {% endfor %}
+          </ul>
+          <a href="{% url 'transactions:list' %}" class="d-inline-block mt-2 card-link-quiet">{% trans "All transactions" %}</a>
+        </div>
+      </div>
     </div>
+
   </div>
 </main>
 {% endblock %}
@@ -171,10 +185,11 @@
             datasets: [{
               label: '{% trans "Net worth" %}',
               data: history.map((point) => Number(point.amount)),
-              borderColor: '#254c7c',
-              backgroundColor: '#254c7c',
+              borderColor: '#2c5aa0',
+              backgroundColor: 'rgba(44, 90, 160, 0.08)',
               borderWidth: 2,
-              pointRadius: 2,
+                pointRadius: 0,
+              fill: true,
             }],
           },
           options: {

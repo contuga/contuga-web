@@ -1,23 +1,16 @@
 {% load i18n %}
 
 {% if object_list %}
-  <div class="row">
-    <div class="col-12">
-      <h2>{% trans "Additional details" %}</h2>
-    </div>
-  </div>
-
-  <div class="row table-row">
-    <div class="col-12">
+  <h2 class="mt-5">{% trans "Additional details" %}</h2>
       <div class="table-responsive details-table">
-        <table class="table table-striped" id="transactions">
+        <table class="table table-hover" id="transactionStatistics">
           <thead>
             <tr>
               <th scope="col">{% trans "Currency" %}</th>
-              <th scope="col">{% trans "Transactions" %}</th>
-              <th scope="col">{% trans "Income" %}</th>
-              <th scope="col">{% trans "Expenditure" %}</th>
-              <th scope="col">{% trans "Balance" %}</th>
+              <th scope="col" class="text-end">{% trans "Transactions" %}</th>
+              <th scope="col" class="text-end">{% trans "Income" %}</th>
+              <th scope="col" class="text-end">{% trans "Expenditure" %}</th>
+              <th scope="col" class="text-end">{% trans "Balance" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -26,16 +19,16 @@
               <td>
                 {{ statistics_row.currency }}
               </td>
-              <td>
+              <td class="text-end">
                 {{ statistics_row.count }}
               </td>
-              <td>
+              <td class="text-end">
                {{ statistics_row.income|floatformat:2 }}
               </td>
-              <td>
+              <td class="text-end">
                 {{ statistics_row.expenditure|floatformat:2 }}
               </td>
-              <td>
+              <td class="text-end">
                 {{ statistics_row.balance|floatformat:2 }}
               </td>
             </tr>
@@ -45,7 +38,7 @@
                 <td>
                   {% trans "Total" %}
                 </td>
-                <td>
+                <td class="text-end">
                   {{ filter_statistics.transaction_count }}
                 </td>
                 <td></td>
@@ -56,6 +49,4 @@
           </tbody>
         </table>
       </div>
-    </div>
-  </div>
 {% endif %}

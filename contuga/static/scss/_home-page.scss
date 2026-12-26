@@ -1,13 +1,47 @@
 .home-page {
   padding: 0;
 
-  section {
-    font-size: 1.25rem;
-    align-items: center;
+  .home-hero {
+    padding: 6rem 0;
+    background-color: $primary;
+    background-position: bottom left;
+    background-size: cover;
+    color: $white;
+
+    h1 {
+      font-size: 3rem;
+    }
+
+    p {
+      max-width: 36rem;
+      font-size: 1.25rem;
+    }
+
+    @include media-breakpoint-down(md) {
+      padding: 3.5rem 0;
+
+      h1 {
+        font-size: 2.25rem;
+      }
+    }
+  }
+
+  .home-section {
+    padding: 3.5rem 0;
+    font-size: 1.125rem;
+
+    &:nth-child(even) {
+      background: $surface;
+    }
 
     img {
       display: block;
       width: 100%;
+      border-radius: $card-border-radius;
+    }
+
+    @include media-breakpoint-down(md) {
+      padding: 2rem 0;
     }
   }
 }

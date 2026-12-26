@@ -17,12 +17,12 @@
           <div class="col-6">{% include 'contuga/forms/field.html' with field=form.date_to %}</div>
         </div>
         {% include 'contuga/forms/field.html' with field=form.replace %}
-        <button type="submit" class="btn btn-outline-primary">{% trans "Preview" %}</button>
+        <button type="submit" class="btn btn-quiet">{% trans "Preview" %}</button>
       </form>
 
       {% if changes is not None %}
         {% if changes %}
-          <form method="POST" id="confirmApplyForm">
+          <form class="plain" method="POST" id="confirmApplyForm">
             {% csrf_token %}
             {% for name, value in form.data.items %}
               <input type="hidden" name="{{ name }}" value="{{ value }}">

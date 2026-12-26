@@ -41,6 +41,7 @@ class TagDetailView(
                 "transactions__income_counterpart",
                 "transactions__account",
                 "transactions__account__currency",
+                "transactions__category",
             )
         )
 

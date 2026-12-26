@@ -5081,3 +5081,47 @@ msgstr "Данните за автентификация не бяха пред�
 #: contuga/tests/test_registration_e2e.py:111
 msgid "The account you attempted to activate is invalid."
 msgstr "Акаунтът, който се опитахте да активирате, е невалиден."
+
+#: contuga/templates/base/includes/navigation.html
+msgid "Menu"
+msgstr "Меню"
+
+#: contuga/templates/base/includes/navigation.html
+msgid "Main menu"
+msgstr "Основно меню"
+
+#: contuga/templates/base/includes/navigation.html
+msgid "Close"
+msgstr "Затвори"
+
+#: contuga/contrib/transactions/templates/transactions/includes/transaction_table.html
+msgid "Actions"
+msgstr "Действия"
+
+#: contuga/contrib/transactions/templates/transactions/transaction_list.html
+msgid "More"
+msgstr "Още"
+
+#: contuga/contrib/users/templates/users/login.html
+msgid "Forgotten your password?"
+msgstr "Забравена парола?"
+
+#: contuga/contrib/pages/templates/pages/home.html
+msgid "Create an account"
+msgstr "Създай профил"
+
+#: contuga/contrib/settings/templates/settings/settings_form.html
+msgid "General"
+msgstr "Общи"
+
+#: contuga/contrib/settings/templates/settings/settings_form.html
+msgid "Reminders"
+msgstr "Напомняния"
+
+#: contuga/contrib/settings/templates/settings/settings_form.html
+msgid "AI and receipts"
+msgstr "Изкуствен интелект и касови бележки"
+
+#: contuga/contrib/settings/templates/settings/settings_form.html
+msgid "Investment taxes"
+msgstr "Данъци върху инвестиции"

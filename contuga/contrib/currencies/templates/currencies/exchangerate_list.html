@@ -6,13 +6,13 @@
 {% block content %}
 <main class="container list-page">
   <div class="row">
-    <div class="col-12 d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+    <div class="col-12 page-header">
       <h1>{% trans "Exchange rates" %}</h1>
       <div class="d-flex gap-2 align-items-start">
         {% if user.settings.base_currency %}
           <form method="POST" action="{% url 'currencies:rate-fetch' %}" id="fetchRatesForm">
             {% csrf_token %}
-            <button type="submit" class="btn btn-outline-primary">
+            <button type="submit" class="btn btn-quiet">
               <i class="fa fa-refresh"></i> {% trans "Update from BNB" %}
             </button>
           </form>
@@ -33,7 +33,7 @@
         {% endif %}
       </p>
       {% if not object_list %}
-        <div class="alert alert-primary" role="alert">
+        <div class="empty-state">
           {% trans "No exchange rates yet." %}
         </div>
       {% endif %}
@@ -44,13 +44,12 @@
     <div class="row table-row">
       <div class="col-12">
         <div class="table-responsive">
-          <table class="table table-striped" id="exchangeRates">
+          <table class="table table-hover" id="exchangeRates">
             <thead>
               <tr>
                 <th scope="col">{% trans "Date" %}</th>
                 <th scope="col">{% trans "Rate" %}</th>
-                <th></th>
-                <th></th>
+                <th><span class="visually-hidden">{% trans "Actions" %}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -62,12 +61,10 @@
                     = {{ rate.display_rate }}
                     {{ rate.to_currency.code|default:rate.to_currency.name }}
                   </td>
-                  <td>
+                  <td class="row-actions">
                     <a href="{% url 'currencies:rate-update' rate.pk %}">
                       <i class="fa fa-pencil" title="{% trans "Edit" context "verb" %}"></i>
                     </a>
-                  </td>
-                  <td>
                     <a href="{% url 'currencies:rate-delete' rate.pk %}">
                       <i class="fa fa-trash" title="{% trans "Delete" context "verb" %}"></i>
                     </a>

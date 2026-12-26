@@ -8,3 +8,13 @@ const PALETTE = [
 window.palette = function(count) {
   return Array.from({length: count}, (_, index) => PALETTE[index % PALETTE.length]);
 };
+
+// Quiet charts that match the pages: no axis lines, light grid, muted labels.
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.color = '#5f6b7a';
+Chart.defaults.borderColor = '#eceff3';
+Chart.defaults.scale.border.display = false;
+Chart.defaults.elements.line.tension = 0.25;
+Chart.defaults.elements.bar.borderRadius = 3;
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.legend.labels.boxHeight = 7;

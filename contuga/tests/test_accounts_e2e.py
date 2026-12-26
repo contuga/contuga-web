@@ -77,11 +77,8 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
     def navigate_to_accounts_list(self):
         current_url = self.selenium.current_url
 
-        link = self.selenium.find_element(By.LINK_TEXT, "View all accounts")
-
-        # The footer link is below the fold, where Firefox's driver can't click
-        # it; pressing Return on it was flaky as the footer grew.
-        self.selenium.execute_script("arguments[0].click()", link)
+        link = self.selenium.find_element(By.LINK_TEXT, "Accounts")
+        link.click()
 
         WebDriverWait(self.selenium, 5).until(
             expected_conditions.url_changes(current_url)

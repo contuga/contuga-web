@@ -1,7 +1,7 @@
 {% load i18n %}
 {% with summary=payment_summary code=report.currency_code %}
   <section class="row pt-3">
-    <div class="col-12 col-md-10 offset-md-1">
+    <div class="col-12">
       <div class="row g-3 mb-3" id="paymentSummary">
         {% include "investments/analytics/card.html" with label=_("Dividends") value=summary.dividends|floatformat:"2g"|add:" "|add:code %}
         {% include "investments/analytics/card.html" with label=_("Interest") value=summary.interest|floatformat:"2g"|add:" "|add:code %}
@@ -21,11 +21,11 @@
     </div>
   </section>
   <section class="row">
-    <div class="col-12 col-md-10 offset-md-1 col-xl-5">
+    <div class="col-12 col-xl-6">
       <h3 class="h5">{% trans "Dividends and interest" %}</h3>
       <div class="chart-container mb-4" style="height: 300px;"><canvas id="incomeChart"></canvas></div>
     </div>
-    <div class="col-12 col-md-10 offset-md-1 offset-xl-0 col-xl-5">
+    <div class="col-12 col-xl-6">
       <h3 class="h5">{% trans "By instrument" %}</h3>
       <div class="chart-container mb-4" style="height: 300px;"><canvas id="incomeByInstrumentChart"></canvas></div>
     </div>

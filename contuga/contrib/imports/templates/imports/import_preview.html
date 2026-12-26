@@ -26,7 +26,7 @@
         <div class="alert alert-warning">{{ warning }}</div>
       {% endfor %}
 
-      <form method="POST" id="previewForm">
+      <form method="POST" class="plain" id="previewForm">
         {% csrf_token %}
         <ul class="list-group mb-3" id="importRows">
           {% for index, row in rows %}

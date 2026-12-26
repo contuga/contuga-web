@@ -7,83 +7,108 @@
 <main class="container">
   <div class="row">
     <div class="col-12">
-      <h1>{% trans "Settings" %}</h1>
+      <div class="page-header">
+        <h1>{% trans "Settings" %}</h1>
+        <a class="btn btn-primary" href="{% url 'settings:update' %}">
+          <i class="fa fa-pencil"></i> {% trans "Edit" context "verb" %}
+        </a>
+      </div>
 
-      <table class="table">
-        <tbody>
-          {% trans "Not selected" as not_selected_translation %}
-          <tr>
-            <th scope="row">{% trans "Default category for incomes" %}</th>
-            <td>{{ settings.default_incomes_category|default:not_selected_translation }}</td>
-          </tr>
-          <tr>
-            <th scope="row">{% trans "Default category for expenditures" %}</th>
-            <td>{{ settings.default_expenditures_category|default:not_selected_translation }}</td>
-          </tr>
-          <tr>
-            <th scope="row">{% trans "Default account" %}</th>
-            <td>{{ settings.default_account|default:not_selected_translation }}</td>
-          </tr>
-          <tr>
-            <th scope="row">{% trans "Base currency" %}</th>
-            <td>{{ settings.base_currency|default:not_selected_translation }}</td>
-          </tr>
-          <tr>
-            <th scope="row">{% trans "Transactions per page" %}</th>
-            <td>{{ settings.transactions_per_page }}</td>
-          </tr>
-          <tr>
-            <th scope="row">{% trans "Email reminders" %}</th>
-            <td>{% if settings.email_reminders %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
-          </tr>
-          <tr>
-            <th scope="row">{% trans "Email language" %}</th>
-            <td>{{ settings.get_language_display }}</td>
-          </tr>
-          <tr>
-            <th scope="row">{% trans "Receipt scanning provider" %}</th>
-            <td>{{ settings.get_receipt_provider_display|default:_("Disabled") }}</td>
-          </tr>
-          <tr>
-            <th scope="row">{% trans "Fill in the category from receipts" %}</th>
-            <td>{% if settings.receipt_fill_category %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
-          </tr>
-          <tr>
-            <th scope="row">{% trans "Fill in tags from receipts" %}</th>
-            <td>{% if settings.receipt_fill_tags %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
-          </tr>
-          <tr>
-            <th scope="row">{% trans "Receipt scanning instructions" %}</th>
-            <td>{{ settings.receipt_instructions|default:"-"|linebreaksbr }}</td>
-          </tr>
-          <tr>
-            <th scope="row">{% trans "AI in statistics" %}</th>
-            <td>{% if settings.analytics_ai %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
-          </tr>
-          <tr>
-            <th scope="row">{% trans "Tax rate on dividends" %}</th>
-            <td>{% if settings.dividend_tax_rate is not None %}{{ settings.dividend_tax_rate|floatformat:"-2" }}%{% else %}-{% endif %}</td>
-          </tr>
-          <tr>
-            <th scope="row">{% trans "Tax rate on profits from sales" %}</th>
-            <td>{% if settings.sale_tax_rate is not None %}{{ settings.sale_tax_rate|floatformat:"-2" }}%{% else %}-{% endif %}</td>
-          </tr>
-        </tbody>
-      </table>
+      {% trans "Not selected" as not_selected_translation %}
+      <h2>{% trans "General" %}</h2>
+      <div class="table-responsive">
+        <table class="table settings-table">
+          <tbody>
+            <tr>
+              <th scope="row">{% trans "Default account" %}</th>
+              <td>{{ settings.default_account|default:not_selected_translation }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{% trans "Default category for incomes" %}</th>
+              <td>{{ settings.default_incomes_category|default:not_selected_translation }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{% trans "Default category for expenditures" %}</th>
+              <td>{{ settings.default_expenditures_category|default:not_selected_translation }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{% trans "Base currency" %}</th>
+              <td>{{ settings.base_currency|default:not_selected_translation }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{% trans "Transactions per page" %}</th>
+              <td>{{ settings.transactions_per_page }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 class="mt-4">{% trans "Reminders" %}</h2>
+      <div class="table-responsive">
+        <table class="table settings-table">
+          <tbody>
+            <tr>
+              <th scope="row">{% trans "Email reminders" %}</th>
+              <td>{% if settings.email_reminders %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
+            </tr>
+            <tr>
+              <th scope="row">{% trans "Email language" %}</th>
+              <td>{{ settings.get_language_display }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 class="mt-4">{% trans "AI and receipts" %}</h2>
+      <div class="table-responsive">
+        <table class="table settings-table">
+          <tbody>
+            <tr>
+              <th scope="row">{% trans "Receipt scanning provider" %}</th>
+              <td>{{ settings.get_receipt_provider_display|default:_("Disabled") }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{% trans "Fill in the category from receipts" %}</th>
+              <td>{% if settings.receipt_fill_category %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
+            </tr>
+            <tr>
+              <th scope="row">{% trans "Fill in tags from receipts" %}</th>
+              <td>{% if settings.receipt_fill_tags %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
+            </tr>
+            <tr>
+              <th scope="row">{% trans "Receipt scanning instructions" %}</th>
+              <td>{{ settings.receipt_instructions|default:"-"|linebreaksbr }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{% trans "AI in statistics" %}</th>
+              <td>{% if settings.analytics_ai %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 class="mt-4">{% trans "Investment taxes" %}</h2>
+      <div class="table-responsive">
+        <table class="table settings-table">
+          <tbody>
+            <tr>
+              <th scope="row">{% trans "Tax rate on dividends" %}</th>
+              <td>{% if settings.dividend_tax_rate is not None %}{{ settings.dividend_tax_rate|floatformat:"-2" }}%{% else %}-{% endif %}</td>
+            </tr>
+            <tr>
+              <th scope="row">{% trans "Tax rate on profits from sales" %}</th>
+              <td>{% if settings.sale_tax_rate is not None %}{{ settings.sale_tax_rate|floatformat:"-2" }}%{% else %}-{% endif %}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-      <a class="btn btn-primary" href="{% url 'settings:update' %}" role="button">
-        <i class="fa fa-pencil"></i> {% trans "Edit" context "verb" %}
-      </a>
-
-      <h2 class="h4 mt-5">Trading 212</h2>
+      <h2 class="mt-5">Trading 212</h2>
       <p>{% trans "Follow your Trading 212 trades, holdings and their value, and import deposits, withdrawals, interest, fees and dividends." %}</p>
-      <a class="btn btn-outline-primary" href="{% url 'trading212:detail' %}">{% if user.trading212 %}{% trans "Open" context "verb" %}{% else %}{% trans "Connect" context "verb" %}{% endif %}</a>
+      <a class="btn btn-quiet" href="{% url 'trading212:detail' %}">{% if user.trading212 %}{% trans "Open" context "verb" %}{% else %}{% trans "Connect" context "verb" %}{% endif %}</a>
 
-      <h2 class="h4 mt-5">eToro</h2>
+      <h2 class="mt-5">eToro</h2>
       <p>{% trans "Follow your eToro positions, holdings and their value, with trades and dividends booked in a dollar account." %}</p>
-      <a class="btn btn-outline-primary" href="{% url 'etoro:detail' %}" id="etoroLink">{% if user.etoro %}{% trans "Open" context "verb" %}{% else %}{% trans "Connect" context "verb" %}{% endif %}</a>
+      <a class="btn btn-quiet" href="{% url 'etoro:detail' %}" id="etoroLink">{% if user.etoro %}{% trans "Open" context "verb" %}{% else %}{% trans "Connect" context "verb" %}{% endif %}</a>
 
-      <h2 class="h4 mt-5">{% trans "Receipt scanning" %}</h2>
+      <h2 class="mt-5">{% trans "Receipt scanning" %}</h2>
       <p>
         {% trans "Active provider" %}:
         <strong>{{ settings.get_receipt_provider_display|default:_("Disabled") }}</strong>
@@ -112,15 +137,15 @@
                 </td>
                 <td>{{ provider.credential.last_verified_at|default:"-" }}</td>
                 <td class="text-nowrap">
-                  <a class="btn btn-sm btn-outline-primary" href="{% url 'receipts:credential-form' provider.value %}">
+                  <a class="btn btn-sm btn-quiet" href="{% url 'receipts:credential-form' provider.value %}">
                     {% if provider.credential %}{% trans "Replace" %}{% else %}{% trans "Add" %}{% endif %}
                   </a>
                   {% if provider.credential %}
                     <form class="d-inline" method="post" action="{% url 'receipts:credential-test' provider.value %}">
                       {% csrf_token %}
-                      <button type="submit" class="btn btn-sm btn-outline-secondary">{% trans "Test" %}</button>
+                      <button type="submit" class="btn btn-sm btn-quiet">{% trans "Test" %}</button>
                     </form>
-                    <a class="btn btn-sm btn-outline-danger" href="{% url 'receipts:credential-delete' provider.value %}">
+                    <a class="btn btn-sm btn-quiet-danger" href="{% url 'receipts:credential-delete' provider.value %}">
                       {% trans "Remove" %}
                     </a>
                   {% endif %}

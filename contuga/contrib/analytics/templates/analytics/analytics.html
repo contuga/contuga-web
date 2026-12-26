@@ -1,25 +1,21 @@
 {% extends "base/base.html" %}
 {% load i18n static widget_tweaks %}
 
+{% block title %}{{ page.title|default:_("Statistics") }}{% endblock %}
+
 {% block content %}
-  <main class="analytics-page">
-    <header>
-      <div class="container">
-        <div class="row">
-          <div class="col-12">
-            <h1>{{ page.title|default:_("Statistics")}}</h1>
-            <h2>{{ page.description|default:_("Monthly reports to help you analyze your financial performance.") }}</h2>
-          </div>
-        </div>
-      </div>
-    </header>
+  <main class="container analytics-page">
+    <div class="page-header">
+      <h1>{{ page.title|default:_("Statistics") }}</h1>
+      <p class="lead">{{ page.description|default:_("Monthly reports to help you analyze your financial performance.") }}</p>
+    </div>
 
     {% if tab != "ask" %}
-    <div class="container-fluid">
-      <section class="row form">
-        <div class="col-12 col-md-11 offset-md-1">
+    <div>
+      <section class="form-panel filter-panel pb-0">
+        <div>
           {# Phones fold the filters away so the statistics come first. #}
-          <button class="btn btn-outline-primary d-md-none mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#statisticsFilters" aria-expanded="false" aria-controls="statisticsFilters" id="filtersToggle">
+          <button class="btn btn-quiet d-md-none mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#statisticsFilters" aria-expanded="false" aria-controls="statisticsFilters" id="filtersToggle">
             <i class="fa fa-filter"></i> {% trans "Filters" %}{% if form.is_bound and form.has_changed %} <span class="badge bg-primary">{% trans "on" %}</span>{% endif %}
           </button>
           <div class="collapse d-md-block{% if form.errors %} show{% endif %}" id="statisticsFilters">
@@ -50,9 +46,9 @@
       </section>
     </div>
     {% endif %}
-    <div class="container-fluid">
+    <div>
       {# One row that scrolls sideways on phones instead of wrapping. #}
-      <ul class="nav nav-tabs analytics-tabs flex-nowrap overflow-auto justify-content-md-center" role="tablist">
+      <ul class="nav nav-tabs analytics-tabs flex-nowrap overflow-auto" role="tablist">
         {% for item in tabs %}
           <li class="nav-item">
             <a class="nav-link text-nowrap{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
@@ -66,7 +62,7 @@
       {% endif %}
     </div>
     {% if has_data %}
-      <div class="container-fluid" id="overview" data-report-unit="{{ overview.report_unit|default:form.report_unit.value }}">
+      <div id="overview" data-report-unit="{{ overview.report_unit|default:form.report_unit.value }}">
         {% if tab == "overview" %}
           {% include "analytics/tabs/overview.html" %}
         {% elif tab == "spending" %}
@@ -82,10 +78,10 @@
         {% endif %}
       </div>
     {% else %}
-      <div class="container-fluid">
+      <div>
         <div class="row">
-          <div class="col-12 col-md-10 offset-md-1 py-4">
-            <div class="alert alert-primary" role="alert">
+          <div class="col-12 py-4">
+            <div class="empty-state">
               {% trans "No data" %}
             </div>
           </div>
@@ -147,7 +143,7 @@
   {% if overview or reports %}
     <script type="text/javascript">
       // Shared by the charts on every tab.
-      const brandColor = '#254c7c';
+      const brandColor = '#2c5aa0';
 
       function amountLabel(value, currency) {
         return `${value.toLocaleString()} ${currency}`;
@@ -352,14 +348,14 @@
           const $title = $('<div class="row"><div class="col"><h2></h2></div></div>');
           $title.find('h2').text(`${report.name} - ${report.currency.name}`);
 
-          const $barChart = $('<div class="col-md-5 account-chart"><canvas></canvas></div>');
+          const $barChart = $('<div class="col-md-6 account-chart"><canvas></canvas></div>');
           $barChart.find('canvas').attr('id', barChartId);
 
-          const $lineChart = $('<div class="col-md-5 account-chart"><canvas></canvas></div>');
+          const $lineChart = $('<div class="col-md-6 account-chart"><canvas></canvas></div>');
           $lineChart.find('canvas').attr('id', lineChartId);
 
           const $row = $('<div class="row">').append($barChart, $lineChart);
-          const $col = $('<div class="col-12 col-md-11 offset-md-1">').append($title, $row);
+          const $col = $('<div class="col-12">').append($title, $row);
           const $section = $('<section class="row">').append($col);
 
           $('#chartContainer').append($section);
@@ -380,12 +376,12 @@
                 {
                   label: '{% trans "Income" %}',
                   data: report.reports.map((it) => Number(it.income)),
-                  backgroundColor: '#28a745',
+                  backgroundColor: '#2f9e6b',
                 },
                 {
                   label: '{% trans "Expenditures" %}',
                   data: report.reports.map((it) => Number(it.expenditures)),
-                  backgroundColor: '#dc3545',
+                  backgroundColor: '#d9695f',
                 },
               ],
             },
@@ -503,12 +499,3 @@
   </script>
 
 {% endblock js %}
-
-{% block css %}
-  {{ block.super }}
-  <style>
-    header {
-      background: #254c7c url("{{ page.background.url }}") bottom left / cover no-repeat;
-    }
-  </style>
-{% endblock css %}

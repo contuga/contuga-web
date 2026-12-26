@@ -9,7 +9,7 @@
     <div class="col-12">
       <h1>{% trans "Successful transfer" %}</h1>
       <p>
-        <a href="{{ expenditure.url }}" class="text-danger">
+        <a href="{{ expenditure.url }}" class="text-body fw-semibold">
           {{ expenditure.amount|floatformat:2 }} {{ expenditure.currency }}
         </a>
         {% trans "from" %}
@@ -27,7 +27,7 @@
       </p>
       <p>
         <a class="btn btn-primary" href="{% url 'transactions:internal_transfer_form' %}" role="button">
-          <i class="fa fa-pencil"></i> {% trans "Create another" %}
+          <i class="fa fa-plus"></i> {% trans "Create another" %}
         </a>
       </p>
     </div>

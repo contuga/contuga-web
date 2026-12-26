@@ -29,14 +29,14 @@
         <div class="d-flex flex-wrap gap-2">
           <button type="submit" class="btn btn-primary">{% trans "Save" context "verb" %}</button>
           {% if suggestions %}
-            <button type="submit" class="btn btn-outline-primary" form="suggestSectorForm" id="suggestSector">
+            <button type="submit" class="btn btn-quiet" form="suggestSectorForm" id="suggestSector">
               <i class="fa fa-magic"></i> {% trans "Suggest a sector" %}
             </button>
           {% endif %}
         </div>
       </form>
       {% if suggestions %}
-        <form method="POST" action="{% url 'investments:suggest_sector' object.pk %}" id="suggestSectorForm">
+        <form class="plain" method="POST" action="{% url 'investments:suggest_sector' object.pk %}" id="suggestSectorForm">
           {% csrf_token %}
         </form>
         <p class="small text-muted mt-2">{% trans "The suggestion comes from the AI provider in your settings. Only the instrument's name, ticker and ISIN are sent." %}</p>
@@ -44,12 +44,12 @@
     </div>
   </div>
 
-  <div class="row mt-4">
-    <div class="col-12 col-lg-7">
+  <div class="row g-4 mt-2">
+    <div class="col-12 col-xxl-6">
       <h2 class="h4">{% trans "Trades" %}</h2>
       {% include "investments/includes/trades.html" with show_result=True %}
     </div>
-    <div class="col-12 col-lg-5">
+    <div class="col-12 col-xxl-6">
       <h2 class="h4">{% trans "Payments" %}</h2>
       {% include "investments/includes/payments.html" %}
     </div>

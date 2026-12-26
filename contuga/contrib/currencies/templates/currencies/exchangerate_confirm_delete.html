@@ -6,10 +6,10 @@
 {% block content %}
 <main class="container">
   <div class="row">
-    <div class="col-12 pt-3">
+    <div class="col-12 col-lg-8">
       <form method="POST">
         {% csrf_token %}
-        <p class="h3">
+        <p class="h2 mb-3">
           {% trans "Are you sure you want to delete this exchange rate?" %}
         </p>
         <p>
@@ -18,9 +18,10 @@
           = {{ object.display_rate }}
           {{ object.to_currency.code|default:object.to_currency.name }}
         </p>
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn btn-danger">
           {% trans "Confirm" %}
         </button>
+        <a class="btn btn-quiet" href="{% url 'currencies:rates' %}">{% trans "Cancel" %}</a>
       </form>
     </div>
   </div>

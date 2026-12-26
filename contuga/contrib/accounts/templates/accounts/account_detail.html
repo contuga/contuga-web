@@ -6,111 +6,34 @@
 {% block content %}
 <main class="container">
   <div class="row">
-    <div class="col-12 col-md-8">
-      <h1>{% trans "Account details" %}</h1>
+    <div class="col-12">
+      <div class="page-header">
+        <h1>{% trans "Account details" %}</h1>
+        <div class="page-actions">
+          <a class="btn btn-quiet" href="{% url 'accounts:list' %}">
+            <i class="fa fa-angle-left"></i> {% trans "Back to all" %}
+          </a>
+          <a class="btn btn-quiet-danger" href="{% url 'accounts:delete' account.pk %}">
+            <i class="fa fa-trash"></i> {% trans "Delete" context "verb" %}
+          </a>
+          <a class="btn btn-primary" href="{% url 'accounts:update' account.pk %}">
+            <i class="fa fa-pencil"></i> {% trans "Edit" context "verb" %}
+          </a>
+        </div>
+      </div>
       {% include "accounts/includes/account_detail_table.html" %}
-      <a class="btn btn-primary" href="{% url 'accounts:update' account.pk %}" role="button">
-        <i class="fa fa-pencil"></i> {% trans "Edit" context "verb" %}
-      </a>
-      <a class="btn btn-danger" href="{% url 'accounts:delete' account.pk %}" role="button">
-        <i class="fa fa-trash"></i> {% trans "Delete" context "verb" %}
-      </a>
-      <a class="btn btn-primary" href="{% url 'accounts:list' %}" role="button">
-        <i class="fa fa-list"></i> {% trans "Back to all" %}
-      </a>
     </div>
   </div>
 
-  <div class="row latest-transactions">
-    <div class="col-12">
-      <div class="row">
-        <div class="col-12 col-md-8">
-          <h2>{% trans "Latest transactions" %}</h2>
-          {% if not account.latest_transactions %}
-            <div class="alert alert-primary" role="alert">
-              {% trans "No transactions" %}
-            </div>
-          {% endif %}
-        </div>
-      </div>
-      <div class="row table-row">
-        <div class="col-12">
-          {% if account.latest_transactions %}
-            <div class="table-responsive">
-              <table class="table table-striped" id="transactions">
-                <thead>
-                  <tr>
-                    <th scope="col">{% trans "Amount" %}</th>
-                    <th scope="col">{% trans "Category" %}</th>
-                    <th scope="col">{% trans "Tags" %}</th>
-                    <th scope="col">{% trans "Date" %}</th>
-                    {% if filterset.form.updated_at.value %}
-                      <th scope="col">{% trans "Updated at" %}</th>
-                    {% endif %}
-                    <th scope="col" class="d-none d-md-table-cell">
-                      {% trans "Description" %}
-                    </th>
-                    <th></th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for transaction in account.latest_transactions %}
-                  <tr>
-                    <td nowrap>
-                      <i class="{{ transaction.type_icon_class }}"></i>
-                      <a href="{{ transaction.get_absolute_url }}"
-                        class="{% if transaction.is_expenditure %} text-danger {% else %} text-success {% endif %}">
-                        {{ transaction.amount|floatformat:2 }} {{ transaction.currency.representation }}
-                      </a>
-                      {% if transaction.is_part_of_transfer %}
-                        <i class="fa fa-exchange" title='{% trans "Transfer between own accounts" %}'></i>
-                      {% endif %}
-                    </td>
-                    <td>
-                      <a href="{{ transaction.category.get_absolute_url }}">
-                        {{ transaction.category.name }}
-                      </a>
-                    </td>
-                    <td>
-                      {% for tag in transaction.tags.all %}
-                        <span class="badge bg-info mb-1">
-                          <a href="{{ tag.get_absolute_url }}" class="text-light">
-                            {{ tag.name }}
-                          </a>
-                        </span>
-                      {% endfor %}
-                    </td>
-                    <td>
-                      {{ transaction.date|date:"SHORT_DATE_FORMAT" }}
-                    </td>
-                    {% if filterset.form.updated_at.value %}
-                      <td>
-                        {{ transaction.updated_at|date:"SHORT_DATETIME_FORMAT" }}
-                      </td>
-                    {% endif %}
-                    <td class="d-none d-md-table-cell">
-                      {{ transaction.description }}
-                    </td>
-                    <td>
-                      <a href="{% url 'transactions:update' transaction.pk %}">
-                        <i class="fa fa-pencil"></i>
-                      </a>
-                    </td>
-                    <td>
-                      <a href="{% url 'transactions:delete' transaction.pk %}">
-                        <i class="fa fa-trash"></i>
-                      </a>
-                    </td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
+  <div class="latest-transactions">
+    <h2>{% trans "Latest transactions" %}</h2>
+    {% with transactions=account.latest_transactions %}
+      {% if transactions %}
+        {% include "transactions/includes/transaction_table.html" with hide_account=True %}
+      {% else %}
+        <div class="empty-state">{% trans "No transactions" %}</div>
+      {% endif %}
+    {% endwith %}
   </div>
 </main>
 {% endblock %}

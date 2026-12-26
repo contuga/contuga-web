@@ -4,7 +4,7 @@
 {% endif %}
 {% if converted_cards %}
   <section class="row overview-converted">
-    <div class="col-12 col-md-10 offset-md-1">
+    <div class="col-12">
       <h2>{% blocktrans with currency=overview.converted.currency.name %}All currencies in {{ currency }}{% endblocktrans %}</h2>
       <p class="text-muted">
         {{ overview.period.start_date|date:"SHORT_DATE_FORMAT" }} – {{ overview.period.end_date|date:"SHORT_DATE_FORMAT" }},
@@ -34,7 +34,7 @@
 {% for currency_overview in overview_cards %}
   {% with summary=currency_overview.summary %}
     <section class="row overview-currency">
-      <div class="col-12 col-md-10 offset-md-1">
+      <div class="col-12">
         <h2>{% trans "Overview" %} - {{ currency_overview.currency.name }}</h2>
         <p class="text-muted">
           {{ overview.period.start_date|date:"SHORT_DATE_FORMAT" }} – {{ overview.period.end_date|date:"SHORT_DATE_FORMAT" }},

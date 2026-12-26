@@ -6,10 +6,10 @@
 {% block content %}
 <main class="container list-page">
   <div class="row">
-    <div class="col-12 d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+    <div class="col-12 page-header">
       <h1>{% trans "Category rules" %}</h1>
       <div class="d-flex gap-2">
-        <a class="btn btn-outline-primary" href="{% url 'categories:rule-apply' %}">
+        <a class="btn btn-quiet" href="{% url 'categories:rule-apply' %}">
           {% trans "Apply to transactions" %}
         </a>
         <a class="btn btn-primary" href="{% url 'categories:rule-create' %}">
@@ -26,7 +26,7 @@
 
   <div class="row mb-4">
     <div class="col-12 col-lg-8">
-      <form method="GET" class="row g-2 align-items-end" id="tryRuleForm">
+      <form method="GET" class="form-panel plain row g-2 align-items-end mx-0 pt-2 pb-0" id="tryRuleForm">
         <div class="col-12 col-md-6">
           {% include 'contuga/forms/field.html' with field=try_form.description %}
         </div>
@@ -34,7 +34,7 @@
           {% include 'contuga/forms/field.html' with field=try_form.transaction_type %}
         </div>
         <div class="col-4 col-md-3 mb-3">
-          <button type="submit" class="btn btn-outline-primary">{% trans "Try it" %}</button>
+          <button type="submit" class="btn btn-quiet">{% trans "Try it" %}</button>
         </div>
       </form>
       {% if try_form.is_bound and try_form.is_valid %}

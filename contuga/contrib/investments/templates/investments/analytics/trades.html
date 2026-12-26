@@ -1,7 +1,7 @@
 {% load i18n %}
 {% with summary=trade_summary code=report.currency_code %}
   <section class="row pt-3">
-    <div class="col-12 col-md-10 offset-md-1">
+    <div class="col-12">
       <div class="row g-3 mb-3" id="tradeSummary">
         {% include "investments/analytics/card.html" with label=_("Bought") value=summary.bought|floatformat:"2g"|add:" "|add:code %}
         {% include "investments/analytics/card.html" with label=_("Sold") value=summary.sold|floatformat:"2g"|add:" "|add:code %}
@@ -35,11 +35,11 @@
     </div>
   </section>
   <section class="row">
-    <div class="col-12 col-md-10 offset-md-1 col-xl-5">
+    <div class="col-12 col-xl-6">
       <h3 class="h5">{% trans "Bought and sold" %}</h3>
       <div class="chart-container mb-4" style="height: 300px;"><canvas id="amountsChart"></canvas></div>
     </div>
-    <div class="col-12 col-md-10 offset-md-1 offset-xl-0 col-xl-5">
+    <div class="col-12 col-xl-6">
       <h3 class="h5">{% trans "Number of trades" %}</h3>
       <div class="chart-container mb-4" style="height: 300px;"><canvas id="countsChart"></canvas></div>
     </div>

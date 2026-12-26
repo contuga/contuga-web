@@ -1,6 +1,6 @@
 {% load i18n %}
 <section class="row pt-3">
-  <div class="col-12 col-md-10 offset-md-1">
+  <div class="col-12">
     {% if ask_enabled %}
       <form method="POST" action="{% url 'analytics:ask' %}" id="askForm" data-text-url="{% url 'analytics:ask-text' %}">
         {% csrf_token %}
@@ -16,7 +16,7 @@
       </form>
       <div class="d-flex flex-wrap gap-2 mt-3" id="askExamples">
         {% for example in ask_examples %}
-          <button type="button" class="btn btn-outline-secondary btn-sm">{{ example }}</button>
+          <button type="button" class="btn btn-quiet btn-sm">{{ example }}</button>
         {% endfor %}
       </div>
       <div id="askAnswers" class="mt-4" aria-live="polite"></div>

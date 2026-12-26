@@ -1,7 +1,7 @@
 {% load i18n widget_tweaks %}
 
 <div class="collapse" id="filterFormContainer" data-bs-parent="#actionGroup">
-  <form id="filterForm" method="GET">
+  <form class="form-panel" id="filterForm" method="GET">
     <div class="row">
       <div class="col-12 col-md-2">
         {% include 'contuga/forms/field.html' with field=filterset.form.type %}

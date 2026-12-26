@@ -11,10 +11,10 @@
       {% if form.forms %}
         <p class="text-muted">{% trans "Instruments without a sector, the ones you hold first. Leave a fund spread over many sectors empty." %}</p>
         {% if suggestions %}
-          <form method="POST" action="{% url 'investments:suggest_sectors' %}" class="mb-3">
+          <form method="POST" action="{% url 'investments:suggest_sectors' %}" class="plain mb-3">
             {% csrf_token %}
             <input type="hidden" name="page" value="{{ page_obj.number }}">
-            <button type="submit" class="btn btn-outline-primary" id="suggestSectors">
+            <button type="submit" class="btn btn-quiet" id="suggestSectors">
               <i class="fa fa-magic"></i> {% trans "Suggest sectors" %}
             </button>
             <div class="form-text">{% trans "The suggestions come from the AI provider in your settings. Only the names, tickers and ISINs on this page are sent." %}</div>
@@ -41,7 +41,7 @@
             </tbody>
           </table>
           <button type="submit" class="btn btn-primary">{% trans "Save" context "verb" %}</button>
-          <a class="btn btn-outline-primary" href="{% url 'investments:analytics' %}?tab=allocation">{% trans "Cancel" %}</a>
+          <a class="btn btn-quiet" href="{% url 'investments:analytics' %}?tab=allocation">{% trans "Cancel" %}</a>
         </form>
         {% if page_obj.has_other_pages %}
           <nav class="mt-3">

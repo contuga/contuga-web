@@ -6,11 +6,11 @@
        data-msg-filled="{% trans 'Filled from the receipt. Please check the highlighted fields.' %}"
        data-msg-tags="{% trans 'Tags were added from the receipt.' %}"
        data-msg-setup="{% trans 'Set up receipt scanning' %}">
-    <button type="button" class="btn btn-outline-primary btn-sm" data-receipt-scan-button>
+    <button type="button" class="btn btn-quiet btn-sm" data-receipt-scan-button>
       <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true" data-receipt-scan-spinner></span>
       {% trans "Scan receipt" %}
     </button>
-    <button type="button" class="btn btn-outline-secondary btn-sm" data-receipt-scan-camera>
+    <button type="button" class="btn btn-quiet btn-sm" data-receipt-scan-camera>
       {% trans "Take photo" %}
     </button>
     <div class="form-text" data-receipt-scan-help>

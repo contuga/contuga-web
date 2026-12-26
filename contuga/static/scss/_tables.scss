@@ -1,0 +1,183 @@
+.table {
+  margin-bottom: 0;
+
+  > :not(caption) > * > * {
+    vertical-align: middle;
+  }
+
+  > thead th {
+    color: $ink-muted;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  > tbody > tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  > tbody th {
+    color: $ink-muted;
+    font-weight: 500;
+  }
+
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Edit and delete, quiet until pointed at.
+  td > a > .fa-pencil,
+  td > a > .fa-trash {
+    padding: 0.375rem;
+    color: #7b8796;
+    font-size: 1rem;
+  }
+
+  td > a:hover > .fa-pencil {
+    color: $primary;
+  }
+
+  td > a:hover > .fa-trash {
+    color: $danger;
+  }
+}
+
+.table-responsive,
+main > .row > [class*="col"] > .table {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $card-border-radius;
+}
+
+main > .row > [class*="col"] > .table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.card .table-responsive,
+form .table-responsive {
+  border: 0;
+  border-radius: 0;
+}
+
+.table-responsive + p {
+  margin-top: 0.75rem;
+}
+
+.table,
+.table-responsive {
+  + dl,
+  + form {
+    margin-top: 1.25rem;
+  }
+}
+
+[class*="col"] > .table + .btn {
+  margin-top: 1.25rem;
+}
+
+// Several tables below each other line up.
+.settings-table th {
+  width: 45%;
+}
+
+.row-actions {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tag {
+  background: #eef1f5;
+  color: $ink-muted;
+
+  a {
+    color: inherit;
+  }
+}
+
+.transactions {
+  .amount {
+    text-align: right;
+    white-space: nowrap;
+
+    > .fa {
+      font-size: 0.8125rem;
+    }
+
+    > a {
+      font-weight: 500;
+    }
+  }
+
+  .description {
+    min-width: 12rem;
+    overflow-wrap: anywhere;
+  }
+
+  .description a,
+  .category a,
+  .account a {
+    color: inherit;
+  }
+
+  .category,
+  .account,
+  .date {
+    color: $ink-muted;
+  }
+
+  // On phones a row reads as a list item: description and amount, then the rest.
+  @include media-breakpoint-down(md) {
+    &,
+    > tbody {
+      display: block;
+    }
+
+    > thead {
+      display: none;
+    }
+
+    > tbody > tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid $line;
+
+      &:last-child {
+        border-bottom: 0;
+      }
+
+      > td {
+        padding: 0;
+        border: 0;
+        font-size: 0.8125rem;
+
+        &:empty {
+          display: none;
+        }
+      }
+
+      > .description {
+        order: -2;
+        flex: 1 1 calc(100% - 10.75rem);
+        min-width: 0;
+        font-size: $font-size-base;
+        font-weight: 500;
+      }
+
+      > .amount {
+        order: -1;
+        flex: 0 0 10rem;
+        font-size: $font-size-base;
+      }
+
+      > .row-actions {
+        width: auto;
+        margin-left: auto;
+      }
+    }
+  }
+}

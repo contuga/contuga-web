@@ -7,7 +7,7 @@
 <main class="container">
   <div class="row">
     <div class="col-12 col-lg-8">
-      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+      <div class="page-header">
         <h1>Trading 212</h1>
         <button type="button" class="btn btn-primary" id="sync" data-url="{% url 'trading212:sync' %}">
           <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
@@ -45,7 +45,7 @@
           {% for batch in drafts %}
             <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
               <span class="min-w-0 text-break">{{ batch.file_name }} → {{ batch.account }}</span>
-              <a class="btn btn-sm btn-outline-primary text-nowrap" href="{{ batch.get_absolute_url }}">{% trans "Check and import" %}</a>
+              <a class="btn btn-sm btn-quiet text-nowrap" href="{{ batch.get_absolute_url }}">{% trans "Check and import" %}</a>
             </li>
           {% endfor %}
         </ul>
@@ -68,7 +68,7 @@
             {% endfor %}
           </tbody>
         </table>
-        <a class="btn btn-outline-primary" href="{% url 'trading212:accounts' %}">{% trans "Choose accounts" %}</a>
+        <a class="btn btn-quiet" href="{% url 'trading212:accounts' %}">{% trans "Choose accounts" %}</a>
       {% endif %}
 
       <p class="mt-4">

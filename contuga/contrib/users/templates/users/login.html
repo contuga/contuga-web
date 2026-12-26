@@ -6,7 +6,8 @@
 {% block content %}
 <main class="container">
   <div class="row">
-    <div class="col-12 col-md-6 col-xl-4">
+    <div class="col-12 col-md-9 col-lg-8 col-xl-6">
+      <h1>{% block heading %}{% trans "Login" %}{% endblock %}</h1>
       <form method="POST">
         {% csrf_token %}
         {% if form.non_field_errors %}
@@ -22,6 +23,7 @@
           {% trans "Don't have an account yet?" %}
           <a href="{% url 'users:registration' %}">{% trans "Register" %}</a>
         </p>
+        <p><a href="{% url 'users:password_reset' %}">{% trans "Forgotten your password?" %}</a></p>
         <button type="submit" class="btn btn-primary">{% trans "Login" %}</button>
       </form>
     </div>

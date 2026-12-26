@@ -1,8 +1,8 @@
 {% load i18n %}
 <div class="row">
-  <div class="col-12 col-md-10 offset-md-1 d-flex justify-content-between align-items-center pt-3">
+  <div class="col-12 d-flex justify-content-between align-items-center pt-3">
     <p class="small text-muted mb-0">{% trans "Converted at the rate of each day, without later rates." %}</p>
-    <a class="btn btn-outline-primary btn-sm" id="exportReport" href="{{ export_url }}">
+    <a class="btn btn-quiet btn-sm" id="exportReport" href="{{ export_url }}">
       <i class="fa fa-download"></i> {% trans "Export CSV" %}
     </a>
   </div>

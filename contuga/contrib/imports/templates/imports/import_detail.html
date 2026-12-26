@@ -19,7 +19,7 @@
           <a href="{{ transactions_url }}">{% trans "See them" %}</a>
         </p>
         {% if batch.can_undo %}
-          <a class="btn btn-outline-danger" href="{% url 'imports:undo' batch.pk %}">{% trans "Undo this import" %}</a>
+          <a class="btn btn-quiet-danger" href="{% url 'imports:undo' batch.pk %}">{% trans "Undo this import" %}</a>
           <p class="small text-muted mt-2">{% blocktrans with until=batch.undo_until|date %}You can undo it until {{ until }}.{% endblocktrans %}</p>
         {% endif %}
       {% endif %}

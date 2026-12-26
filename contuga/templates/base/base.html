@@ -1,5 +1,6 @@
 {% load sekizai_tags pipeline i18n static %}
-<html>
+{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
   <head>
     <title>Contuga - {% block title %}{% trans "Simple web-based expense manager" %}{% endblock %}</title>
 
@@ -31,7 +32,7 @@
     {% block css %} {% endblock css %}
     {% render_block "css" %}
   </head>
-  <body>
+  <body{% if user.is_authenticated %} class="has-sidebar"{% endif %}>
     {% include "base/includes/navigation.html" %}
 
     {% if messages %}

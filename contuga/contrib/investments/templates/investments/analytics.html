@@ -4,22 +4,16 @@
 {% block title %}{% trans "Investment analytics" %}{% endblock %}
 
 {% block content %}
-<main class="analytics-page">
-  <header>
-    <div class="container">
-      <div class="row">
-        <div class="col-12">
-          <h1>{% trans "Investment analytics" %}</h1>
-          <h2>{% trans "Trades, income and holdings across your portfolios." %}</h2>
-        </div>
-      </div>
-    </div>
-  </header>
+<main class="container analytics-page">
+  <div class="page-header">
+    <h1>{% trans "Investment analytics" %}</h1>
+    <p class="lead">{% trans "Trades, income and holdings across your portfolios." %}</p>
+  </div>
 
-  <div class="container-fluid">
-    <section class="row form">
-      <div class="col-12 col-md-11 offset-md-1">
-        <button class="btn btn-outline-primary d-md-none mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#investmentFilters" aria-expanded="false" aria-controls="investmentFilters">
+  <div>
+    <section class="form-panel filter-panel pb-0">
+      <div>
+        <button class="btn btn-quiet d-md-none mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#investmentFilters" aria-expanded="false" aria-controls="investmentFilters">
           <i class="fa fa-filter"></i> {% trans "Filters" %}{% if form.is_bound and form.has_changed %} <span class="badge bg-primary">{% trans "on" %}</span>{% endif %}
         </button>
         <div class="collapse d-md-block{% if form.errors %} show{% endif %}" id="investmentFilters">
@@ -44,8 +38,8 @@
     </section>
   </div>
 
-  <div class="container-fluid">
-    <ul class="nav nav-tabs analytics-tabs flex-nowrap overflow-auto justify-content-md-center" role="tablist">
+  <div>
+    <ul class="nav nav-tabs analytics-tabs flex-nowrap overflow-auto" role="tablist">
       {% for item in tabs %}
         <li class="nav-item">
           <a class="nav-link text-nowrap{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
@@ -55,10 +49,10 @@
   </div>
 
   {% if has_data %}
-    <div class="container-fluid" id="investmentAnalytics">
+    <div id="investmentAnalytics">
       {% if not report.currency %}
         <div class="row">
-          <div class="col-12 col-md-10 offset-md-1 pt-3">
+          <div class="col-12 pt-3">
             <div class="alert alert-warning" role="alert" id="noCurrency">
               {% url 'settings:detail' as settings_url %}
               {% blocktrans %}Choose a base currency in <a href="{{ settings_url }}">settings</a> to add up amounts in different currencies.{% endblocktrans %}
@@ -80,7 +74,7 @@
       {% with missing=report.missing_rates %}
         {% if missing %}
           <div class="row">
-            <div class="col-12 col-md-10 offset-md-1">
+            <div class="col-12">
               <p class="small text-muted" id="missingRates">
                 {% url 'currencies:rates' as rates_url %}
                 {% blocktrans with codes=missing|join:", " %}Amounts in {{ codes }} are left out: add their <a href="{{ rates_url }}">exchange rates</a>.{% endblocktrans %}
@@ -91,10 +85,10 @@
       {% endwith %}
     </div>
   {% else %}
-    <div class="container-fluid">
+    <div>
       <div class="row">
-        <div class="col-12 col-md-10 offset-md-1 py-4">
-          <div class="alert alert-primary" role="alert">{% trans "No data" %}</div>
+        <div class="col-12 py-4">
+          <div class="empty-state">{% trans "No data" %}</div>
         </div>
       </div>
     </div>
@@ -113,7 +107,7 @@
     })();
 
     const reportCurrency = '{{ report.currency_code|escapejs }}';
-    const brandColor = '#254c7c';
+    const brandColor = '#2c5aa0';
 
     function amountLabel(value) {
       return `${Number(value).toLocaleString()} ${reportCurrency}`;

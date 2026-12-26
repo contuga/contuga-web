@@ -5,29 +5,40 @@
 
 {% block content %}
 <main class="container list-page">
-  <div class="row" id="actionGroup">
-    <div class="col-12">
-      <div class="d-flex justify-content-end">
-        <button class="btn btn-primary btn-action" type="button" data-bs-toggle="collapse" data-bs-target="#createFormContainer">
-          <i class="fa fa-plus"></i>
-          <span class="d-none d-sm-inline">{% trans "Add new" context "feminine" %}</span>
+  <div id="actionGroup">
+    <div class="page-header">
+      <h1>{% trans "Transactions" %}</h1>
+      <div class="page-actions">
+        <button class="btn btn-quiet" type="button" data-bs-toggle="collapse" data-bs-target="#filterFormContainer" aria-expanded="false" aria-controls="filterFormContainer">
+          <i class="fa fa-filter"></i> {% trans "Filters" %}
         </button>
-        {# Exports exactly what the current filters show. #}
-        <a class="btn btn-dark btn-action" id="exportLink" href="{% url 'transactions:export' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
-          <i class="fa fa-download"></i>
-          <span class="d-none d-sm-inline">{% trans "Export CSV" %}</span>
-        </a>
-        <button class="btn btn-dark btn-action" type="button" data-bs-toggle="collapse" data-bs-target="#filterFormContainer">
-          <i class="fa fa-filter"></i>
-          <span class="d-none d-sm-inline">{% trans "Filters" %}</span>
+        <div class="dropdown">
+          <button class="btn btn-quiet dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">{% trans "More" %}</button>
+          <div class="dropdown-menu dropdown-menu-end">
+            <a class="dropdown-item" href="{% url 'transactions:internal_transfer_form' %}">{% trans "Add new transfer" %}</a>
+            <a class="dropdown-item" href="{% url 'imports:upload' %}">{% trans "Import a statement" %}</a>
+            {# Exports exactly what the current filters show. #}
+            <a class="dropdown-item" id="exportLink" href="{% url 'transactions:export' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">{% trans "Export CSV" %}</a>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#createFormContainer" aria-expanded="false" aria-controls="createFormContainer">
+          <i class="fa fa-plus"></i> {% trans "Add new" context "feminine" %}
         </button>
       </div>
-      {% include "transactions/includes/transaction_create_form.html" with form=create_form %}
-      {% include "transactions/includes/transaction_filter_form.html" %}
     </div>
+    {% include "transactions/includes/transaction_create_form.html" with form=create_form %}
+    {% include "transactions/includes/transaction_filter_form.html" %}
   </div>
 
-  {% include "transactions/includes/transaction_list.html" %}
+  {% if object_list %}
+    {% include "transactions/includes/transaction_table.html" with transactions=object_list show_updated_at=filterset.form.updated_at.value %}
+    {% if is_paginated %}
+      {% include "base/includes/pagination.html" %}
+    {% endif %}
+  {% else %}
+    <div class="empty-state">{% trans "No transactions" %}</div>
+  {% endif %}
+
   {% include "transactions/includes/transaction_filter_statistics.html" %}
 </main>
 {% endblock %}

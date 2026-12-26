@@ -2,7 +2,7 @@
 {% for currency_overview in overview_cards %}
   {% if currency_overview.summary.total_balance %}
     <section class="row overview-currency">
-      <div class="col-12 col-md-10 offset-md-1">
+      <div class="col-12">
         <h2>{% trans "Total balance" %} - {{ currency_overview.currency.name }}</h2>
         <div class="total-balance-chart" data-currency-index="{{ forloop.counter0 }}" style="height: 320px">
           <canvas></canvas>

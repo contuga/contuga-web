@@ -81,8 +81,8 @@
       <th scope="row">{% trans "Tags" %}</th>
       <td>
         {% for tag in transaction.tags.all %}
-        <span class="badge bg-info ">
-          <a href="{{ tag.get_absolute_url }}" class="text-light">
+        <span class="badge tag ">
+          <a href="{{ tag.get_absolute_url }}" >
             {{ tag.name }}
           </a>
         </span>

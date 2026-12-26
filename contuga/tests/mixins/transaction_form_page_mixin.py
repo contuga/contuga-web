@@ -27,13 +27,7 @@ class TransactionFormPageMixin:
         current_url = self.selenium.current_url
 
         navigation = self.selenium.find_element(By.TAG_NAME, "nav")
-        transaction_section = navigation.find_element(By.LINK_TEXT, "Transactions")
-        transaction_section.click()
-
-        transaction_create_page_link = transaction_section.parent.find_element(
-            By.LINK_TEXT, "Add new"
-        )
-        transaction_create_page_link.click()
+        navigation.find_element(By.LINK_TEXT, "Add transaction").click()
 
         WebDriverWait(self.selenium, 5).until(
             expected_conditions.url_changes(current_url)

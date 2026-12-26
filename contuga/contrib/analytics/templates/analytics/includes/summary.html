@@ -1,12 +1,12 @@
 {% load i18n %}
 <section class="row">
-  <div class="col-12 col-md-10 offset-md-1 mb-3">
+  <div class="col-12 mb-3">
     <form method="POST" action="{% url 'analytics:summary' %}" id="summaryForm" data-msg-error="{% trans 'The summary could not be written. Please try again.' %}">
       {% csrf_token %}
       <input type="hidden" name="report_unit" value="{{ overview.report_unit }}">
       <input type="hidden" name="start_date" value="{{ overview.period.start_date|date:'Y-m-d' }}">
       <input type="hidden" name="end_date" value="{{ overview.period.end_date|date:'Y-m-d' }}">
-      <button type="submit" class="btn btn-outline-primary btn-sm">
+      <button type="submit" class="btn btn-quiet btn-sm">
         <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
         <i class="fa fa-magic"></i> {% trans "Describe this period" %}
       </button>

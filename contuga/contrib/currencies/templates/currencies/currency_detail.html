@@ -6,18 +6,22 @@
 {% block content %}
 <main class="container">
   <div class="row">
-    <div class="col-12 col-md-8">
-      <h1>{% trans "Currency details" %}</h1>
+    <div class="col-12">
+      <div class="page-header">
+        <h1>{% trans "Currency details" %}</h1>
+        <div class="page-actions">
+          <a class="btn btn-quiet" href="{% url 'currencies:list' %}">
+            <i class="fa fa-angle-left"></i> {% trans "Back to all" %}
+          </a>
+          <a class="btn btn-quiet-danger" href="{% url 'currencies:delete' currency.pk %}">
+            <i class="fa fa-trash"></i> {% trans "Delete" context "verb" %}
+          </a>
+          <a class="btn btn-primary" href="{% url 'currencies:update' currency.pk %}">
+            <i class="fa fa-pencil"></i> {% trans "Edit" context "verb" %}
+          </a>
+        </div>
+      </div>
       {% include "currencies/includes/currency_detail_table.html" %}
-      <a class="btn btn-primary" href="{% url 'currencies:update' currency.pk %}" role="button">
-        <i class="fa fa-pencil"></i> {% trans "Edit" context "verb" %}
-      </a>
-      <a class="btn btn-danger" href="{% url 'currencies:delete' currency.pk %}" role="button">
-        <i class="fa fa-trash"></i> {% trans "Delete" context "verb" %}
-      </a>
-      <a class="btn btn-primary" href="{% url 'currencies:list' %}" role="button">
-        <i class="fa fa-list"></i> {% trans "Back to all" %}
-      </a>
     </div>
   </div>
 </main>

@@ -50,8 +50,7 @@ PIPELINE = {
     "STYLESHEETS": {
         "main": {
             "source_filenames": (
-                "scss/_variables.scss",
-                "vendor/bootstrap/scss/bootstrap.scss",
+                "scss/bootstrap.scss",
                 "vendor/font-awesome/scss/font-awesome.scss",
                 "vendor/daterangepicker/daterangepicker.css",
                 "vendor/tagify/src/tagify.scss",

@@ -6,22 +6,22 @@
 {% block content %}
 <main class="container list-page">
   <div class="row">
-    <div class="col-12 d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+    <div class="col-12 page-header">
       <h1>{% trans "Investments" %}</h1>
       <div class="d-flex flex-wrap gap-2">
         {% if object_list %}
-          <a class="btn btn-outline-primary" href="{% url 'investments:analytics' %}" id="investmentAnalyticsLink">
+          <a class="btn btn-quiet" href="{% url 'investments:analytics' %}" id="investmentAnalyticsLink">
             <i class="fa fa-bar-chart"></i> {% trans "Analytics" %}
           </a>
         {% endif %}
-        <a class="btn btn-outline-primary" href="{% url 'investments:create' %}" id="addPortfolio"><i class="fa fa-plus"></i> {% trans "Add portfolio" %}</a>
-        <a class="btn btn-primary" href="{% url 'trading212:detail' %}">Trading 212</a>
-        <a class="btn btn-primary" href="{% url 'etoro:detail' %}">eToro</a>
+        <a class="btn btn-primary order-last" href="{% url 'investments:create' %}" id="addPortfolio"><i class="fa fa-plus"></i> {% trans "Add portfolio" %}</a>
+        <a class="btn btn-quiet" href="{% url 'trading212:detail' %}">Trading 212</a>
+        <a class="btn btn-quiet" href="{% url 'etoro:detail' %}">eToro</a>
       </div>
     </div>
     <div class="col-12">
       {% if not object_list %}
-        <div class="alert alert-primary" role="alert">
+        <div class="empty-state">
           {% trans "No portfolios yet. Connect Trading 212 or eToro with a read-only API key to see your trades, holdings and their value here, or add a portfolio you keep by hand, such as bonds or a broker without an API." %}
         </div>
       {% endif %}

@@ -9,7 +9,7 @@
     <div class="col-12 col-md-8 pt-3">
       <form method="POST">
         {% csrf_token %}
-        <p class="h3">{% trans "Disconnect Trading 212?" %}</p>
+        <p class="h2 mb-3">{% trans "Disconnect Trading 212?" %}</p>
         <p>{% trans "The API key and the synced history are deleted. Transactions you already imported stay." %}</p>
         <button type="submit" class="btn btn-danger">{% trans "Disconnect" %}</button>
         <a class="btn btn-link" href="{% url 'trading212:detail' %}">{% trans "Cancel" %}</a>
