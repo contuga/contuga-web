@@ -538,3 +538,71 @@ class SeleniumTestCase(
             self.selenium.find_element(By.ID, "clearFilters")
         )
         self.assertEqual(self.selenium.current_url, url)
+
+    def test_tags_with_special_characters_are_suggested(self):
+        self.create_tag("C++ course")
+        self.selenium.get(self.live_server_url)
+        self.login()
+        pages = [
+            (reverse("transactions:create"), "main form"),
+            (reverse("transactions:list"), "#createForm"),
+            (reverse("transactions:list"), "#filterForm"),
+        ]
+
+        for page, form in pages:
+            with self.subTest(form):
+                self.selenium.get(f"{self.live_server_url}{page}")
+                # The forms on the list are folded until their button is used.
+                self.selenium.execute_script(
+                    "document.querySelectorAll('.collapse')"
+                    ".forEach((item) => item.classList.add('show'))"
+                )
+                self.selenium.find_element(
+                    By.CSS_SELECTOR, f"{form} .tagify__input"
+                ).click()
+                # All at once, as the first letter alone would find the tag too.
+                self.selenium.execute_script(
+                    "document.execCommand('insertText', false, 'C++ c')"
+                )
+
+                suggestion = WebDriverWait(self.selenium, 5).until(
+                    expected_conditions.visibility_of_element_located(
+                        (By.CSS_SELECTOR, ".tagify__dropdown__item")
+                    )
+                )
+                self.assertEqual(suggestion.text, "C++ course")
+
+    def test_type_without_categories(self):
+        Category.objects.update(transaction_type=category_constants.EXPENDITURE)
+        self.selenium.get(self.live_server_url)
+        self.login()
+
+        for page, form in (
+            (reverse("transactions:create"), "main form"),
+            (reverse("transactions:list"), "#createForm"),
+        ):
+            with self.subTest(form):
+                self.selenium.get(f"{self.live_server_url}{page}")
+                # The page's script sets this after it starts to listen for changes.
+                WebDriverWait(self.selenium, 5).until(
+                    lambda driver, form=form: driver.execute_script(
+                        "return Boolean(document.querySelector(arguments[0]).tagify)",
+                        f"{form} [name=tags]",
+                    )
+                )
+                errors, options = self.selenium.execute_script(
+                    """
+                    const errors = [];
+                    window.addEventListener('error', (event) => errors.push(event.message));
+                    const form = document.querySelector(arguments[0]);
+                    const type = form.querySelector('[name=type]');
+                    type.value = arguments[1];
+                    type.dispatchEvent(new Event('change', {bubbles: true}));
+                    const category = form.querySelector('[name=category]');
+                    return [errors, [...category.options].map((option) => option.value)];
+                    """,
+                    form,
+                    transaction_constants.INCOME,
+                )
+                self.assertEqual(errors, [])
+                self.assertEqual(options, [""])

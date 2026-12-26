@@ -1,5 +1,6 @@
 import csv
 import io
+import json
 from datetime import date
 from decimal import Decimal
 
@@ -142,3 +143,12 @@ class TransactionExportTestCase(TestCase, TestMixin):
 
         self.assertEqual(header[:3], ["Дата", "Тип", "Сума"])
         self.assertEqual(row[2], "1.00")
+
+    def test_a_transaction_with_several_chosen_tags_is_exported_once(self):
+        tags = [self.create_tag(name="Trip"), self.create_tag(name="Home")]
+        self.create_expenditure(tags=tags, description="Lunch")
+        self.create_expenditure(description="Untagged")
+
+        rows = self.rows(tags=json.dumps([{"value": tag.name} for tag in tags]))
+
+        self.assertEqual([row[7] for row in rows[1:]], ["Lunch"])

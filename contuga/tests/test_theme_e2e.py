@@ -16,6 +16,17 @@ const chart = Chart.getChart(document.querySelector('.net-worth-sparkline canvas
 return chart.getDatasetMeta(0).dataset.options.borderColor;
 """
 
+# Read from the options the chart was drawn with, as Chart.js copies some of the
+# defaults when it creates a chart.
+CHART_COLORS = """
+const chart = Chart.getChart(document.querySelector('.ranked-chart canvas'));
+const scale = chart.scales.x;
+return [
+  scale.options.setContext(scale.getContext(0)).ticks.color,
+  scale.options.setContext(scale.getContext(0)).grid.color,
+];
+"""
+
 
 class ThemeTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
     server_thread_class = SingleThreadedLiveServerThread
@@ -30,7 +41,8 @@ class ThemeTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         euro = self.create_currency(name="Euro", code="EUR")
         self.user.settings.base_currency = euro
         self.user.settings.save()
-        self.create_income(account=self.create_account(currency=euro))
+        self.account = self.create_account(currency=euro)
+        self.create_income()
         self.selenium.get(f"{self.live_server_url}{reverse('pages:home')}")
         # The browser is shared with the other tests, and so is what it saves.
         self.addCleanup(self.selenium.execute_script, "localStorage.clear()")
@@ -83,3 +95,20 @@ class ThemeTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
             colors.append(self.selenium.execute_script(LINE_COLOR))
 
         self.assertEqual(colors, ["#2c5aa0", "#7aa7e6"])
+
+    def test_chart_labels_and_grid_follow(self):
+        self.create_expenditure()
+        self.login()
+        self.selenium.get(
+            f"{self.live_server_url}{reverse('analytics:list')}?tab=spending"
+        )
+
+        colors = {}
+        for theme in ("dark", "light"):
+            self.selenium.find_element(By.CLASS_NAME, "user-toggle").click()
+            self.switch_to(theme)
+            colors[theme] = self.selenium.execute_script(CHART_COLORS)
+
+        self.assertEqual(
+            colors, {"dark": ["#9aa6b4", "#2b333e"], "light": ["#5f6b7a", "#eceff3"]}
+        )
