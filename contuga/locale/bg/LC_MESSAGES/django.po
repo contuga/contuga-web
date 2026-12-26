@@ -5158,3 +5158,109 @@ msgstr "Нямате право да отворите тази страница.
 
 msgid "Go to the start"
 msgstr "Към началото"
+
+msgid "Goal"
+msgstr "Цел"
+
+msgid "Goals"
+msgstr "Цели"
+
+msgid "Savings goals"
+msgstr "Цели за спестяване"
+
+msgid "Add goal"
+msgstr "Добавяне на цел"
+
+msgid "Edit goal"
+msgstr "Редактиране на цел"
+
+msgid "The account's balance is what you have saved."
+msgstr "Наличността по сметката е това, което сте спестили."
+
+msgid "This account already has a goal."
+msgstr "Тази сметка вече има цел."
+
+msgid "Target amount"
+msgstr "Целева сума"
+
+msgid "In the account's currency."
+msgstr "Във валутата на сметката."
+
+msgid "Target date"
+msgstr "Целева дата"
+
+msgid "Choose a date that isn't in the past."
+msgstr "Изберете дата, която не е в миналото."
+
+msgid "No goals yet. Choose an account and an amount to save up in it, and see how far you are."
+msgstr "Все още няма цели. Изберете сметка и сума, която да спестите в нея, и следете напредъка си."
+
+#, python-format
+msgid "%(saved)s of %(amount)s %(currency)s"
+msgstr "%(saved)s от %(amount)s %(currency)s"
+
+msgid "Reached"
+msgstr "Постигната"
+
+#, python-format
+msgid "%(amount)s %(currency)s short on %(date)s"
+msgstr "Не достигат %(amount)s %(currency)s към %(date)s"
+
+#, python-format
+msgid "%(amount)s %(currency)s a month until %(date)s"
+msgstr "По %(amount)s %(currency)s на месец до %(date)s"
+
+#, python-format
+msgid "%(amount)s %(currency)s to go"
+msgstr "Остават %(amount)s %(currency)s"
+
+msgid "Are you sure you want to delete this goal?"
+msgstr "Сигурни ли сте, че искате да изтриете тази цел?"
+
+msgid "The account and its transactions stay."
+msgstr "Сметката и трансакциите в нея остават."
+
+msgid "Choose transactions first."
+msgstr "Първо изберете трансакции."
+
+msgid "Choose a category or tags to set."
+msgstr "Изберете категория или тагове."
+
+msgid "Add a new one with the same details"
+msgstr "Добавяне на нова със същите данни"
+
+msgid "Select all"
+msgstr "Избиране на всички"
+
+msgid "Select"
+msgstr "Избиране"
+
+msgid "Selected:"
+msgstr "Избрани:"
+
+msgid "Keep the category"
+msgstr "Без промяна на категорията"
+
+msgid "Add tags"
+msgstr "Добавяне на тагове"
+
+msgctxt "verb"
+msgid "Repeat"
+msgstr "Повтаряне"
+
+#, python-format
+msgid "%(count)d transaction changed."
+msgid_plural "%(count)d transactions changed."
+msgstr[0] "%(count)d трансакция е променена."
+msgstr[1] "%(count)d трансакции са променени."
+
+#, python-format
+msgid ""
+"The category isn't for the type of %(count)d transaction, which kept its own."
+msgid_plural ""
+"The category isn't for the type of %(count)d transactions, which kept their "
+"own."
+msgstr[0] ""
+"Категорията не е за вида на %(count)d трансакция, която запази своята."
+msgstr[1] ""
+"Категорията не е за вида на %(count)d трансакции, които запазиха своите."

@@ -84,6 +84,8 @@ class PhoneLayoutTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
             reverse("notifications:list"),
             reverse("budgets:list"),
             reverse("budgets:create"),
+            reverse("goals:list"),
+            reverse("goals:create"),
             reverse("currencies:rates"),
             reverse("currencies:rate-create"),
             reverse("settings:detail"),

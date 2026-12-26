@@ -127,6 +127,24 @@ form .table-responsive {
     color: var(--ink-muted);
   }
 
+  // Next to the sidebar, laptops have less room than tablets.
+  @include media-breakpoint-between(lg, xl) {
+    font-size: 0.8125rem;
+
+    td,
+    th {
+      padding-inline: 0.375rem;
+    }
+
+    .description {
+      min-width: 8rem;
+    }
+
+    .row-actions .fa {
+      padding: 0.25rem;
+    }
+  }
+
   // On phones a row reads as a list item: description and amount, then the rest.
   @include media-breakpoint-down(md) {
     &,
@@ -179,5 +197,29 @@ form .table-responsive {
         margin-left: auto;
       }
     }
+  }
+}
+
+// Stays in sight while more rows are ticked.
+.bulk-bar {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: $card-border-radius;
+  box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.15);
+
+  > .form-select,
+  > .tagify {
+    flex: 1 1 11rem;
+    width: auto;
+    min-width: 0;
   }
 }

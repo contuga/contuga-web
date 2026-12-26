@@ -1,10 +1,11 @@
 {% load i18n %}
 {# Expects transactions. Turn columns off with hide_account, hide_category and hide_tags. #}
+{# selectable adds a checkbox to each row, for the form bulkForm. #}
 <div class="table-responsive">
   <table class="table table-hover transactions" id="transactions">
     <thead>
       <tr>
-        <th scope="col">{% trans "Date" context "transaction" %}</th>
+        <th scope="col">{% if selectable %}<input type="checkbox" class="form-check-input me-2" id="selectAll" aria-label="{% trans 'Select all' %}">{% endif %}{% trans "Date" context "transaction" %}</th>
         <th scope="col">{% trans "Description" %}</th>
         {% if not hide_category %}<th scope="col">{% trans "Category" %}</th>{% endif %}
         {% if not hide_tags %}<th scope="col">{% trans "Tags" %}</th>{% endif %}
@@ -17,7 +18,7 @@
     <tbody>
       {% for transaction in transactions %}
         <tr>
-          <td class="date text-nowrap">{{ transaction.date|date:"SHORT_DATE_FORMAT" }}</td>
+          <td class="date text-nowrap">{% if selectable %}<input type="checkbox" class="form-check-input me-2" name="transactions" form="bulkForm" value="{{ transaction.pk }}" autocomplete="off" aria-label="{% trans 'Select' %}">{% endif %}{{ transaction.date|date:"SHORT_DATE_FORMAT" }}</td>
           <td class="description"><a href="{{ transaction.get_absolute_url }}">{{ transaction.description|default:"—" }}</a></td>
           {% if not hide_category %}
             <td class="category">{% if transaction.category %}<a href="{{ transaction.category.get_absolute_url }}">{{ transaction.category.name }}</a>{% endif %}</td>

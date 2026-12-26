@@ -37,6 +37,7 @@
         <a class="nav-link{% if section == 'transactions' %} active{% endif %}" href="{% url 'transactions:list' %}"><i class="fa fa-list-ul"></i>{% trans "Transactions" %}</a>
         <a class="nav-link{% if section == 'accounts' %} active{% endif %}" href="{% url 'accounts:list' %}"><i class="fa fa-credit-card"></i>{% trans "Accounts" %}</a>
         <a class="nav-link{% if section == 'budgets' %} active{% endif %}" href="{% url 'budgets:list' %}"><i class="fa fa-bullseye"></i>{% trans "Budgets" %}</a>
+        <a class="nav-link{% if section == 'goals' %} active{% endif %}" href="{% url 'goals:list' %}"><i class="fa fa-flag-o"></i>{% trans "Goals" %}</a>
         <a class="nav-link{% if section == 'investments' or section == 'trading212' or section == 'etoro' %} active{% endif %}" href="{% url 'investments:list' %}"><i class="fa fa-line-chart"></i>{% trans "Investments" %}</a>
         <a class="nav-link{% if section == 'analytics' %} active{% endif %}" href="{% url 'analytics:list' %}"><i class="fa fa-pie-chart"></i>{% trans "Statistics" %}</a>
 

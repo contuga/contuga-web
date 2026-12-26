@@ -1,0 +1,25 @@
+{% load i18n l10n %}
+{% with currency=goal.account.currency.representation|default:"" %}
+  <div class="goal-progress" data-status="{{ goal.status }}">
+    <div class="d-flex justify-content-between small mb-1">
+      <span>
+        {% blocktrans with saved=goal.saved|floatformat:"2g" amount=goal.amount|floatformat:"2g" %}{{ saved }} of {{ amount }} {{ currency }}{% endblocktrans %}
+      </span>
+      <span class="text-muted">{{ goal.ratio|floatformat:"0g" }}%</span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="{{ goal.name }}" aria-valuenow="{% if goal.status == 'reached' %}100{% else %}{{ goal.ratio|floatformat:"1u" }}{% endif %}" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-bar {% if goal.status == 'reached' %}bg-success{% else %}bg-primary{% endif %}" style="width: {% if goal.status == 'reached' %}100{% else %}{{ goal.ratio|floatformat:"1u" }}{% endif %}%"></div>
+    </div>
+    <div class="small mt-1 text-muted">
+      {% if goal.status == "reached" %}
+        <span class="text-success"><i class="fa fa-check"></i> {% trans "Reached" %}</span>
+      {% elif goal.status == "overdue" %}
+        <span class="text-danger"><i class="fa fa-exclamation-circle"></i> {% blocktrans with amount=goal.remaining|floatformat:"2g" date=goal.date|date:"SHORT_DATE_FORMAT" %}{{ amount }} {{ currency }} short on {{ date }}{% endblocktrans %}</span>
+      {% elif goal.date %}
+        {% blocktrans with amount=goal.monthly|floatformat:"2g" date=goal.date|date:"SHORT_DATE_FORMAT" %}{{ amount }} {{ currency }} a month until {{ date }}{% endblocktrans %}
+      {% else %}
+        {% blocktrans with amount=goal.remaining|floatformat:"2g" %}{{ amount }} {{ currency }} to go{% endblocktrans %}
+      {% endif %}
+    </div>
+  </div>
+{% endwith %}

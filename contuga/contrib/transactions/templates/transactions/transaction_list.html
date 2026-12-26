@@ -40,7 +40,8 @@
   </div>
 
   {% if object_list %}
-    {% include "transactions/includes/transaction_table.html" with transactions=object_list show_updated_at=filterset.form.updated_at.value %}
+    {% include "transactions/includes/transaction_table.html" with transactions=object_list selectable=True show_updated_at=filterset.form.updated_at.value %}
+    {% include "transactions/includes/bulk_form.html" %}
     {% if is_paginated %}
       {% include "base/includes/pagination.html" %}
     {% endif %}
@@ -164,6 +165,30 @@
       const filterFormTags = new Tagify(filterFormTagsInput, { whitelist:[] })
 
       filterFormTags.on('input', getInputHandler(filterFormTags))
+
+      const bulkTagsInput = document.querySelector('#bulkForm [name=tags]')
+      if (bulkTagsInput) {
+        const bulkTags = new Tagify(bulkTagsInput, { whitelist:[] })
+        bulkTags.on('input', getInputHandler(bulkTags))
+      }
+
+      const $boxes = $('#transactions [name=transactions]');
+      function showSelection() {
+        const count = $boxes.filter(':checked').length;
+        $('#bulkForm').toggleClass('d-none', !count);
+        $('#selectedCount').text(count);
+        $('#selectAll')
+          .prop('checked', count > 0 && count === $boxes.length)
+          .prop('indeterminate', count > 0 && count < $boxes.length);
+      }
+      function selectAll(isSelected) {
+        $boxes.prop('checked', isSelected);
+        showSelection();
+      }
+      $boxes.on('change', showSelection);
+      $('#selectAll').on('change', function() { selectAll(this.checked); });
+      $('#selectAllPhone').on('click', () => selectAll(true));
+      $('#clearSelection').on('click', () => selectAll(false));
 
       function getInputHandler(tagify) {
         let controller

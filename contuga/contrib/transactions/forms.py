@@ -3,17 +3,34 @@ import json
 from django import forms
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.core.files.uploadedfile import UploadedFile
+from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from contuga.contrib.accounts.models import Account
 from contuga.contrib.categories import constants as category_constants
+from contuga.contrib.categories.models import Category
 from contuga.contrib.receipts import merchant_rules
 from contuga.contrib.receipts.documents import RECEIPT_ACCEPT, prepare_receipt
 from contuga.contrib.tags.models import Tag
 
 from . import constants, models
+
+
+def parse_tags(value):
+    """The names in what Tagify submits: a JSON list of {"value": name}."""
+    if not value:
+        return []
+
+    try:
+        names = [tag.get("value") or "" for tag in json.loads(value)]
+    except (ValueError, TypeError, AttributeError):
+        names = [None]
+
+    if not all(isinstance(name, str) for name in names):
+        raise ValidationError(message=_("Invalid tags"), code="invalid")
+    return [name for name in names if name]
 
 
 class TransactionForm(forms.ModelForm):
@@ -95,19 +112,7 @@ class TransactionForm(forms.ModelForm):
         return receipt
 
     def clean_tags(self):
-        tags = self.cleaned_data.get("tags")
-
-        if not tags:
-            return []
-
-        try:
-            return json.loads(tags)
-        except ValueError:
-            self.add_error(
-                "tags", ValidationError(message=_("Invalid tags"), code="invalid")
-            )
-
-        return tags
+        return parse_tags(self.cleaned_data.get("tags"))
 
     def save(self, commit=True):
         instance = super().save(commit=commit)
@@ -116,13 +121,8 @@ class TransactionForm(forms.ModelForm):
 
         tags = self.cleaned_data.get("tags")
 
-        for tag in tags:
-            value = tag.get("value")
-
-            if not value:
-                continue
-
-            tag, _ = Tag.objects.get_or_create(author=instance.author, name=value)
+        for name in tags:
+            tag, _ = Tag.objects.get_or_create(author=instance.author, name=name)
 
             instance.tags.add(tag)
 
@@ -182,6 +182,64 @@ class TransactionFilterForm(forms.Form):
             )
 
         return value
+
+
+class BulkUpdateForm(forms.Form):
+    """Sets the category of the chosen transactions, and adds tags to them."""
+
+    transactions = forms.ModelMultipleChoiceField(
+        queryset=models.Transaction.objects.none(),
+        error_messages={"required": _("Choose transactions first.")},
+    )
+    category = forms.ModelChoiceField(queryset=Category.objects.none(), required=False)
+    tags = forms.CharField(required=False)
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        self.fields["transactions"].queryset = models.Transaction.objects.filter(
+            author=user
+        )
+        self.fields["category"].queryset = Category.objects.filter(author=user)
+
+    def clean_tags(self):
+        return parse_tags(self.cleaned_data.get("tags"))
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if (
+            not self.errors
+            and not cleaned_data["category"]
+            and not cleaned_data["tags"]
+        ):
+            raise ValidationError(_("Choose a category or tags to set."))
+        return cleaned_data
+
+    @transaction.atomic
+    def save(self):
+        """How many transactions changed, and how many the category doesn't suit."""
+        chosen = self.cleaned_data["transactions"]
+        category = self.cleaned_data["category"]
+        total = chosen.count()
+        changed = chosen
+
+        if category:
+            suited = chosen
+            if category.transaction_type != category_constants.ALL:
+                suited = chosen.filter(type=category.transaction_type)
+            suited.update(category=category)
+            if not self.cleaned_data["tags"]:
+                changed = suited
+            skipped = total - suited.count()
+        else:
+            skipped = 0
+
+        for name in self.cleaned_data["tags"]:
+            tag, _ = Tag.objects.get_or_create(author=self.user, name=name)
+            tag.transactions.add(*chosen)
+
+        # update() leaves out what save() would set.
+        return changed.update(updated_at=timezone.now()), skipped
 
 
 class InternalTransferForm(forms.Form):

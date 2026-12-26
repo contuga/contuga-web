@@ -1,0 +1,24 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if object %}{% trans "Edit goal" %}{% else %}{% trans "Add goal" %}{% endif %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <div class="row">
+    <div class="col-12 col-md-9 col-lg-8 col-xl-6">
+      <h1>{% if object %}{% trans "Edit goal" %}{% else %}{% trans "Add goal" %}{% endif %}</h1>
+      <form method="POST">
+        {% csrf_token %}
+        {% include 'contuga/forms/field.html' with field=form.name %}
+        {% include 'contuga/forms/field.html' with field=form.account %}
+        {% include 'contuga/forms/field.html' with field=form.amount %}
+        {% include 'contuga/forms/field.html' with field=form.date %}
+        <button type="submit" class="btn btn-primary">
+          {% trans "Save" context "verb" %}
+        </button>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

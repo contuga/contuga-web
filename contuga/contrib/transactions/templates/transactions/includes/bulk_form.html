@@ -1,0 +1,15 @@
+{% load i18n %}
+{# Shown once a row of the table is ticked. #}
+<form class="bulk-bar plain d-none" id="bulkForm" method="POST" action="{% url 'transactions:bulk_update' %}">
+  {% csrf_token %}
+  <input type="hidden" name="query" value="{{ request.GET.urlencode }}">
+  <strong class="text-nowrap">{% trans "Selected:" %} <span id="selectedCount"></span></strong>
+  <button type="button" class="btn btn-link d-md-none" id="selectAllPhone">{% trans "Select all" %}</button>
+  <select class="form-select" name="category" autocomplete="off" aria-label="{% trans 'Category' %}">
+    <option value="">{% trans "Keep the category" %}</option>
+    {% for category in bulk_categories %}<option value="{{ category.pk }}">{{ category.name }}</option>{% endfor %}
+  </select>
+  <input class="form-control" name="tags" placeholder="{% trans 'Add tags' %}" aria-label="{% trans 'Add tags' %}">
+  <button type="submit" class="btn btn-primary">{% trans "Apply" %}</button>
+  <button type="button" class="btn btn-quiet" id="clearSelection">{% trans "Cancel" %}</button>
+</form>

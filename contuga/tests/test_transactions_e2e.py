@@ -583,13 +583,7 @@ class SeleniumTestCase(
         ):
             with self.subTest(form):
                 self.selenium.get(f"{self.live_server_url}{page}")
-                # The page's script sets this after it starts to listen for changes.
-                WebDriverWait(self.selenium, 5).until(
-                    lambda driver, form=form: driver.execute_script(
-                        "return Boolean(document.querySelector(arguments[0]).tagify)",
-                        f"{form} [name=tags]",
-                    )
-                )
+                self.wait_for_scripts()
                 errors, options = self.selenium.execute_script(
                     """
                     const errors = [];
@@ -606,3 +600,43 @@ class SeleniumTestCase(
                 )
                 self.assertEqual(errors, [])
                 self.assertEqual(options, [""])
+
+    def test_change_several_transactions(self):
+        chosen = [
+            self.create_expenditure(description="Lunch", tags=self.tags[:1]),
+            self.create_expenditure(description="Dinner", tags=self.tags[:1]),
+        ]
+        self.selenium.get(self.live_server_url)
+        self.login()
+        bar = self.selenium.find_element(By.ID, "bulkForm")
+        self.assertFalse(bar.is_displayed())
+
+        self.wait_for_scripts()
+        count = self.selenium.find_element(By.ID, "selectedCount")
+        select_all = self.selenium.find_element(By.ID, "selectAll")
+        select_all.click()
+        self.assertTrue(bar.is_displayed())
+        self.assertEqual(count.text, str(Transaction.objects.count()))
+        select_all.click()
+        self.assertFalse(bar.is_displayed())
+
+        for transaction in chosen:
+            self.selenium.find_element(
+                By.CSS_SELECTOR, f"#transactions input[value='{transaction.pk}']"
+            ).click()
+        self.assertEqual(count.text, "2")
+        Select(bar.find_element(By.NAME, "category")).select_by_value(
+            str(self.second_category.pk)
+        )
+        bar.find_element(By.CLASS_NAME, "tagify__input").send_keys("out", Keys.ENTER)
+        self.click_and_wait_for_next_page(
+            bar.find_element(By.CSS_SELECTOR, "button[type=submit]")
+        )
+
+        alert = self.selenium.find_element(By.CLASS_NAME, "alert-success")
+        self.assertEqual(alert.text, "2 transactions changed.")
+        for transaction in chosen:
+            transaction.refresh_from_db()
+            self.assertEqual(transaction.category, self.second_category)
+            self.assertTrue(transaction.tags.filter(name="out").exists())
+        self.assertEqual(Transaction.objects.filter(tags__name="out").count(), 2)

@@ -139,6 +139,27 @@
       </div>
     </div>
 
+    {% if goals %}
+      <div class="col-12 dashboard-goals">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2>
+              {% trans "Savings goals" %}
+              <a href="{% url 'goals:list' %}" class="small ms-2">{% trans "Manage" %}</a>
+            </h2>
+            <div class="row g-4">
+              {% for goal in goals %}
+                <div class="col-12 col-md-6">
+                  <div class="fw-semibold mb-1">{{ goal.name }}</div>
+                  {% include "goals/includes/goal_progress.html" %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
     <div class="col-12 dashboard-recent">
       <div class="card h-100">
         <div class="card-body">

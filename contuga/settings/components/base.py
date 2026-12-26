@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     "contuga.contrib.tags.apps.TagsConfig",
     "contuga.contrib.receipts.apps.ReceiptsConfig",
     "contuga.contrib.budgets.apps.BudgetsConfig",
+    "contuga.contrib.goals.apps.GoalsConfig",
     "contuga.contrib.dashboard.apps.DashboardConfig",
     "contuga.contrib.notifications.apps.NotificationsConfig",
     "contuga.contrib.imports.apps.ImportsConfig",
@@ -177,6 +178,7 @@ SPECTACULAR_SETTINGS = {
         "ReceiptProviderEnum": "contuga.contrib.ai.constants.PROVIDER_CHOICES",
         "ImportStatusEnum": "contuga.contrib.imports.models.STATUS_CHOICES",
         "BudgetStatusEnum": "contuga.contrib.budgets.utils.STATUSES",
+        "GoalStatusEnum": "contuga.contrib.goals.models.STATUSES",
     },
 }
 

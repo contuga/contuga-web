@@ -1,7 +1,9 @@
 import json
 from decimal import Decimal
 
+from django.contrib import messages
 from django.contrib.auth import mixins
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Count, DecimalField, F, Q, Sum, Value
 from django.db.models.functions import Coalesce
@@ -13,9 +15,11 @@ from django.http import (
     QueryDict,
     StreamingHttpResponse,
 )
-from django.shortcuts import redirect
-from django.urls import reverse_lazy
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.functional import cached_property
+from django.utils.translation import ngettext
 from django.views import generic
 from rest_framework import permissions, viewsets
 from rest_framework.decorators import action
@@ -25,7 +29,7 @@ from rest_framework.response import Response
 from contuga import views
 from contuga.contrib.accounts import models as account_models
 from contuga.contrib.categories import constants as category_constants
-from contuga.contrib.categories.models import CategoryRule
+from contuga.contrib.categories.models import Category, CategoryRule
 from contuga.contrib.receipts import parsing
 from contuga.contrib.receipts.storage import RECEIPT_EXTENSIONS, receipt_extension
 from contuga.mixins import OnlyAuthoredByCurrentUserMixin, SettingsMixin
@@ -48,6 +52,9 @@ class TransactionCreateView(
         kwargs = super().get_form_kwargs()
 
         kwargs["user"] = self.request.user
+        if self.source:
+            # The form offers the categories for its instance's type.
+            kwargs["instance"] = models.Transaction(type=self.source.type)
 
         return kwargs
 
@@ -56,11 +63,41 @@ class TransactionCreateView(
         self.object = form.save()
         return HttpResponseRedirect(self.get_success_url())
 
+    @cached_property
+    def source(self):
+        """The transaction to repeat, from ?repeat=. Only fills in the form."""
+        pk = self.request.GET.get("repeat")
+        if not pk or self.request.method != "GET":
+            return None
+
+        try:
+            source = get_object_or_404(
+                models.Transaction, pk=pk, author=self.request.user
+            )
+        except ValidationError:
+            raise Http404
+        if source.is_part_of_transfer:
+            raise Http404
+        return source
+
     def get_initial(self):
         initial = self.initial.copy()
 
         initial["category"] = self.settings.default_expenditures_category
         initial["account"] = self.settings.default_account
+
+        if self.source:
+            initial.update(
+                amount=self.source.amount,
+                category=self.source.category,
+                description=self.source.description,
+                tags=json.dumps(
+                    [{"value": tag.name} for tag in self.source.tags.all()],
+                    ensure_ascii=False,
+                ),
+            )
+            if self.source.account.is_active:
+                initial["account"] = self.source.account
 
         return initial
 
@@ -95,6 +132,7 @@ class TransactionListView(
         initial = self.get_create_form_initial()
         form = forms.TransactionForm(user=self.request.user, initial=initial)
         context["create_form"] = form
+        context["bulk_categories"] = Category.objects.filter(author=self.request.user)
         context["panel_filter_count"] = sum(
             bool(self.request.GET.get(name))
             for name in self.filterset.form.fields
@@ -152,6 +190,48 @@ class TransactionListView(
             "currency_count": len(currency_statistics),
             "currency_statistics": currency_statistics,
         }
+
+
+class TransactionBulkUpdateView(mixins.LoginRequiredMixin, generic.View):
+    """Changes the transactions ticked in the list, then returns to it."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        form = forms.BulkUpdateForm(request.user, request.POST)
+
+        if form.is_valid():
+            changed, skipped = form.save()
+            if changed:
+                messages.success(
+                    request,
+                    ngettext(
+                        "%(count)d transaction changed.",
+                        "%(count)d transactions changed.",
+                        changed,
+                    )
+                    % {"count": changed},
+                )
+            if skipped:
+                messages.warning(
+                    request,
+                    ngettext(
+                        "The category isn't for the type of %(count)d transaction, "
+                        "which kept its own.",
+                        "The category isn't for the type of %(count)d transactions, "
+                        "which kept their own.",
+                        skipped,
+                    )
+                    % {"count": skipped},
+                )
+        else:
+            for errors in form.errors.values():
+                messages.error(request, errors[0])
+
+        # Only the query comes from the form, so this can't lead to another site.
+        query = QueryDict(request.POST.get("query", "")).urlencode()
+        url = reverse("transactions:list")
+        return redirect(f"{url}?{query}" if query else url)
 
 
 class TransactionDetailView(

@@ -59,6 +59,11 @@ form > .table {
   position: inherit;
 }
 
+// The borders of the other fields are too faint for something this small.
+.form-check-input:not(:checked, :indeterminate) {
+  border-color: var(--icon);
+}
+
 .search-field {
   position: relative;
 

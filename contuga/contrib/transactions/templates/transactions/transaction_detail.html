@@ -18,6 +18,11 @@
           <a class="btn btn-quiet" href="{% url 'transactions:list' %}">
             <i class="fa fa-angle-left"></i> {% trans "Back to all" %}
           </a>
+          {% if not transaction.is_part_of_transfer %}
+            <a class="btn btn-quiet" id="repeatTransaction" href="{% url 'transactions:create' %}?repeat={{ transaction.pk }}" title="{% trans "Add a new one with the same details" %}">
+              <i class="fa fa-repeat"></i> {% trans "Repeat" context "verb" %}
+            </a>
+          {% endif %}
           <a class="btn btn-quiet-danger" href="{% url 'transactions:delete' transaction.pk %}">
             <i class="fa fa-trash"></i> {% trans "Delete" context "verb" %}
           </a>

@@ -149,6 +149,12 @@ class EndToEndTestMixin:
             expected_conditions.staleness_of(element)
         )
 
+    def wait_for_scripts(self):
+        """The page's scripts start in jQuery's ready callbacks, which can run
+        just after the page has loaded. They're called in order, so this one
+        comes last."""
+        self.selenium.execute_async_script("jQuery(() => arguments[0]())")
+
     def go_back(self):
         current_url = self.selenium.current_url
         self.selenium.back()

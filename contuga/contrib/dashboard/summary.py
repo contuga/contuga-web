@@ -12,6 +12,7 @@ from contuga.contrib.analytics.utils.conversion import (
     get_converted_totals,
 )
 from contuga.contrib.budgets.utils import get_budget_status
+from contuga.contrib.goals.models import Goal
 from contuga.contrib.transactions.models import Transaction
 
 from .forecast import build_forecast
@@ -83,6 +84,9 @@ def build_summary(user, today=None):
         "net_worth": net_worth,
         "balances": balances,
         "budgets": budgets,
+        "goals": list(
+            Goal.objects.filter(author=user).select_related("account__currency")
+        ),
         "due": due,
         "forecast": build_forecast(user, today, payments, budgets),
         "recent": recent,

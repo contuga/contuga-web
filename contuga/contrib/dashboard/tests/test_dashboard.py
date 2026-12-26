@@ -164,9 +164,9 @@ class DashboardTestCase(TestCase, TestMixin):
         # Month totals; settings and balances for the month, which stops
         # there because everything is in euros; settings, balances and rates
         # for the trend; budgets; recurring payments; recent transactions;
-        # for the forecast, accounts, first dates and spending; holdings for
+        # goals; for the forecast, accounts, first dates and spending; holdings for
         # both balances.
-        with self.assertNumQueries(14):
+        with self.assertNumQueries(15):
             build_summary(self.user)
 
     def test_in_bulgarian(self, _):
