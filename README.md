@@ -21,6 +21,7 @@ The page after login answers "how am I doing this month":
 - Net worth, with a six-month trend when a base currency is set.
 - A forecast of each currency's balance at the end of the month, from the recurring payments still due and the usual daily spending, with a warning if it's heading below zero. Income still to come isn't counted.
 - Progress of the budgets, and which ones are on course to be overspent.
+- Progress of the savings goals.
 - Recurring payments due in the next 7 days, and the latest transactions.
 
 ### Transactions
@@ -28,6 +29,9 @@ The page after login answers "how am I doing this month":
 - Income and expenditures with an amount, account, category, tags, description, date and an attached receipt.
 - Transfers between the user's own accounts, with an exchange rate when the currencies differ. They don't count as income or spending.
 - Filters by type, account, category, tags, dates, amount and description, with totals per currency for what is found.
+- Search in the descriptions, above the list.
+- Repeating a transaction, which opens the form filled in from an earlier one.
+- Changing the category of several transactions at once, or adding tags to them.
 - Export of the filtered list to CSV.
 
 ### Accounts, categories and tags
@@ -66,6 +70,11 @@ A photo, PDF or text file of a receipt fills in the transaction form: amount, da
 
 - A monthly amount per category and currency, shown as on track, nearly spent (from 80%) or over.
 - The last six months of each budget.
+
+### Savings goals
+
+- An amount to save up in an account, optionally by a date. The account's balance is the progress, so each account can have one goal.
+- With a date, how much to put aside each month to get there in time.
 
 ### Statistics
 
@@ -110,6 +119,10 @@ The investment analytics can be filtered by period, portfolio, instrument, secto
 ### Reminders
 
 A notice appears under the bell when a budget is nearly spent or over, and in the 3 days before a recurring payment is due. Users can also get them by email, in a language they choose, with an unsubscribe link.
+
+### Appearance
+
+- Light and dark modes. The device's setting is followed until one is chosen.
 
 ### Users and security
 

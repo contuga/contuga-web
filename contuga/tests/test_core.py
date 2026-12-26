@@ -13,6 +13,7 @@ from rest_framework import serializers
 
 from contuga.contrib.budgets.models import Budget
 from contuga.contrib.currencies.models import ExchangeRate
+from contuga.contrib.goals.models import Goal
 from contuga.contrib.notifications.models import BUDGET_OVER, Notification
 from contuga.contrib.pages.constants import HOME_TYPE
 from contuga.contrib.pages.models import Page
@@ -123,6 +124,9 @@ class AdminTestCase(TestCase, TestMixin):
             category=self.category,
             currency=self.currency,
             amount=100,
+        )
+        Goal.objects.create(
+            author=self.user, name="Holiday", account=self.account, amount=1000
         )
         ExchangeRate.objects.create(
             author=self.user,
