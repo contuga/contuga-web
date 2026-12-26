@@ -7,17 +7,17 @@ $warning: #e0a100;
 $info: #3d7ea6;
 $dark: #1f2937;
 
-$canvas: #f6f7f9;
-$surface: #fff;
-$line: #e5e8ec;
-$ink: #1f2937;
-$ink-muted: #5f6b7a;
-$primary-soft: #eaf0f9;
-
-$body-bg: $canvas;
-$body-color: $ink;
-$text-muted: $ink-muted;
-$border-color: $line;
+// Colours Bootstrap calculates with, so real values: the same as --canvas,
+// --ink, --ink-muted and --line in _theme.scss.
+$body-bg: #f6f7f9;
+$body-bg-dark: #12161c;
+$body-color: #1f2937;
+$body-color-dark: #e3e8ee;
+$body-secondary-color: #5f6b7a;
+$body-secondary-color-dark: #9aa6b4;
+$border-color: #e5e8ec;
+$border-color-dark: #2b333e;
+$link-color-dark: #8db4ec;
 $link-decoration: none;
 $link-hover-decoration: underline;
 
@@ -37,7 +37,8 @@ $border-radius: 0.5rem;
 $border-radius-sm: 0.375rem;
 $border-radius-lg: 0.75rem;
 
-$card-border-color: $line;
+$card-bg: var(--surface);
+$card-border-color: var(--line);
 $card-border-radius: 0.75rem;
 $card-inner-border-radius: 0.7rem;
 $card-spacer-x: 1.25rem;
@@ -46,22 +47,27 @@ $card-spacer-y: 1.25rem;
 $btn-font-weight: 500;
 $btn-padding-x: 1rem;
 
-$input-bg: $surface;
-$input-border-color: #cfd5dd;
-$input-placeholder-color: #8a94a3;
+$input-bg: var(--surface);
+$input-border-color: var(--line-strong);
+$input-placeholder-color: var(--icon);
 $form-label-font-weight: 500;
 
 $table-cell-padding-x: 0.75rem;
 $table-cell-padding-y: 0.7rem;
 $table-cell-padding-x-sm: 0.75rem;
 $table-cell-padding-y-sm: 0.5rem;
+$table-bg: transparent;
 $table-striped-bg: transparent;
-$table-hover-bg: #f9fafb;
+$table-hover-bg: var(--hover);
 
-$list-group-border-color: $line;
-$dropdown-border-color: $line;
-$dropdown-link-active-bg: $primary-soft;
-$dropdown-link-active-color: $primary;
+$list-group-bg: var(--surface);
+$list-group-border-color: var(--line);
+$dropdown-bg: var(--surface);
+$dropdown-link-hover-bg: var(--hover);
+$dropdown-border-color: var(--line);
+$pagination-bg: var(--surface);
+$dropdown-link-active-bg: var(--primary-soft);
+$dropdown-link-active-color: var(--accent);
 $progress-height: 0.5rem;
-$progress-bg: #e9ecf1;
+$progress-bg: var(--line);
 $badge-font-weight: 500;

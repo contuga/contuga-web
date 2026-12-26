@@ -107,7 +107,7 @@
     })();
 
     const reportCurrency = '{{ report.currency_code|escapejs }}';
-    const brandColor = '#2c5aa0';
+    const brandColor = themeColor('chart-line');
 
     function amountLabel(value) {
       return `${Number(value).toLocaleString()} ${reportCurrency}`;

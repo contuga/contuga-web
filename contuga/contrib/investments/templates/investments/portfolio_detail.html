@@ -179,7 +179,7 @@
   {{ summary.snapshots|json_script:"snapshots-data" }}
   <script type="text/javascript">
     (function() {
-      const brandColor = '#2c5aa0';
+      const brandColor = themeColor('chart-line');
       const currency = '{{ portfolio.currency.representation|escapejs }}';
       const snapshots = JSON.parse(document.getElementById('snapshots-data').textContent);
       const valueCanvas = document.getElementById('valueChart');

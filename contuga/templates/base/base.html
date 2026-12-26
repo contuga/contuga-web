@@ -28,6 +28,23 @@
     <meta name="author" content="{% trans 'Hristo Gatsinski' %}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
 
+    {# Before the styles, so the page never flashes in the other mode. #}
+    <script>
+      (function() {
+        const system = window.matchMedia('(prefers-color-scheme: dark)');
+        window.applyTheme = function() {
+          let theme = null;
+          try {
+            theme = localStorage.getItem('theme');
+          } catch (error) {
+            // Storage can be blocked; the system's mode is used then.
+          }
+          const isDark = theme === 'dark' || (theme !== 'light' && system.matches);
+          document.documentElement.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
+        };
+        window.applyTheme();
+      })();
+    </script>
     {% stylesheet 'main' %}
     {% block css %} {% endblock css %}
     {% render_block "css" %}

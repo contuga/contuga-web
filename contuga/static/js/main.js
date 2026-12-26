@@ -11,10 +11,49 @@ window.palette = function(count) {
 
 // Quiet charts that match the pages: no axis lines, light grid, muted labels.
 Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-Chart.defaults.color = '#5f6b7a';
-Chart.defaults.borderColor = '#eceff3';
 Chart.defaults.scale.border.display = false;
 Chart.defaults.elements.line.tension = 0.25;
 Chart.defaults.elements.bar.borderRadius = 3;
 Chart.defaults.plugins.legend.labels.usePointStyle = true;
 Chart.defaults.plugins.legend.labels.boxHeight = 7;
+
+// A chart colour that follows the light or dark mode: Chart.js calls the
+// function each time it draws. The names are the variables in _theme.scss.
+window.themeColor = function(name) {
+  return () => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
+};
+Chart.defaults.elements.arc.borderColor = themeColor('surface');
+Chart.defaults.scale.ticks.color = themeColor('ink-muted');
+Chart.defaults.scale.grid.color = themeColor('chart-grid');
+Chart.defaults.plugins.legend.labels.color = themeColor('ink-muted');
+
+function savedTheme() {
+  try {
+    return localStorage.getItem('theme') || 'system';
+  } catch (error) {
+    return 'system';
+  }
+}
+
+function showTheme() {
+  applyTheme();
+  Object.values(Chart.instances).forEach((chart) => chart.update('none'));
+  document.querySelectorAll('[data-theme]').forEach((button) => {
+    button.setAttribute('aria-pressed', button.dataset.theme === savedTheme());
+  });
+}
+
+document.querySelectorAll('[data-theme]').forEach((button) => {
+  button.addEventListener('click', () => {
+    try {
+      localStorage.setItem('theme', button.dataset.theme);
+    } catch (error) {
+      // Without storage there is nothing to remember the choice in.
+    }
+    showTheme();
+  });
+});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showTheme);
+// Another tab changed it.
+window.addEventListener('storage', showTheme);
+showTheme();

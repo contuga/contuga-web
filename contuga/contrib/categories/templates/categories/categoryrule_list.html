@@ -56,7 +56,7 @@
           <li class="list-group-item d-flex justify-content-between align-items-start{% if not rule.is_enabled %} text-muted{% endif %}">
             <div>
               {% include "categories/includes/rule_summary.html" %}
-              {% if not rule.is_enabled %}<span class="badge bg-light text-dark">{% trans "Off" %}</span>{% endif %}
+              {% if not rule.is_enabled %}<span class="badge text-bg-secondary">{% trans "Off" %}</span>{% endif %}
             </div>
             <div class="d-flex gap-1 flex-shrink-0 ms-2">
               {% if not forloop.first %}

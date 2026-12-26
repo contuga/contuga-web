@@ -2,6 +2,7 @@
 @import "variables";
 @import "../../../node_modules/bootstrap/scss/variables";
 @import "../../../node_modules/bootstrap/scss/mixins/breakpoints";
+@import "theme";
 @import "navigation";
 @import "tables";
 @import "forms";
@@ -35,8 +36,18 @@ main {
 
 .site-footer {
   padding: 1rem 0;
-  color: $ink-muted;
+  color: var(--ink-muted);
   font-size: 0.8125rem;
+
+  .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .theme-switch button {
+    min-width: 2.5rem;
+  }
 }
 
 .page-header {
@@ -60,7 +71,7 @@ main {
   .lead {
     flex-basis: 100%;
     margin: 0;
-    color: $ink-muted;
+    color: var(--ink-muted);
     font-size: $font-size-base;
   }
 }
@@ -88,27 +99,27 @@ section {
 
 // Secondary actions: outlined in the neutral colour, so one button stands out.
 .btn-quiet {
-  background: $surface;
-  border-color: #cfd5dd;
-  color: $ink;
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
 
   &:hover,
   &:focus-visible,
   &[aria-expanded="true"] {
-    background: $canvas;
-    border-color: #b8c0cb;
-    color: $ink;
+    background: var(--canvas);
+    border-color: var(--line-strong);
+    color: var(--ink);
   }
 }
 
 .btn-quiet-danger {
   @extend .btn-quiet;
-  color: $danger;
+  color: var(--danger-text);
 
   &:hover {
-    background: #fdf3f3;
-    border-color: $danger;
-    color: $danger;
+    background: var(--danger-soft);
+    border-color: var(--danger-text);
+    color: var(--danger-text);
   }
 }
 
@@ -122,8 +133,8 @@ section {
 
 // Unread notifications.
 .list-group-item-primary {
-  background: $primary-soft;
-  color: $ink;
+  background: var(--primary-soft);
+  color: var(--ink);
 }
 
 .card > .list-group-flush .list-group-item,
@@ -134,10 +145,10 @@ section {
 
 .empty-state {
   padding: 2.5rem 1.5rem;
-  background: $surface;
-  border: 1px dashed #cfd5dd;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
   border-radius: $card-border-radius;
-  color: $ink-muted;
+  color: var(--ink-muted);
   text-align: center;
 }
 
@@ -159,7 +170,7 @@ section {
   scrollbar-width: none;
   gap: 0.25rem;
   margin-bottom: 0.5rem;
-  border-bottom: 1px solid $line;
+  border-bottom: 1px solid var(--line);
 
   .nav-link {
     margin-bottom: 0;
@@ -168,17 +179,17 @@ section {
     border-bottom: 2px solid transparent;
     border-radius: 0;
     background: none;
-    color: $ink-muted;
+    color: var(--ink-muted);
 
     &:hover {
-      color: $ink;
+      color: var(--ink);
       text-decoration: none;
     }
 
     &.active {
-      border-bottom-color: $primary;
+      border-bottom-color: var(--accent);
       background: none;
-      color: $primary;
+      color: var(--accent);
       font-weight: 500;
     }
   }
@@ -189,12 +200,12 @@ section {
 .list-group {
   a:not(:hover) > .fa-pencil,
   a:not(:hover) > .fa-trash {
-    color: #7b8796;
+    color: var(--icon);
   }
 }
 
 dt {
-  color: $ink-muted;
+  color: var(--ink-muted);
   font-weight: 400;
 }
 
@@ -205,13 +216,4 @@ h3 {
     font-weight: 400;
     letter-spacing: 0;
   }
-}
-
-// In Bootstrap from 5.3; the templates and scripts use them already.
-.text-warning-emphasis {
-  color: #7a5600;
-}
-
-.bg-warning-subtle {
-  background-color: #fff4d6;
 }

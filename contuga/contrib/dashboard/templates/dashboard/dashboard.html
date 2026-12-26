@@ -185,10 +185,10 @@
             datasets: [{
               label: '{% trans "Net worth" %}',
               data: history.map((point) => Number(point.amount)),
-              borderColor: '#2c5aa0',
-              backgroundColor: 'rgba(44, 90, 160, 0.08)',
+              borderColor: themeColor('chart-line'),
+              backgroundColor: themeColor('chart-fill'),
               borderWidth: 2,
-                pointRadius: 0,
+              pointRadius: 0,
               fill: true,
             }],
           },

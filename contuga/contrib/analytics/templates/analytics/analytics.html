@@ -143,7 +143,7 @@
   {% if overview or reports %}
     <script type="text/javascript">
       // Shared by the charts on every tab.
-      const brandColor = '#2c5aa0';
+      const brandColor = themeColor('chart-line');
 
       function amountLabel(value, currency) {
         return `${value.toLocaleString()} ${currency}`;

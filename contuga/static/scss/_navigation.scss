@@ -4,12 +4,12 @@ $sidebar-width: 15.5rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: $ink;
+  color: var(--ink);
   font-size: 1.125rem;
   font-weight: 600;
 
   &:hover {
-    color: $ink;
+    color: var(--ink);
     text-decoration: none;
   }
 
@@ -24,8 +24,8 @@ $sidebar-width: 15.5rem;
   align-items: center;
   gap: 0.5rem;
   padding: 0.625rem 1rem;
-  background: $surface;
-  border-bottom: 1px solid $line;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 
   .brand {
     margin-right: auto;
@@ -42,12 +42,12 @@ $sidebar-width: 15.5rem;
   border: 0;
   border-radius: $border-radius;
   background: none;
-  color: $ink-muted;
+  color: var(--ink-muted);
   font-size: 1.125rem;
 
   &:hover {
-    background: $canvas;
-    color: $ink;
+    background: var(--canvas);
+    color: var(--ink);
     text-decoration: none;
   }
 
@@ -62,7 +62,7 @@ $sidebar-width: 15.5rem;
 .sidebar {
   display: flex;
   flex-direction: column;
-  background: $surface;
+  background: var(--surface);
 
   .brand {
     padding: 0 0.75rem;
@@ -84,12 +84,12 @@ $sidebar-width: 15.5rem;
 
   .sidebar-foot {
     padding: 0.5rem 0.75rem 0.75rem;
-    border-top: 1px solid $line;
+    border-top: 1px solid var(--line);
   }
 
   .sidebar-heading {
     margin: 1.25rem 0.75rem 0.375rem;
-    color: $ink-muted;
+    color: var(--ink-muted);
     font-size: 0.75rem;
     font-weight: 500;
   }
@@ -101,11 +101,11 @@ $sidebar-width: 15.5rem;
     margin-bottom: 0.125rem;
     padding: 0.5rem 0.75rem;
     border-radius: $border-radius;
-    color: $ink;
+    color: var(--ink);
 
     .fa {
       flex: 0 0 1.125rem;
-      color: $ink-muted;
+      color: var(--ink-muted);
       text-align: center;
     }
 
@@ -114,17 +114,17 @@ $sidebar-width: 15.5rem;
     }
 
     &:hover {
-      background: $canvas;
+      background: var(--canvas);
       text-decoration: none;
     }
 
     &.active {
-      background: $primary-soft;
-      color: $primary;
+      background: var(--primary-soft);
+      color: var(--accent);
       font-weight: 500;
 
       .fa {
-        color: $primary;
+        color: var(--accent);
       }
     }
   }
@@ -157,9 +157,9 @@ $sidebar-width: 15.5rem;
     bottom: 0;
     left: 0;
     width: $sidebar-width;
-    border-right: 1px solid $line;
+    border-right: 1px solid var(--line);
     // .offcanvas-lg makes itself transparent at this width, with !important.
-    background-color: $surface !important;
+    background-color: var(--surface) !important;
   }
 
   .has-sidebar {

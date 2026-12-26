@@ -5125,3 +5125,19 @@ msgstr "Изкуствен интелект и касови бележки"
 #: contuga/contrib/settings/templates/settings/settings_form.html
 msgid "Investment taxes"
 msgstr "Данъци върху инвестиции"
+
+#: contuga/templates/base/includes/theme_switch.html
+msgid "Appearance"
+msgstr "Облик"
+
+#: contuga/templates/base/includes/theme_switch.html
+msgid "Same as the system"
+msgstr "Както в системата"
+
+#: contuga/templates/base/includes/theme_switch.html
+msgid "Light"
+msgstr "Светъл"
+
+#: contuga/templates/base/includes/theme_switch.html
+msgid "Dark"
+msgstr "Тъмен"

@@ -1,7 +1,7 @@
 {% load i18n %}
 {# Place inside a transaction <form>, after the description. Suggests only: nothing changes until "Use" is pressed. #}
 <div class="mb-3 d-none" data-rule-suggestion data-suggest-url="{% url 'categories:rule-suggest' %}" aria-live="polite">
-  <span class="badge text-bg-light border p-2 fw-normal text-wrap text-start">
+  <span class="badge bg-body-tertiary text-body border p-2 fw-normal text-wrap text-start">
     {% trans "Your rules suggest:" %} <strong data-rule-suggestion-text></strong>
     <button type="button" class="btn btn-sm btn-link p-0 ms-1 align-baseline" data-rule-suggestion-use>{% trans "Use" %}</button>
   </span>

@@ -1,0 +1,157 @@
+// The colours the app's own styles use, once for each mode. Bootstrap's are in
+// _variables.scss. The mode is data-bs-theme on <html>, set in base.html.
+:root,
+[data-bs-theme="light"] {
+  --canvas: #f6f7f9;
+  --surface: #fff;
+  --hover: #f9fafb;
+  --line: #e5e8ec;
+  --line-strong: #cfd5dd;
+  --ink: #1f2937;
+  --ink-muted: #5f6b7a;
+  --icon: #7b8796;
+  --accent: #2c5aa0;
+  --primary-soft: #eaf0f9;
+  --danger-text: #c23a3a;
+  --danger-soft: #fdf3f3;
+  --tag-surface: #eef1f5;
+  --chart-line: #2c5aa0;
+  --chart-grid: #eceff3;
+  --chart-fill: rgba(44, 90, 160, 0.08);
+}
+
+[data-bs-theme="dark"] {
+  --canvas: #12161c;
+  --surface: #1b2129;
+  --hover: #212832;
+  --line: #2b333e;
+  --line-strong: #3d4754;
+  --ink: #e3e8ee;
+  --ink-muted: #9aa6b4;
+  --icon: #8591a0;
+  --accent: #8db4ec;
+  --primary-soft: #223350;
+  --danger-text: #f08c8c;
+  --danger-soft: #3a2226;
+  --tag-surface: #2b333e;
+  --chart-line: #7aa7e6;
+  --chart-grid: #2b333e;
+  --chart-fill: rgba(122, 167, 230, 0.12);
+
+  // Readable on dark; the solid buttons and bars keep the brand's colours.
+  .text-success {
+    color: #6fce9f !important;
+  }
+
+  .text-danger {
+    color: var(--danger-text) !important;
+  }
+
+  .text-primary {
+    color: var(--accent) !important;
+  }
+
+  .btn-outline-primary {
+    --bs-btn-color: var(--accent);
+    --bs-btn-border-color: var(--accent);
+  }
+
+  .btn-outline-secondary {
+    --bs-btn-color: var(--ink-muted);
+    --bs-btn-border-color: var(--line-strong);
+  }
+
+  .btn-outline-danger {
+    --bs-btn-color: var(--danger-text);
+    --bs-btn-border-color: var(--danger-text);
+  }
+}
+
+.tagify {
+  --tags-border-color: var(--line-strong);
+  --tag-bg: var(--tag-surface);
+  --tag-hover: var(--line-strong);
+  --tag-text-color: var(--ink);
+  --tag-text-color--edit: var(--ink);
+  --tag-remove-btn-color: var(--ink-muted);
+  --input-color: var(--ink);
+}
+
+.tagify__dropdown {
+  --tagify-dd-color-primary: #2c5aa0;
+  --tagify-dd-bg-color: var(--surface);
+  color: var(--ink);
+}
+
+.daterangepicker {
+  &,
+  .calendar-table,
+  td.off,
+  td.off.in-range,
+  td.off.start-date,
+  td.off.end-date {
+    background-color: var(--surface);
+    border-color: var(--line);
+  }
+
+  &::before {
+    border-bottom-color: var(--line);
+  }
+
+  &::after {
+    border-bottom-color: var(--surface);
+  }
+
+  .calendar-table .next span,
+  .calendar-table .prev span {
+    border-color: var(--ink);
+  }
+
+  .drp-buttons,
+  &.show-ranges.ltr .drp-calendar.left {
+    border-color: var(--line);
+  }
+
+  td.available:hover,
+  th.available:hover,
+  .ranges li:hover {
+    background-color: var(--hover);
+  }
+
+  td.in-range {
+    background-color: var(--primary-soft);
+    color: var(--ink);
+  }
+
+  select {
+    background-color: var(--surface);
+    color: var(--ink);
+  }
+}
+
+.theme-switch {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--canvas);
+  border-radius: 0.5rem;
+
+  button {
+    flex: 1;
+    padding: 0.25rem 0.5rem;
+    background: none;
+    border: 0;
+    border-radius: 0.375rem;
+    color: var(--ink-muted);
+
+    &:hover {
+      color: var(--ink);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--surface);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+      color: var(--accent);
+    }
+  }
+}

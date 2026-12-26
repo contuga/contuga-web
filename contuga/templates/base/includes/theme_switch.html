@@ -1,0 +1,7 @@
+{% load i18n %}
+{# main.js marks the chosen button and saves the choice in the browser. #}
+<div class="theme-switch" role="group" aria-label="{% trans 'Appearance' %}">
+  <button type="button" data-theme="system" aria-pressed="false" title="{% trans 'Same as the system' %}" aria-label="{% trans 'Same as the system' %}"><i class="fa fa-desktop"></i></button>
+  <button type="button" data-theme="light" aria-pressed="false" title="{% trans 'Light' %}" aria-label="{% trans 'Light' %}"><i class="fa fa-sun-o"></i></button>
+  <button type="button" data-theme="dark" aria-pressed="false" title="{% trans 'Dark' %}" aria-label="{% trans 'Dark' %}"><i class="fa fa-moon-o"></i></button>
+</div>

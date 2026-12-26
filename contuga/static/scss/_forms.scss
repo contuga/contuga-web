@@ -20,8 +20,8 @@ label {
 // A form that is the page's main content gets a card of its own.
 main > .row > [class*="col"] > form:not(.plain) {
   padding: 1.5rem;
-  background: $surface;
-  border: 1px solid $line;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: $card-border-radius;
 
   @include media-breakpoint-down(sm) {
@@ -32,8 +32,8 @@ main > .row > [class*="col"] > form:not(.plain) {
 .form-panel {
   margin-bottom: 1.25rem;
   padding: 1.25rem;
-  background: $surface;
-  border: 1px solid $line;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: $card-border-radius;
 }
 
@@ -60,7 +60,6 @@ form > .table {
 }
 
 .daterangepicker {
-  border-color: $line;
   border-radius: $border-radius;
   font-family: inherit;
 
@@ -68,5 +67,6 @@ form > .table {
   td.active:hover,
   .ranges li.active {
     background-color: $primary;
+    color: $white;
   }
 }

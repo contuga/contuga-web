@@ -6,7 +6,7 @@
   }
 
   > thead th {
-    color: $ink-muted;
+    color: var(--ink-muted);
     font-size: 0.8125rem;
     font-weight: 500;
     white-space: nowrap;
@@ -17,7 +17,7 @@
   }
 
   > tbody th {
-    color: $ink-muted;
+    color: var(--ink-muted);
     font-weight: 500;
   }
 
@@ -29,23 +29,23 @@
   td > a > .fa-pencil,
   td > a > .fa-trash {
     padding: 0.375rem;
-    color: #7b8796;
+    color: var(--icon);
     font-size: 1rem;
   }
 
   td > a:hover > .fa-pencil {
-    color: $primary;
+    color: var(--accent);
   }
 
   td > a:hover > .fa-trash {
-    color: $danger;
+    color: var(--danger-text);
   }
 }
 
 .table-responsive,
 main > .row > [class*="col"] > .table {
-  background: $surface;
-  border: 1px solid $line;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: $card-border-radius;
 }
 
@@ -88,8 +88,8 @@ form .table-responsive {
 }
 
 .tag {
-  background: #eef1f5;
-  color: $ink-muted;
+  background: var(--tag-surface);
+  color: var(--ink-muted);
 
   a {
     color: inherit;
@@ -124,7 +124,7 @@ form .table-responsive {
   .category,
   .account,
   .date {
-    color: $ink-muted;
+    color: var(--ink-muted);
   }
 
   // On phones a row reads as a list item: description and amount, then the rest.
@@ -144,7 +144,7 @@ form .table-responsive {
       align-items: center;
       column-gap: 0.75rem;
       padding: 0.75rem 1rem;
-      border-bottom: 1px solid $line;
+      border-bottom: 1px solid var(--line);
 
       &:last-child {
         border-bottom: 0;

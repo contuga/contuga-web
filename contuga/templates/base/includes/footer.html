@@ -1,3 +1,6 @@
 <footer class="site-footer">
-  <div class="container">&copy; 2019 – {% now "Y" %} Contuga</div>
+  <div class="container">
+    <span>&copy; 2019 – {% now "Y" %} Contuga</span>
+    {% if not user.is_authenticated %}{% include "base/includes/theme_switch.html" %}{% endif %}
+  </div>
 </footer>
