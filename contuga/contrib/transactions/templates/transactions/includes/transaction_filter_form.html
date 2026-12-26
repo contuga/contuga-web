@@ -1,6 +1,6 @@
 {% load i18n widget_tweaks %}
 
-<div class="collapse" id="filterFormContainer" data-bs-parent="#actionGroup">
+<div class="collapse{% if filterset.form.errors %} show{% endif %}" id="filterFormContainer" data-bs-parent="#actionGroup">
   <form class="form-panel" id="filterForm" method="GET">
     <div class="row">
       <div class="col-12 col-md-2">
@@ -20,9 +20,6 @@
       </div>
       <div class="col-12 col-md-3">
         {% include 'contuga/forms/field.html' with field=filterset.form.updated_at|attr:'autocomplete:off' %}
-      </div>
-      <div class="col-12 col-md-6"> 
-        {% include 'contuga/forms/field.html' with field=filterset.form.description %}
       </div>
       <div class="col-12 col-md-3">
         {% include 'contuga/forms/field.html' with field=filterset.form.ordering %}

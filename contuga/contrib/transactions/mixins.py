@@ -1,7 +1,5 @@
-import json
 from collections import defaultdict
 
-from contuga import utils
 from contuga.contrib.categories import constants as category_constants
 from contuga.contrib.categories import models as category_models
 
@@ -12,9 +10,7 @@ class BaseTransactionFormViewMixin:
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        context["category_choices"] = json.dumps(
-            self.get_category_choices(self.settings), cls=utils.UUIDEncoder
-        )
+        context["category_choices"] = self.get_category_choices(self.settings)
 
         user_settings = self.settings
         context["receipt_scan_enabled"] = bool(

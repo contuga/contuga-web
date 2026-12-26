@@ -183,10 +183,18 @@ class TransactionFilterTests(TestCase, TestMixin):
         self.assertFalse(filter.form.fields["account"].queryset.exists())
 
     def test_invalid_tags_are_reported_and_not_applied(self):
-        filter = TransactionFilterSet(data={"tags": "[not json"}, request=self.request)
+        for tags in (
+            "[not json",
+            "5",
+            '["food"]',
+            '[{"name": "food"}]',
+            '[{"value": 5}]',
+        ):
+            with self.subTest(tags=tags):
+                filter = TransactionFilterSet(data={"tags": tags}, request=self.request)
 
-        self.assertEqual(filter.form.errors["tags"], ["Invalid tags"])
-        self.assertCountEqual(filter.qs, Transaction.objects.all())
+                self.assertEqual(filter.form.errors["tags"], ["Invalid tags"])
+                self.assertCountEqual(filter.qs, Transaction.objects.all())
 
     def test_malformed_date_ranges_are_reported_and_not_applied(self):
         for field in ("date", "created_at", "updated_at"):

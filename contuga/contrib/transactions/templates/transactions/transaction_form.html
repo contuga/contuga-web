@@ -52,9 +52,10 @@
 
 {% block js %}
   {{ block.super }}
+  {{ category_choices|json_script:"category-choices" }}
   <script type="text/javascript">
     jQuery(function($) {
-      const category_groups = {{ category_choices|safe }};
+      const category_groups = JSON.parse(document.getElementById('category-choices').textContent);
       const $categoryField = $("#id_category");
 
       $("#id_type").on("change", function() {
@@ -66,8 +67,8 @@
             .attr("selected", "")
         )
 
-        const categories = category_groups[$(this).val()];
-        for (category of categories) {
+        const categories = category_groups[$(this).val()] || [];
+        for (const category of categories) {
           $categoryField.append(
             $("<option></option>")
               .text(category.name)
@@ -94,7 +95,7 @@
 
         tagify.loading(true).dropdown.hide.call(tagify)
 
-        fetch(`{% url 'tag-list' %}?name__startswith=${value}`, {signal:controller.signal})
+        fetch(`{% url 'tag-list' %}?name__startswith=${encodeURIComponent(value)}`, {signal:controller.signal})
           .then(RES => RES.json())
           .then(function(response){
             const whitelist = response.results.map(tag => tag.name)

@@ -1,0 +1,12 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "No access" %}{% endblock %}
+
+{% block content %}
+<main class="container">
+  <h1>{% trans "No access" %}</h1>
+  <p class="text-muted">{% trans "You aren't allowed to open this page." %}</p>
+  <a class="btn btn-primary" href="{% url 'pages:redirect' %}">{% trans "Go to the start" %}</a>
+</main>
+{% endblock %}

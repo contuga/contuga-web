@@ -1,3 +1,5 @@
+import json
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -122,3 +124,41 @@ class TransactionViewTests(TestCase, TestMixin):
 
         account_initial = form.initial.get("account")
         self.assertEqual(account_initial, settings.default_account)
+
+    def test_transactions_with_several_matching_tags_are_counted_once(self):
+        self.transaction.tags.set([self.create_tag("food"), self.create_tag("home")])
+        tags = json.dumps([{"value": "food"}, {"value": "home"}])
+
+        response = self.client.get(reverse("transactions:list"), {"tags": tags})
+
+        self.assertEqual(list(response.context["transaction_list"]), [self.transaction])
+        statistics = response.context["filter_statistics"]["currency_statistics"][0]
+        self.assertEqual(statistics["count"], 1)
+        self.assertEqual(
+            statistics["income"] + statistics["expenditure"], self.transaction.amount
+        )
+
+    def test_category_names_cannot_end_the_script(self):
+        self.create_category(name="</script><script>alert(1)</script>")
+
+        response = self.client.get(reverse("transactions:list"))
+
+        self.assertNotContains(response, "<script>alert(1)")
+
+    def test_active_filters_are_counted_and_can_be_cleared(self):
+        url = reverse("transactions:list")
+
+        self.assertNotContains(self.client.get(url), 'id="clearFilters"')
+
+        response = self.client.get(url, {"type": INCOME, "ordering": "date"})
+        self.assertEqual(response.context["panel_filter_count"], 1)
+        self.assertContains(response, 'id="clearFilters"')
+
+    def test_search_without_results(self):
+        response = self.client.get(
+            reverse("transactions:list"), {"description": "nothing like this"}
+        )
+
+        self.assertContains(response, "No transactions match.")
+        self.assertContains(response, 'value="nothing like this"')
+        self.assertContains(response, 'id="clearFilters"')

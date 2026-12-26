@@ -144,12 +144,15 @@ class TransactionFilterForm(forms.Form):
             return []
 
         try:
-            return json.loads(tags)
-        except ValueError:
-            self.add_error(
-                "tags", ValidationError(message=_("Invalid tags"), code="invalid")
-            )
+            values = json.loads(tags)
+            if all(isinstance(tag["value"], str) for tag in values):
+                return values
+        except (ValueError, TypeError, KeyError):
+            pass
 
+        self.add_error(
+            "tags", ValidationError(message=_("Invalid tags"), code="invalid")
+        )
         return tags
 
     def clean_date(self):

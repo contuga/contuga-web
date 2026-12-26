@@ -59,6 +59,26 @@ form > .table {
   position: inherit;
 }
 
+.search-field {
+  position: relative;
+
+  .fa {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    transform: translateY(-50%);
+    color: var(--icon);
+  }
+
+  .form-control {
+    padding-left: 2.1rem;
+  }
+
+  @include media-breakpoint-down(sm) {
+    flex: 1 0 100%;
+  }
+}
+
 .daterangepicker {
   border-radius: $border-radius;
   font-family: inherit;

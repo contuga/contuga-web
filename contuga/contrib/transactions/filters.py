@@ -58,7 +58,7 @@ class TransactionFilterSet(filterset.FilterSet):
     max_amount = filters.NumberFilter(
         field_name="amount", lookup_expr="lte", label=_("Maximum amount")
     )
-    description = filters.CharFilter(lookup_expr="icontains", label=_("Descripton"))
+    description = filters.CharFilter(lookup_expr="icontains", label=_("Description"))
     # Linked from an import's page; not in the filter form.
     import_batch = filters.NumberFilter()
 
@@ -71,9 +71,12 @@ class TransactionFilterSet(filterset.FilterSet):
         if self.form.is_valid():
             tag_values = [tag["value"] for tag in tags]
 
-            queryset = queryset.filter(
+            # A subquery, because joining the tags repeats a transaction for each
+            # tag that matches, and its amount would be added up as often.
+            tagged = Transaction.objects.filter(
                 **{"author": self.request.user, f"{field_name}__name__in": tag_values}
             )
+            queryset = queryset.filter(pk__in=tagged.values("pk"))
 
         return queryset
 

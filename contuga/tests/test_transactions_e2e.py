@@ -3,7 +3,10 @@ from decimal import Decimal
 from django.contrib.staticfiles.testing import LiveServerTestCase
 from django.urls import reverse
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.ui import Select
+from selenium.webdriver.support.wait import WebDriverWait
 
 from contuga.contrib.categories import constants as category_constants
 from contuga.contrib.categories.models import Category
@@ -507,3 +510,31 @@ class SeleniumTestCase(
 
         with self.assertRaises(Transaction.DoesNotExist):
             Transaction.objects.get(pk=transaction.pk)
+
+    def test_search_keeps_the_other_filters(self):
+        self.create_expenditure(description="Farmers market")
+        self.create_expenditure(description="Fuel")
+        self.create_income(description="Market refund")
+
+        self.selenium.get(self.live_server_url)
+        self.login()
+        url = f"{self.live_server_url}{reverse('transactions:list')}"
+        self.selenium.get(f"{url}?type={transaction_constants.EXPENDITURE}")
+
+        search = self.selenium.find_element(By.CSS_SELECTOR, "input[type=search]")
+        search.send_keys("market", Keys.ENTER)
+        WebDriverWait(self.selenium, 5).until(
+            expected_conditions.url_contains("description=market")
+        )
+
+        self.assertIn(
+            f"type={transaction_constants.EXPENDITURE}", self.selenium.current_url
+        )
+        rows = self.selenium.find_elements(By.CSS_SELECTOR, "#transactions tbody tr")
+        self.assertEqual(len(rows), 1)
+        self.assertIn("Farmers market", rows[0].text)
+
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(By.ID, "clearFilters")
+        )
+        self.assertEqual(self.selenium.current_url, url)

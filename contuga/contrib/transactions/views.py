@@ -95,6 +95,11 @@ class TransactionListView(
         initial = self.get_create_form_initial()
         form = forms.TransactionForm(user=self.request.user, initial=initial)
         context["create_form"] = form
+        context["panel_filter_count"] = sum(
+            bool(self.request.GET.get(name))
+            for name in self.filterset.form.fields
+            if name not in ("description", "ordering")
+        )
 
         # context["object_list"] cannot be used due to the pagination which makes
         # the use of order_by impossible. Cannot reorder a query once a slice has been taken.

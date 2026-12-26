@@ -4519,10 +4519,6 @@ msgstr "Минимална сума"
 msgid "Maximum amount"
 msgstr "Максимална сума"
 
-#: contuga/contrib/transactions/filters.py:61
-msgid "Descripton"
-msgstr "Описание"
-
 #: contuga/contrib/transactions/forms.py:107
 #: contuga/contrib/transactions/forms.py:150
 msgid "Invalid tags"
@@ -5141,3 +5137,24 @@ msgstr "Светъл"
 #: contuga/templates/base/includes/theme_switch.html
 msgid "Dark"
 msgstr "Тъмен"
+
+msgid "Search descriptions"
+msgstr "Търсене в описанията"
+
+msgid "Clear filters"
+msgstr "Изчистване на филтрите"
+
+msgid "Page not found"
+msgstr "Страницата не е намерена"
+
+msgid "The address may be wrong, or what was here has been deleted."
+msgstr "Адресът може да е грешен или това, което е било тук, да е изтрито."
+
+msgid "No access"
+msgstr "Нямате достъп"
+
+msgid "You aren't allowed to open this page."
+msgstr "Нямате право да отворите тази страница."
+
+msgid "Go to the start"
+msgstr "Към началото"

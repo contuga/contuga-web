@@ -9,8 +9,17 @@
     <div class="page-header">
       <h1>{% trans "Transactions" %}</h1>
       <div class="page-actions">
+        {# Part of the filter form, so a search keeps the other filters. #}
+        <div class="search-field">
+          <i class="fa fa-search"></i>
+          <input type="search" class="form-control" form="filterForm" name="description" value="{{ filterset.form.description.value|default:'' }}" placeholder="{% trans 'Search descriptions' %}" aria-label="{% trans 'Search descriptions' %}">
+        </div>
+        {% if request.GET.description or panel_filter_count %}
+          <a class="btn btn-link" id="clearFilters" href="{% url 'transactions:list' %}">{% trans "Clear filters" %}</a>
+        {% endif %}
         <button class="btn btn-quiet" type="button" data-bs-toggle="collapse" data-bs-target="#filterFormContainer" aria-expanded="false" aria-controls="filterFormContainer">
           <i class="fa fa-filter"></i> {% trans "Filters" %}
+          {% if panel_filter_count %}<span class="badge text-bg-primary" id="filterCount">{{ panel_filter_count }}</span>{% endif %}
         </button>
         <div class="dropdown">
           <button class="btn btn-quiet dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">{% trans "More" %}</button>
@@ -36,7 +45,7 @@
       {% include "base/includes/pagination.html" %}
     {% endif %}
   {% else %}
-    <div class="empty-state">{% trans "No transactions" %}</div>
+    <div class="empty-state">{% if request.GET.description or panel_filter_count %}{% trans "No transactions match." %}{% else %}{% trans "No transactions" %}{% endif %}</div>
   {% endif %}
 
   {% include "transactions/includes/transaction_filter_statistics.html" %}
@@ -45,6 +54,7 @@
 
 {% block js %}
   {{ block.super }}
+  {{ category_choices|json_script:"category-choices" }}
   <script type="text/javascript">
     jQuery(function($) {
       const today = moment();
@@ -111,7 +121,8 @@
       $('#filterForm [name=updated_at]').daterangepicker(dateRangePickerConfig);
 
       $("#filterForm").on('submit', function(event){
-        $(this).find(":input").filter(function() {
+        // With the search field, which is outside the form.
+        $(this.elements).filter(function() {
           return !this.value;
         }).attr("disabled", "disabled");
 
@@ -120,7 +131,7 @@
     });
 
     jQuery(function($) {
-      const category_groups = {{ category_choices|safe }};
+      const category_groups = JSON.parse(document.getElementById('category-choices').textContent);
       const $categoryField = $("#createForm [name=category]");
 
       $("#createForm [name=type]").on("change", function() {
@@ -132,8 +143,8 @@
             .attr("selected", "")
         )
 
-        const categories = category_groups[$(this).val()];
-        for (category of categories) {
+        const categories = category_groups[$(this).val()] || [];
+        for (const category of categories) {
           $categoryField.append(
             $("<option></option>")
               .text(category.name)
@@ -167,7 +178,7 @@
 
           tagify.loading(true).dropdown.hide.call(tagify)
 
-          fetch(`{% url 'tag-list' %}?name__startswith=${value}`, { signal:controller.signal })
+          fetch(`{% url 'tag-list' %}?name__startswith=${encodeURIComponent(value)}`, { signal:controller.signal })
             .then(response => response.json())
             .then(function(data){
               const whitelist = data.results.map(tag => tag.name)
