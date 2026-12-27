@@ -84,6 +84,37 @@ form > .table {
   }
 }
 
+.currency-picker {
+  .dropdown-menu {
+    width: 100%;
+    min-width: 17rem;
+  }
+
+  .currency-options {
+    max-height: 18rem;
+    overflow-y: auto;
+  }
+
+  .form-check {
+    margin: 0;
+    padding: 0 1rem 0 2.5rem;
+
+    &:hover {
+      background: var(--hover);
+    }
+
+    // The whole row is the target.
+    label {
+      display: block;
+      padding: 0.3rem 0;
+    }
+
+    .form-check-input {
+      margin-top: 0.5rem;
+    }
+  }
+}
+
 .daterangepicker {
   border-radius: $border-radius;
   font-family: inherit;

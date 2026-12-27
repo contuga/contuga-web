@@ -1,0 +1,28 @@
+{% load i18n %}
+<div class="form-group">
+  <label id="currenciesLabel" for="currenciesToggle"{% if form.currencies.errors %} class="text-danger"{% endif %}>{{ form.currencies.label }} &#42;</label>
+  <div class="dropdown currency-picker" id="currencyPicker">
+    <button type="button" class="form-select text-start" id="currenciesToggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-labelledby="currenciesLabel currenciesSelected">
+      <span class="dropdown-toggle-text d-block text-truncate" id="currenciesSelected">{% trans "Choose currencies" %}</span>
+    </button>
+    <div class="dropdown-menu">
+      <div class="px-3 py-2">
+        <input type="search" class="form-control" placeholder="{% trans "Search" %}" aria-label="{% trans "Search" %}" autocomplete="off">
+      </div>
+      <div class="currency-options">
+        {% if form.own_checkboxes %}
+          {% trans "Your currencies" as own_title %}
+          {% include "currencies/includes/currency_checkboxes.html" with title=own_title checkboxes=form.own_checkboxes %}
+        {% endif %}
+        {% if form.other_checkboxes %}
+          {% trans "Other currencies" as other_title %}
+          {% include "currencies/includes/currency_checkboxes.html" with title=other_title checkboxes=form.other_checkboxes %}
+        {% endif %}
+        <p class="no-matches text-muted px-3 mb-2" hidden>{% trans "No matches" %}</p>
+      </div>
+    </div>
+  </div>
+  {% for error in form.currencies.errors %}
+    <small class="d-block text-danger">{{ error }}</small>
+  {% endfor %}
+</div>

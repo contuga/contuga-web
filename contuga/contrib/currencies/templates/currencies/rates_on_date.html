@@ -1,0 +1,90 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Rates on a date" %}{% endblock %}
+
+{% block content %}
+<main class="container list-page">
+  <div class="page-header">
+    <h1>{% trans "Rates on a date" %}</h1>
+    <div class="page-actions">
+      <a class="btn btn-quiet" href="{% url 'currencies:rate-chart' %}">
+        <i class="fa fa-line-chart"></i> {% trans "Rate changes" %}
+      </a>
+      <a class="btn btn-quiet" href="{% url 'currencies:rates' %}">
+        <i class="fa fa-list"></i> {% trans "All rates" %}
+      </a>
+    </div>
+  </div>
+
+  {% if not has_currencies %}
+    {% include "currencies/includes/too_few_currencies.html" %}
+  {% else %}
+    <div class="form-panel">
+      <form method="GET" id="ratesOnDateForm">
+        <div class="row">
+          <div class="col-6 col-md-3">
+            {% include 'contuga/forms/field.html' with field=form.date %}
+          </div>
+          <div class="col-6 col-md-3">
+            {% include 'contuga/forms/field.html' with field=form.base_currency %}
+          </div>
+          <div class="col-12 col-md-3 d-flex align-items-end mb-3">
+            <button type="submit" class="btn btn-primary">{% trans "Apply" %}</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    {% if base_currency %}
+      <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-3">
+        <p class="text-muted mb-0">
+          {% trans "The latest rate on or before the date. Rates between two other currencies are calculated through the euro." %}
+        </p>
+          <form method="POST" action="{% url 'currencies:rate-fetch' %}" id="fetchDateForm">
+            {% csrf_token %}
+            <input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">
+            <input type="hidden" name="base_currency" value="{{ base_currency.pk }}">
+            <button type="submit" class="btn btn-quiet">
+              <i class="fa fa-refresh"></i>
+              {% blocktrans with date=date|date:"SHORT_DATE_FORMAT" %}Get the rates for {{ date }} from BNB{% endblocktrans %}
+            </button>
+          </form>
+      </div>
+
+      {% if rows %}
+        <div class="table-responsive">
+          <table class="table table-hover" id="ratesOnDate">
+            <thead>
+              <tr>
+                <th scope="col">{% trans "Currency" %}</th>
+                <th scope="col" class="text-end">{% trans "Rate" %}</th>
+                <th scope="col" class="text-end">{% trans "The other way round" %}</th>
+                <th scope="col" class="text-end">{% trans "Rate from" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  <td>{{ row.currency.name }}</td>
+                  <td class="text-end">1 {{ row.currency.representation }} = {{ row.rate }} {{ base_currency.representation }}</td>
+                  <td class="text-end">1 {{ base_currency.representation }} = {{ row.inverse }} {{ row.currency.representation }}</td>
+                  <td class="text-end text-nowrap">{{ row.date|date:"SHORT_DATE_FORMAT" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">{% trans "No exchange rates on or before this date." %}</div>
+      {% endif %}
+      {% if rows and missing %}
+        <p class="small text-muted" id="missingRates">
+          {% trans "Without a rate on or before this date:" %}
+          {% for currency in missing %}{{ currency.representation }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+        </p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+</main>
+{% endblock %}

@@ -8,7 +8,6 @@ from django.urls import reverse
 from django.utils import translation
 
 from contuga.contrib.budgets.models import Budget
-from contuga.contrib.currencies.models import ExchangeRate
 from contuga.mixins import TestMixin
 
 from ..summary import build_summary
@@ -66,9 +65,7 @@ class DashboardTestCase(TestCase, TestMixin):
         self.user.settings.save()
         dollar = self.create_currency(name="US Dollar", code="USD")
         dollars = self.create_account(name="Dollars", currency=dollar)
-        ExchangeRate.objects.create(
-            author=self.user, from_currency=dollar, to_currency=self.euro, rate=2
-        )
+        self.create_exchange_rate(from_currency=dollar, to_currency=self.euro, rate=2)
         self.create_income(amount=Decimal("100"), date=date(2026, 8, 1))
         self.create_income(
             amount=Decimal("10"), account=dollars, date=date(2026, 12, 1)
@@ -166,7 +163,7 @@ class DashboardTestCase(TestCase, TestMixin):
         # for the trend; budgets; recurring payments; recent transactions;
         # goals; for the forecast, accounts, first dates and spending; holdings for
         # both balances.
-        with self.assertNumQueries(15):
+        with self.assertNumQueries(16):
             build_summary(self.user)
 
     def test_in_bulgarian(self, _):

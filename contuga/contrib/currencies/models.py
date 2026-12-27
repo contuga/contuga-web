@@ -2,13 +2,13 @@ import uuid
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.core import validators
 from django.db import models
 from django.urls import reverse
-from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from contuga.models import TimestampModel
+
+from .names import CURRENCY_NAMES
 
 UserModel = get_user_model()
 
@@ -38,52 +38,45 @@ class Currency(TimestampModel):
         return self.code or self.name
 
 
-class ExchangeRate(TimestampModel):
-    uuid = models.UUIDField(default=uuid.uuid4, primary_key=True)
-    author = models.ForeignKey(
-        UserModel, related_name="exchange_rates", on_delete=models.CASCADE
-    )
-    from_currency = models.ForeignKey(
-        Currency,
-        related_name="rates_from",
-        on_delete=models.CASCADE,
-        verbose_name=_("From"),
-    )
-    to_currency = models.ForeignKey(
-        Currency,
-        related_name="rates_to",
-        on_delete=models.CASCADE,
-        verbose_name=_("To"),
-    )
+def round_rate(rate):
+    """Six significant digits, however weak the currency: 0.921999 for USD in
+    EUR, 0.0000501127 for IDR."""
+    places = max(0, 5 - rate.adjusted())
+    rounded = Decimal(format(rate, f".{places}f"))
+    # normalize() would drop the zeros of a whole number: 1E+2.
+    return Decimal(format(rounded.normalize(), "f")) if places else rounded
+
+
+class ExchangeRate(models.Model):
+    """What a currency was worth in euro on a day, according to BNB. There is
+    one copy for all users, so it has an ISO code instead of a Currency."""
+
+    code = models.CharField(_("ISO code"), max_length=3)
+    date = models.DateField(_("Date"))
     rate = models.DecimalField(
         _("Rate"),
-        # Ten decimals keep weak currencies precise: 1 IDR = 0.0000501127 EUR.
-        max_digits=20,
-        decimal_places=10,
-        validators=[validators.MinValueValidator(Decimal("0.0000000001"))],
-        help_text=_("How much one unit of the first currency is worth in the second."),
+        max_digits=24,
+        decimal_places=14,
+        help_text=_("How much one unit is worth in euro."),
     )
-    date = models.DateField(_("Date"), default=timezone.localdate)
 
     class Meta:
-        ordering = ["-date", "from_currency__name", "to_currency__name"]
+        ordering = ["-date", "code"]
         verbose_name = _("Exchange rate")
         verbose_name_plural = _("Exchange rates")
         constraints = [
             models.UniqueConstraint(
-                fields=["from_currency", "to_currency", "date"],
-                name="unique_exchange_rate_per_day",
-            ),
-            models.CheckConstraint(
-                condition=~models.Q(from_currency=models.F("to_currency")),
-                name="exchange_rate_between_different_currencies",
+                fields=["code", "date"], name="unique_exchange_rate_per_day"
             ),
         ]
 
     def __str__(self):
-        return f"1 {self.from_currency} = {self.display_rate} {self.to_currency}"
+        return f"1 {self.code} = {self.display_rate} EUR"
+
+    @property
+    def name(self):
+        return CURRENCY_NAMES.get(self.code, self.code)
 
     @property
     def display_rate(self):
-        """The rate without trailing zeros: 0.5 rather than 0.5000000000."""
-        return format(self.rate.normalize(), "f")
+        return format(round_rate(self.rate), "f")

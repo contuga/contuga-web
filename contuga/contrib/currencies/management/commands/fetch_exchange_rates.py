@@ -13,7 +13,7 @@ PAUSE_SECONDS = 1
 class Command(BaseCommand):
     help = (
         "Fetch the exchange rates published by the Bulgarian National Bank and "
-        "save them for every user with a base currency."
+        "save them for all users."
     )
 
     def add_arguments(self, parser):
@@ -91,17 +91,7 @@ class Command(BaseCommand):
             )
             return
 
-        result = bnb.store(published)
-
-        for currency, rate in result.too_small:
-            self.stdout.write(
-                self.style.WARNING(
-                    f"Skipped {currency.code} for {currency.author}: the rate "
-                    f"{rate} rounds to zero."
-                )
-            )
+        count = bnb.store(published)
         self.stdout.write(
-            self.style.SUCCESS(
-                f"Saved {len(result.created)} exchange rates for {published.date}."
-            )
+            self.style.SUCCESS(f"Saved {count} exchange rates for {published.date}.")
         )

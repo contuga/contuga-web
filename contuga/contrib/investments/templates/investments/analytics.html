@@ -77,7 +77,7 @@
             <div class="col-12">
               <p class="small text-muted" id="missingRates">
                 {% url 'currencies:rates' as rates_url %}
-                {% blocktrans with codes=missing|join:", " %}Amounts in {{ codes }} are left out: add their <a href="{{ rates_url }}">exchange rates</a>.{% endblocktrans %}
+                {% blocktrans with codes=missing|join:", " %}Amounts in {{ codes }} are left out, because they have no <a href="{{ rates_url }}">exchange rate</a>.{% endblocktrans %}
               </p>
             </div>
           </div>

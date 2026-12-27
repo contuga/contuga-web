@@ -128,13 +128,7 @@ class AdminTestCase(TestCase, TestMixin):
         Goal.objects.create(
             author=self.user, name="Holiday", account=self.account, amount=1000
         )
-        ExchangeRate.objects.create(
-            author=self.user,
-            from_currency=self.currency,
-            to_currency=self.create_currency(name="Euro", code="EUR"),
-            rate=2,
-            date=date(2026, 1, 1),
-        )
+        ExchangeRate.objects.create(code="USD", rate=1, date=date(2026, 1, 1))
         Notification.objects.create(user=self.user, kind=BUDGET_OVER, key="key")
         Page.objects.create(
             type=HOME_TYPE, title="Welcome", slug="welcome", background="a.png"

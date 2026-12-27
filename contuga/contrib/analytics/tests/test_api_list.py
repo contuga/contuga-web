@@ -9,7 +9,6 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient, APITestCase
 
 from contuga.contrib.budgets.models import Budget
-from contuga.contrib.currencies.models import ExchangeRate
 from contuga.mixins import TestMixin
 
 from .. import constants, utils
@@ -835,8 +834,7 @@ class AnalyticsAPITestCase(APITestCase, TestMixin):
         euro_account = self.create_account(name="Euro", currency=euro)
         self.user.settings.base_currency = euro
         self.user.settings.save()
-        ExchangeRate.objects.create(
-            author=self.user,
+        self.create_exchange_rate(
             from_currency=euro,
             to_currency=self.currency,
             rate=Decimal("2"),

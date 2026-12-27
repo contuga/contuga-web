@@ -5,7 +5,6 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from contuga.contrib.currencies.models import ExchangeRate
 from contuga.mixins import TestMixin
 
 from .. import constants, services
@@ -73,8 +72,7 @@ class PortfolioDetailTestCase(ViewTestCase):
 
     def test_holdings_with_their_share_in_the_portfolios_currency(self):
         dollar = self.create_currency(name="Dollar", code="USD")
-        ExchangeRate.objects.create(
-            author=self.user,
+        self.create_exchange_rate(
             from_currency=dollar,
             to_currency=self.currency,
             rate=Decimal("0.5"),

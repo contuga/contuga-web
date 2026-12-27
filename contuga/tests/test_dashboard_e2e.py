@@ -8,7 +8,6 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 
 from contuga.contrib.budgets.models import Budget
-from contuga.contrib.currencies.models import ExchangeRate
 from contuga.mixins import TestMixin
 from contuga.tests.mixins.e2e_test_mixin import (
     EndToEndTestMixin,
@@ -33,8 +32,7 @@ class DashboardTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         dollar = self.create_currency(name="US Dollar", code="USD")
         self.user.settings.base_currency = euro
         self.user.settings.save()
-        ExchangeRate.objects.create(
-            author=self.user,
+        self.create_exchange_rate(
             from_currency=dollar,
             to_currency=euro,
             rate=Decimal("0.9"),

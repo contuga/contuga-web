@@ -12,7 +12,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ("currencies", "0004_exchange_rate_precision"),
+        ("currencies", "0003_exchangerate"),
         ("tags", "0001_initial"),
         # Only needs the model, so going back in transactions' history
         # doesn't take these tables with it.

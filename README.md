@@ -99,7 +99,8 @@ Single transactions and their descriptions are never sent for either.
 ### Currencies and exchange rates
 
 - Each user has their own currencies, and can choose a base currency that totals and net worth are converted into.
-- Exchange rates are entered by hand or fetched from the Bulgarian National Bank, also for past dates.
+- Exchange rates come only from the Bulgarian National Bank, also for past dates. All users share one copy, which they can see but not add to, edit or delete.
+- Fetching saves every currency BNB lists. The rates on any date can be seen against any of them, and a chart compares how up to eight currencies changed against another one over a period. Rates between two currencies other than the euro are calculated through it.
 
 ### Investments
 
@@ -135,7 +136,7 @@ A notice appears under the bell when a budget is nearly spent or over, and in th
 
 ### REST API
 
-The API covers transactions, accounts, categories, category rules, tags, currencies, exchange rates, budgets, imports, statistics, settings and AI credentials, and gives read-only access to investments. Its paths start with the language, such as `/en/api/`:
+The API covers transactions, accounts, categories, category rules, tags, currencies, budgets, imports, statistics, settings and AI credentials, and gives read-only access to exchange rates and investments. Its paths start with the language, such as `/en/api/`:
 
 - `/en/api/docs/` has interactive documentation, and `/en/api/schema/` the OpenAPI schema.
 - `POST /en/api/users/` with `email` and `password` registers an account. It can be used once the link sent to the email is opened and confirmed. Each IP address can try 10 times an hour.
@@ -203,7 +204,7 @@ Schedule these with cron in production, for example:
 15 7 * * * cd /path/to/contuga-web && DJANGO_ENV=production SITE_URL=https://your.domain poetry run ./manage.py send_reminders
 ```
 
-- `fetch_exchange_rates` saves the Bulgarian National Bank's rates for every user with a base currency. BNB publishes them on working days, around 15:00 Sofia time. For past rates, use `--date 2026-12-08`, or `--from 2026-01-01 --to 2026-12-08`, so that net worth over time is converted with each month's own rate. Weekends are skipped, and the command pauses a second between days.
+- `fetch_exchange_rates` saves the Bulgarian National Bank's rates, once for all users. BNB publishes them on working days, around 15:00 Sofia time. For past rates, use `--date 2026-12-08`, or `--from 2026-01-01 --to 2026-12-08`, so that net worth over time is converted with each month's own rate. Weekends are skipped, and the command pauses a second between days.
 - `sync_trading212` and `sync_etoro` sync every connection, best after the US market closes. Trading 212 has no value history, so its chart of the value over time starts with the first sync. The commands wait out the brokers' rate limits, so a first sync of a long history takes a few minutes.
 - `send_reminders` creates the notices, emails them to users who opted in, and deletes unfinished statement imports. It refuses to run in production without `SITE_URL`.
 

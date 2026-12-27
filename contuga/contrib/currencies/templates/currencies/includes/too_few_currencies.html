@@ -1,0 +1,5 @@
+{% load i18n %}
+<div class="empty-state">
+  {% trans "Add at least two currencies to compare them." %}
+  <a href="{% url 'currencies:list' %}">{% trans "Currencies" %}</a>
+</div>

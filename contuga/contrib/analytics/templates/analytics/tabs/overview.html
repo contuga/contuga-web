@@ -25,7 +25,7 @@
           <i class="fa fa-exclamation-triangle"></i>
           {% trans "Left out, because they have no exchange rate:" %}
           {% for currency in overview.converted.missing_rates %}{{ currency.code|default:currency.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.
-          <a href="{% url 'currencies:rate-create' %}">{% trans "Add exchange rate" %}</a>
+          <a href="{% url 'currencies:rates' %}">{% trans "Exchange rates" %}</a>
         </div>
       {% endif %}
     </div>

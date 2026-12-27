@@ -1799,12 +1799,8 @@ msgstr ""
 "посока."
 
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:29
-msgid ""
-"Update from BNB adds today's rates from the Bulgarian National Bank for your"
-" currencies."
-msgstr ""
-"„Обновяване от БНБ“ добавя днешните курсове на Българската народна банка за "
-"вашите валути."
+msgid "The rates come from the Bulgarian National Bank and are the same for everyone. Statistics use the latest one on or before the end of each period to convert your currencies into your base currency."
+msgstr "Курсовете са от Българската народна банка и са еднакви за всички. Статистиките използват последния курс към края на всеки период или преди него, за да превърнат вашите валути в основната."
 
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:32
 #: contuga/contrib/currencies/views.py:130
@@ -3013,11 +3009,11 @@ msgstr ""
 #: contuga/contrib/investments/templates/investments/analytics.html:86
 #, python-format
 msgid ""
-"Amounts in %(codes)s are left out: add their <a "
-"href=\"%(rates_url)s\">exchange rates</a>."
+"Amounts in %(codes)s are left out, because they have no <a "
+"href=\"%(rates_url)s\">exchange rate</a>."
 msgstr ""
-"Сумите в %(codes)s са пропуснати: добавете <a "
-"href=\"%(rates_url)s\">валутните им курсове</a>."
+"Сумите в %(codes)s са пропуснати, защото нямат <a "
+"href=\"%(rates_url)s\">обменен курс</a>."
 
 #: contuga/contrib/investments/templates/investments/analytics.html:191
 #: contuga/contrib/investments/templates/investments/analytics/trades.html:6
@@ -5264,3 +5260,214 @@ msgstr[0] ""
 "Категорията не е за вида на %(count)d трансакция, която запази своята."
 msgstr[1] ""
 "Категорията не е за вида на %(count)d трансакции, които запазиха своите."
+
+msgid "The date cannot be in the future."
+msgstr "Датата не може да бъде в бъдещето."
+
+msgid "Choose at least one currency."
+msgstr "Изберете поне една валута."
+
+msgid "Choose a currency other than the base one."
+msgstr "Изберете валута, различна от основната."
+
+#, python-format
+msgid "Choose up to %(count)d currencies."
+msgstr "Изберете до %(count)d валути."
+
+msgid "Choose a valid date and base currency."
+msgstr "Изберете валидна дата и основна валута."
+
+#, python-format
+msgid "The Bulgarian National Bank has no rates for %(date)s. It doesn't publish on weekends and holidays."
+msgstr "Българската народна банка няма курсове за %(date)s. Тя не публикува през почивните и празничните дни."
+
+msgid "Rates on a date"
+msgstr "Курсове към дата"
+
+msgid "Rate changes"
+msgstr "Промени в курсовете"
+
+msgid "All rates"
+msgstr "Всички курсове"
+
+msgid "The latest rate on or before the date. Rates between two other currencies are calculated through the euro."
+msgstr "Последният курс към датата или преди нея. Курсовете между две други валути се изчисляват чрез еврото."
+
+#, python-format
+msgid "Get the rates for %(date)s from BNB"
+msgstr "Вземане на курсовете за %(date)s от БНБ"
+
+msgid "The other way round"
+msgstr "В обратната посока"
+
+msgid "Rate from"
+msgstr "Курс от"
+
+msgid "No exchange rates on or before this date."
+msgstr "Няма обменни курсове към тази дата или преди нея."
+
+msgid "Without a rate on or before this date:"
+msgstr "Без курс към тази дата или преди нея:"
+
+msgid "Add at least two currencies to compare them."
+msgstr "Добавете поне две валути, за да ги сравните."
+
+#, python-format
+msgid "1 %(currency)s in %(base)s"
+msgstr "1 %(currency)s в %(base)s"
+
+#, python-format
+msgid "Change against %(base)s, in %%"
+msgstr "Промяна спрямо %(base)s, в %%"
+
+msgid "Since each currency's first rate in the period. Up means the currency got more expensive."
+msgstr "Спрямо първия курс на всяка валута за периода. Нагоре означава, че валутата е поскъпнала."
+
+msgid "There is only one rate in this period, so there is no change to draw."
+msgstr "В този период има само по един курс, затова няма промяна за показване."
+
+msgid "First rate"
+msgstr "Първи курс"
+
+msgid "Last rate"
+msgstr "Последен курс"
+
+msgid "Lowest"
+msgstr "Най-нисък"
+
+msgid "Highest"
+msgstr "Най-висок"
+
+#, python-format
+msgid "Rates in %(base)s. Rates between two other currencies are calculated through the euro."
+msgstr "Курсове в %(base)s. Курсовете между две други валути се изчисляват чрез еврото."
+
+msgid "Without rates in this period:"
+msgstr "Без курсове в този период:"
+
+msgid "No exchange rates in this period."
+msgstr "Няма обменни курсове в този период."
+
+msgctxt "noun"
+msgid "Change"
+msgstr "Промяна"
+
+msgid "Australian dollar"
+msgstr "Австралийски долар"
+
+msgid "Bulgarian lev"
+msgstr "Български лев"
+
+msgid "Brazilian real"
+msgstr "Бразилски реал"
+
+msgid "Canadian dollar"
+msgstr "Канадски долар"
+
+msgid "Swiss franc"
+msgstr "Швейцарски франк"
+
+msgid "Chinese yuan"
+msgstr "Китайски юан"
+
+msgid "Czech koruna"
+msgstr "Чешка крона"
+
+msgid "Danish krone"
+msgstr "Датска крона"
+
+msgid "Euro"
+msgstr "Евро"
+
+msgid "British pound"
+msgstr "Британска лира"
+
+msgid "Hong Kong dollar"
+msgstr "Хонконгски долар"
+
+msgid "Croatian kuna"
+msgstr "Хърватска куна"
+
+msgid "Hungarian forint"
+msgstr "Унгарски форинт"
+
+msgid "Indonesian rupiah"
+msgstr "Индонезийска рупия"
+
+msgid "Israeli shekel"
+msgstr "Израелски шекел"
+
+msgid "Indian rupee"
+msgstr "Индийска рупия"
+
+msgid "Icelandic krona"
+msgstr "Исландска крона"
+
+msgid "Japanese yen"
+msgstr "Японска йена"
+
+msgid "South Korean won"
+msgstr "Южнокорейски вон"
+
+msgid "Mexican peso"
+msgstr "Мексиканско песо"
+
+msgid "Malaysian ringgit"
+msgstr "Малайзийски рингит"
+
+msgid "Norwegian krone"
+msgstr "Норвежка крона"
+
+msgid "New Zealand dollar"
+msgstr "Новозеландски долар"
+
+msgid "Philippine peso"
+msgstr "Филипинско песо"
+
+msgid "Polish zloty"
+msgstr "Полска злота"
+
+msgid "Romanian leu"
+msgstr "Румънска лея"
+
+msgid "Russian rouble"
+msgstr "Руска рубла"
+
+msgid "Swedish krona"
+msgstr "Шведска крона"
+
+msgid "Singapore dollar"
+msgstr "Сингапурски долар"
+
+msgid "Thai baht"
+msgstr "Тайландски бат"
+
+msgid "Turkish lira"
+msgstr "Турска лира"
+
+msgid "US dollar"
+msgstr "Щатски долар"
+
+msgid "Gold (troy ounce)"
+msgstr "Злато (тройунция)"
+
+msgid "South African rand"
+msgstr "Южноафрикански ранд"
+
+msgid "Your currencies"
+msgstr "Вашите валути"
+
+msgid "Other currencies"
+msgstr "Други валути"
+
+msgid "How much one unit is worth in euro."
+msgstr "Колко струва една единица в евро."
+
+msgid "Search"
+msgstr "Търсене"
+
+msgid "No matches"
+msgstr "Няма съвпадения"
+
+msgid "Choose currencies"
+msgstr "Изберете валути"

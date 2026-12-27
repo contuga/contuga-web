@@ -1,13 +1,17 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.staticfiles.testing import LiveServerTestCase
 from django.urls import reverse
+from django.utils import timezone
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.wait import WebDriverWait
 
 from contuga.contrib.budgets.models import Budget
 from contuga.contrib.categories.models import CategoryRule
+from contuga.contrib.currencies.models import ExchangeRate
+from contuga.contrib.currencies.names import CURRENCY_NAMES
 from contuga.mixins import TestMixin
 from contuga.tests.mixins.e2e_test_mixin import (
     EndToEndTestMixin,
@@ -39,6 +43,14 @@ class PhoneLayoutTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.currency = self.create_currency(name="Euro", code="EUR")
         self.user.settings.base_currency = self.currency
         self.user.settings.save()
+        self.create_currency(name="US Dollar", code="USD")
+        for code in CURRENCY_NAMES:
+            for days_ago in (30, 0):
+                ExchangeRate.objects.create(
+                    code=code,
+                    rate=1,
+                    date=timezone.localdate() - timedelta(days=days_ago),
+                )
         account = self.create_account(name="Everyday wallet", currency=self.currency)
         category = self.create_category(
             name="Groceries and household", author=self.user
@@ -87,7 +99,10 @@ class PhoneLayoutTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
             reverse("goals:list"),
             reverse("goals:create"),
             reverse("currencies:rates"),
-            reverse("currencies:rate-create"),
+            reverse("currencies:rates-on-date"),
+            reverse("currencies:rate-chart"),
+            f"{reverse('currencies:rate-chart')}?base_currency=JPY&currencies=CHF"
+            "&start_date=2026-01-01&end_date=2026-01-31",
             reverse("settings:detail"),
             reverse("categories:rules"),
             reverse("categories:rule-create"),

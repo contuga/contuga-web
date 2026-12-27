@@ -13,6 +13,6 @@ class CurrencyAdmin(admin.ModelAdmin):
 
 @admin.register(models.ExchangeRate)
 class ExchangeRateAdmin(admin.ModelAdmin):
-    list_filter = ("author", "date")
-    list_display = ("from_currency", "to_currency", "rate", "date", "author")
+    list_filter = ("date", "code")
+    list_display = ("code", "rate", "date")
     list_per_page = 15

@@ -3,7 +3,6 @@ from decimal import Decimal
 
 from django.test import TestCase
 
-from contuga.contrib.currencies.models import ExchangeRate
 from contuga.mixins import TestMixin
 
 from .. import constants
@@ -25,8 +24,7 @@ class ConvertedOverviewTestCase(TestCase, TestMixin):
         self.user.settings.save()
 
     def rate(self, from_currency, to_currency, rate, day=date(2025, 12, 1)):
-        ExchangeRate.objects.create(
-            author=self.user,
+        self.create_exchange_rate(
             from_currency=from_currency,
             to_currency=to_currency,
             rate=Decimal(rate),
@@ -55,7 +53,7 @@ class ConvertedOverviewTestCase(TestCase, TestMixin):
         )
 
         # One more for the portfolios' holdings.
-        with self.assertNumQueries(9):
+        with self.assertNumQueries(10):
             converted = self.converted()
 
         self.assertEqual(

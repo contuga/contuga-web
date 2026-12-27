@@ -4,7 +4,6 @@ from decimal import Decimal
 from django.test import TestCase
 from django.urls import reverse
 
-from contuga.contrib.currencies.models import ExchangeRate
 from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
 from contuga.mixins import TestMixin
 
@@ -80,8 +79,7 @@ class ServiceTestCase(ManualTestCase):
 
     def test_holdings_in_another_currency_are_converted(self):
         dollar = self.create_currency(name="Dollar", code="USD")
-        ExchangeRate.objects.create(
-            author=self.user,
+        self.create_exchange_rate(
             from_currency=dollar,
             to_currency=self.currency,
             rate=Decimal("0.5"),

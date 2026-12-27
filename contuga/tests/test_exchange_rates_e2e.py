@@ -1,13 +1,13 @@
+from datetime import date
 from decimal import Decimal
 from unittest import mock
 
 from django.contrib.staticfiles.testing import LiveServerTestCase
 from django.urls import reverse
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import Select
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.wait import WebDriverWait
 
-from contuga.contrib.currencies.models import ExchangeRate
 from contuga.contrib.currencies.tests.test_bnb import EURO_CSV
 from contuga.mixins import TestMixin
 from contuga.tests.mixins.e2e_test_mixin import (
@@ -41,7 +41,7 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.user.settings.base_currency = self.euro
         self.user.settings.save()
 
-    def test_add_a_rate_and_see_totals_across_currencies(self):
+    def test_a_rate_gives_totals_across_currencies(self):
         euro_account = self.create_account(name="Euro", currency=self.euro)
         dollar_account = self.create_account(name="Dollar", currency=self.dollar)
         self.create_income(amount=Decimal("1000"), account=euro_account)
@@ -54,22 +54,14 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         self.assertIn("USD", warning.text)
 
         self.click_and_wait_for_next_page(
-            warning.find_element(By.LINK_TEXT, "Add exchange rate")
+            warning.find_element(By.LINK_TEXT, "Exchange rates")
         )
-        Select(
-            self.selenium.find_element(By.NAME, "from_currency")
-        ).select_by_visible_text(str(self.dollar))
-        Select(
-            self.selenium.find_element(By.NAME, "to_currency")
-        ).select_by_visible_text(str(self.euro))
-        self.selenium.find_element(By.NAME, "rate").send_keys("0.5")
-        self.click_and_wait_for_next_page(
-            self.selenium.find_element(
-                By.CSS_SELECTOR, 'main form button[type="submit"]'
-            )
+        self.create_exchange_rate(
+            from_currency=self.dollar,
+            to_currency=self.euro,
+            rate=Decimal("0.5"),
         )
-
-        self.assertEqual(ExchangeRate.objects.get().rate, Decimal("0.5"))
+        self.selenium.refresh()
         self.assertIn(
             "1 USD = 0.5 EUR",
             self.selenium.find_element(By.ID, "exchangeRates").text,
@@ -114,8 +106,73 @@ class SeleniumTestCase(LiveServerTestCase, TestMixin, EndToEndTestMixin):
         )
 
         body = self.selenium.find_element(By.TAG_NAME, "body").text
-        self.assertIn("Saved 1 exchange rate for 12/08/2026.", body)
+        self.assertIn("Saved 5 exchange rates for 12/08/2026.", body)
         self.assertIn(
-            "1 USD = 0.9219988936 EUR",
+            "1 USD = 0.921999 EUR",
             self.selenium.find_element(By.ID, "exchangeRates").text,
         )
+
+    def test_chart_compares_currencies(self):
+        pound = self.create_currency(name="Pound", code="GBP")
+        for currency, day, rate in (
+            (self.dollar, 1, "0.8"),
+            (self.dollar, 2, "1"),
+            (pound, 1, "1.2"),
+            (pound, 2, "1.2"),
+        ):
+            self.create_exchange_rate(
+                from_currency=currency,
+                to_currency=self.euro,
+                rate=Decimal(rate),
+                date=date(2026, 6, day),
+            )
+
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.selenium.get(
+            f"{self.live_server_url}{reverse('currencies:rate-chart')}"
+            f"?base_currency={self.euro.pk}&currencies={self.dollar.pk}"
+            f"&currencies={pound.pk}&start_date=2026-06-01&end_date=2026-06-30"
+        )
+
+        lines = """
+            return Chart.getChart('rateChart').data.datasets.map((line) => [
+                line.label,
+                line.data.map((point) => Math.round(point.y * 100) / 100),
+            ]);
+            """
+        self.assertCountEqual(
+            self.selenium.execute_script(lines),
+            [["USD", [0, 25]], ["GBP", [0, 0]]],
+        )
+
+        toggle = self.selenium.find_element(By.ID, "currenciesToggle")
+        self.assertEqual(toggle.text, "Pound (GBP), US Dollar (USD)")
+        toggle.click()
+        search = self.selenium.find_element(
+            By.CSS_SELECTOR, "#currencyPicker [type=search]"
+        )
+        search.send_keys("POU" + Keys.ENTER)
+        self.assertEqual(
+            [
+                option.text
+                for option in self.selenium.find_elements(
+                    By.CSS_SELECTOR, "#currencyPicker .form-check"
+                )
+                if option.is_displayed()
+            ],
+            ["Pound (GBP)"],
+        )
+
+        # On its own a currency shows its rate.
+        self.selenium.find_element(
+            By.CSS_SELECTOR, f'#rateChartForm input[value="{pound.pk}"]'
+        ).click()
+        self.assertEqual(toggle.text, "US Dollar (USD)")
+        search.send_keys(Keys.ESCAPE)
+        self.click_and_wait_for_next_page(
+            self.selenium.find_element(
+                By.CSS_SELECTOR, "#rateChartForm button[type=submit]"
+            )
+        )
+        self.assertEqual(self.selenium.execute_script(lines), [["USD", [0.8, 1]]])

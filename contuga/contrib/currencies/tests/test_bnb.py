@@ -4,8 +4,6 @@ from unittest import mock
 
 from django.test import SimpleTestCase, TestCase
 
-from contuga.mixins import TestMixin
-
 from .. import bnb
 from ..models import ExchangeRate
 
@@ -122,110 +120,32 @@ class DownloadTestCase(SimpleTestCase):
                     bnb.download(date(2026, 12, 8))
 
 
-class StoreTestCase(TestCase, TestMixin):
-    def setUp(self):
-        self.user = self.create_user()
-        self.euro = self.create_currency(name="Euro", code="EUR")
-        self.dollar = self.create_currency(name="US Dollar", code="usd")
-        self.pound = self.create_currency(name="Pound", code="GBP")
-        self.lev = self.create_currency(name="Lev", code="BGN")
-        self.unknown = self.create_currency(name="Bitcoin", code="BTC")
-        self.user.settings.base_currency = self.euro
-        self.user.settings.save()
+class StoreTestCase(TestCase):
+    def test_all_rates_are_saved_once_in_euro(self):
+        self.assertEqual(bnb.store(bnb.parse(EURO_CSV)), 5)
+        self.assertEqual(bnb.store(bnb.parse(EURO_CSV)), 0)
+        self.assertEqual(bnb.store(bnb.parse(LEV_CSV)), 4)
 
-    def rates(self):
-        return {
-            (rate.from_currency.code, rate.to_currency.code): rate.rate
-            for rate in ExchangeRate.objects.filter(author=self.user)
+        rates = {
+            (rate.code, rate.date): rate.rate for rate in ExchangeRate.objects.all()
         }
-
-    def test_rates_into_the_base_currency(self):
-        result = bnb.store(bnb.parse(EURO_CSV))
-
-        self.assertEqual(len(result.created), 3)
+        euro_day, lev_day = date(2026, 12, 8), date(2025, 12, 5)
         self.assertEqual(
-            self.rates(),
-            {
-                ("usd", "EUR"): Decimal("0.9219988936"),
-                ("GBP", "EUR"): Decimal("1.1977482333"),
-                ("BGN", "EUR"): Decimal("0.5112918812"),
-            },
+            set(rates),
+            {(code, euro_day) for code in ("USD", "JPY", "GBP", "IDR", "BGN")}
+            | {(code, lev_day) for code in ("USD", "JPY", "GBP", "BGN")},
         )
-        self.assertEqual({rate.date for rate in result.created}, {date(2026, 12, 8)})
+        self.assertAlmostEqual(rates["USD", euro_day], Decimal("0.921999"), places=6)
+        self.assertAlmostEqual(rates["USD", lev_day], Decimal("0.858735"), places=6)
+        # Weak currencies keep their precision.
+        self.assertEqual(rates["IDR", euro_day], Decimal("0.00005011272858"))
 
-    def test_cross_rates_for_another_base_currency(self):
-        self.user.settings.base_currency = self.dollar
-        self.user.settings.save()
-
-        bnb.store(bnb.parse(LEV_CSV))
-
-        self.assertEqual(
-            self.rates(),
-            {
-                ("EUR", "usd"): Decimal("1.1645033759"),
-                ("GBP", "usd"): Decimal("1.3343713160"),
-                ("BGN", "usd"): Decimal("0.5954011217"),
-            },
-        )
-
-    def test_existing_rates_are_kept(self):
-        ExchangeRate.objects.create(
-            author=self.user,
-            from_currency=self.euro,
-            to_currency=self.dollar,
-            rate=Decimal("1.1"),
-            date=date(2026, 12, 8),
-        )
-
-        result = bnb.store(bnb.parse(EURO_CSV))
-
-        self.assertEqual(len(result.created), 2)
-        self.assertNotIn(("usd", "EUR"), self.rates())
-
-    def test_weak_currencies_keep_their_precision(self):
-        self.create_currency(name="Rupiah", code="IDR")
-
-        bnb.store(bnb.parse(EURO_CSV))
-
-        self.assertEqual(self.rates()[("IDR", "EUR")], Decimal("0.0000501127"))
-
-    def test_rates_too_small_to_store(self):
-        tiny = self.create_currency(name="Tiny", code="TNY")
+    def test_rates_that_round_to_zero_are_left_out(self):
         published = bnb.PublishedRates(
             date=date(2026, 12, 8),
             quote="EUR",
-            values={"EUR": Decimal("1"), "TNY": Decimal("0.00000000001")},
+            values={"EUR": Decimal("1"), "TNY": Decimal("0.000000000000001")},
         )
 
-        result = bnb.store(published)
-
-        self.assertEqual([currency for currency, _ in result.too_small], [tiny])
-        self.assertNotIn(("TNY", "EUR"), self.rates())
-
-    def test_only_users_with_a_base_currency(self):
-        other_user = self.create_user(email="richard.roe@example.com")
-        self.create_currency(name="US Dollar", code="USD", author=other_user)
-
-        bnb.store(bnb.parse(EURO_CSV))
-
-        self.assertFalse(ExchangeRate.objects.filter(author=other_user).exists())
-
-    def test_for_one_user(self):
-        other_user = self.create_user(email="richard.roe@example.com")
-        other_euro = self.create_currency(name="Euro", code="EUR", author=other_user)
-        self.create_currency(name="US Dollar", code="USD", author=other_user)
-        other_user.settings.base_currency = other_euro
-        other_user.settings.save()
-
-        bnb.store(bnb.parse(EURO_CSV), user=other_user)
-
-        self.assertFalse(ExchangeRate.objects.filter(author=self.user).exists())
-        self.assertTrue(ExchangeRate.objects.filter(author=other_user).exists())
-
-    def test_base_currency_bnb_doesnt_cover(self):
-        self.user.settings.base_currency = self.unknown
-        self.user.settings.save()
-
-        result = bnb.store(bnb.parse(EURO_CSV))
-
-        self.assertEqual(result.created, [])
+        self.assertEqual(bnb.store(published), 0)
+        self.assertFalse(ExchangeRate.objects.exists())

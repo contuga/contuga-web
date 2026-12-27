@@ -1,9 +1,12 @@
+from decimal import Decimal
+
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 
 from contuga.contrib.accounts.models import Account
 from contuga.contrib.categories.constants import ALL
 from contuga.contrib.categories.models import Category
-from contuga.contrib.currencies.models import Currency
+from contuga.contrib.currencies.models import Currency, ExchangeRate
 from contuga.contrib.settings.models import Settings
 from contuga.contrib.tags.models import Tag
 from contuga.contrib.transactions.constants import EXPENDITURE, INCOME
@@ -68,6 +71,23 @@ class TestMixin:
     def create_currency(self, name="Bulgarian lev", author=None, code="BGN", nominal=1):
         return Currency.objects.create(
             name=name, author=author or self.user, code=code, nominal=nominal
+        )
+
+    def create_exchange_rate(self, from_currency, to_currency, rate, date=None):
+        """Rates are saved in euro. Between two other currencies, to_currency
+        gets to be worth one euro."""
+        date = date or timezone.localdate()
+        rate = Decimal(rate)
+        if from_currency.code == "EUR":
+            return ExchangeRate.objects.create(
+                code=to_currency.code, rate=1 / rate, date=date
+            )
+        if to_currency.code != "EUR":
+            ExchangeRate.objects.get_or_create(
+                code=to_currency.code, date=date, defaults={"rate": 1}
+            )
+        return ExchangeRate.objects.create(
+            code=from_currency.code, rate=rate, date=date
         )
 
     def create_tag(self, name="Tag", author=None, transactions=None):

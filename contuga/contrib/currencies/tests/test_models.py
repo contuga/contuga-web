@@ -1,4 +1,3 @@
-from datetime import date
 from decimal import Decimal
 
 from django.test import TestCase
@@ -24,16 +23,6 @@ class CurrencyModelTestCase(TestCase, TestMixin):
 
 class ExchangeRateModelTestCase(TestCase, TestMixin):
     def test_str_shows_the_rate_without_trailing_zeros(self):
-        self.user = self.create_user()
-        euro = self.create_currency(name="Euro", code="EUR")
-        lev = self.create_currency()
+        rate = ExchangeRate(code="USD", rate=Decimal("0.92000000000000"))
 
-        rate = ExchangeRate.objects.create(
-            author=self.user,
-            from_currency=euro,
-            to_currency=lev,
-            rate=Decimal("1.9558300000"),
-            date=date(2026, 12, 8),
-        )
-
-        self.assertEqual(str(rate), "1 Euro = 1.95583 Bulgarian lev")
+        self.assertEqual(str(rate), "1 USD = 0.92 EUR")

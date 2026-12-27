@@ -1,0 +1,245 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Rate changes" %}{% endblock %}
+
+{% block content %}
+<main class="container list-page">
+  <div class="page-header">
+    <h1>{% trans "Rate changes" %}</h1>
+    <div class="page-actions">
+      <a class="btn btn-quiet" href="{% url 'currencies:rates-on-date' %}">
+        <i class="fa fa-calendar"></i> {% trans "Rates on a date" %}
+      </a>
+      <a class="btn btn-quiet" href="{% url 'currencies:rates' %}">
+        <i class="fa fa-list"></i> {% trans "All rates" %}
+      </a>
+    </div>
+  </div>
+
+  {% if not has_currencies %}
+    {% include "currencies/includes/too_few_currencies.html" %}
+  {% else %}
+    <div class="form-panel">
+      <form method="GET" id="rateChartForm">
+        <div class="row">
+          <div class="col-12 col-md-3">
+            {% include 'contuga/forms/field.html' with field=form.base_currency %}
+          </div>
+          <div class="col-12 col-md-3">
+            {% include "currencies/includes/currency_picker.html" %}
+          </div>
+          <div class="col-6 col-md-3">
+            {% include 'contuga/forms/field.html' with field=form.start_date %}
+          </div>
+          <div class="col-6 col-md-3">
+            {% include 'contuga/forms/field.html' with field=form.end_date %}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">{% trans "Apply" %}</button>
+      </form>
+    </div>
+
+    {% if rows %}
+      {% if has_chart %}
+        <div class="card mb-4">
+          <div class="card-body">
+            <h2 class="h5">
+              {% if rows|length == 1 %}
+                {% blocktrans with currency=rows.0.currency.representation base=base_currency.representation %}1 {{ currency }} in {{ base }}{% endblocktrans %}
+              {% else %}
+                {% blocktrans with base=base_currency.representation %}Change against {{ base }}, in %{% endblocktrans %}
+              {% endif %}
+            </h2>
+            {% if rows|length > 1 %}
+              <p class="small text-muted mb-2">{% trans "Since each currency's first rate in the period. Up means the currency got more expensive." %}</p>
+            {% endif %}
+            <div class="chart-container" style="height: 340px;">
+              <canvas id="rateChart" role="img" aria-label="{% trans "Rate changes" %}"></canvas>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="empty-state mb-4">{% trans "There is only one rate in this period, so there is no change to draw." %}</div>
+      {% endif %}
+
+      <div class="table-responsive">
+        <table class="table table-hover" id="rateChanges">
+          <thead>
+            <tr>
+              <th scope="col">{% trans "Currency" %}</th>
+              <th scope="col" class="text-end">{% trans "First rate" %}</th>
+              <th scope="col" class="text-end">{% trans "Last rate" %}</th>
+              <th scope="col" class="text-end">{% trans "Change" context "noun" %}</th>
+              <th scope="col" class="text-end">{% trans "Lowest" %}</th>
+              <th scope="col" class="text-end">{% trans "Highest" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td>1 {{ row.currency.representation }}</td>
+                <td class="text-end">{{ row.first }}<div class="small text-muted">{{ row.first_date|date:"SHORT_DATE_FORMAT" }}</div></td>
+                <td class="text-end">{{ row.last }}<div class="small text-muted">{{ row.last_date|date:"SHORT_DATE_FORMAT" }}</div></td>
+                <td class="text-end text-nowrap">{% if row.change > 0 %}+{% endif %}{{ row.change|floatformat:2 }}%</td>
+                <td class="text-end">{{ row.lowest }}</td>
+                <td class="text-end">{{ row.highest }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="small text-muted">
+        {% blocktrans with base=base_currency.representation %}Rates in {{ base }}. Rates between two other currencies are calculated through the euro.{% endblocktrans %}
+        {% if missing %}
+          <span id="missingRates">
+            {% trans "Without rates in this period:" %}
+            {% for currency in missing %}{{ currency.representation }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+          </span>
+        {% endif %}
+      </p>
+    {% elif base_currency %}
+      <div class="empty-state">{% trans "No exchange rates in this period." %}</div>
+    {% endif %}
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block js %}
+  {% if form %}
+    <script type="text/javascript">
+      (function() {
+        const picker = document.getElementById('currencyPicker');
+        const toggle = picker.querySelector('.dropdown-toggle-text');
+        const search = picker.querySelector('input[type="search"]');
+        const groups = [...picker.querySelectorAll('[role="group"]')];
+        const noMatches = picker.querySelector('.no-matches');
+        const placeholder = toggle.textContent;
+
+        const showSelected = () => {
+          const names = [...picker.querySelectorAll('input:checked')]
+            .map((input) => input.labels[0].textContent.trim());
+          toggle.textContent = names.join(', ') || placeholder;
+        };
+        const filter = () => {
+          const text = search.value.trim().toLocaleLowerCase();
+          groups.forEach((group) => {
+            const options = [...group.querySelectorAll('.form-check')];
+            options.forEach((option) => {
+              option.hidden = !option.textContent.toLocaleLowerCase().includes(text);
+            });
+            group.hidden = options.every((option) => option.hidden);
+          });
+          noMatches.hidden = groups.some((group) => !group.hidden);
+        };
+
+        picker.addEventListener('change', showSelected);
+        search.addEventListener('input', filter);
+        search.addEventListener('keydown', (event) => {
+          // Enter would submit the form.
+          if (event.key === 'Enter') event.preventDefault();
+        });
+        picker.addEventListener('shown.bs.dropdown', () => search.focus());
+        picker.addEventListener('hidden.bs.dropdown', () => {
+          search.value = '';
+          filter();
+        });
+        // Going back can restore other checkboxes than the page came with.
+        window.addEventListener('pageshow', showSelected);
+        showSelected();
+      })();
+    </script>
+  {% endif %}
+  {% if has_chart %}
+    {{ chart|json_script:"rate-chart-data" }}
+    <script type="text/javascript">
+      (function() {
+        const lines = JSON.parse(document.getElementById('rate-chart-data').textContent);
+        const base = '{{ base_currency.representation|escapejs }}';
+        const locale = document.documentElement.lang;
+        // One currency shows its rate. Several can differ a thousandfold, so
+        // they share an axis only as changes.
+        const showsRate = lines.length === 1;
+
+        const DAY = 24 * 60 * 60 * 1000;
+        // The dates are days without a time, so they're kept in UTC throughout.
+        const formatDate = (time, options) => new Date(time).toLocaleDateString(locale, {timeZone: 'UTC', ...options});
+        // Numbers look the same in both languages, as in the table.
+        const formatRate = (rate) => rate.toLocaleString('en', {maximumSignificantDigits: 6});
+        const formatChange = (change, digits) => `${change.toLocaleString('en', {
+          minimumFractionDigits: digits, maximumFractionDigits: 2, signDisplay: 'exceptZero',
+        })}%`;
+
+        const times = lines.flatMap((line) => line.points.map((point) => Date.parse(point.date)));
+        const first = Math.min(...times);
+        const last = Math.max(...times);
+        const tickDate = last - first > 180 * DAY
+          ? {month: 'short', year: 'numeric'}
+          : {day: 'numeric', month: 'short'};
+
+        new Chart(document.getElementById('rateChart'), {
+          type: 'line',
+          data: {
+            datasets: lines.map((line) => {
+              const color = themeColor(`series-${line.color}`);
+              return {
+                label: line.label,
+                data: line.points.map((point) => ({
+                  x: Date.parse(point.date),
+                  y: showsRate ? point.rate : point.change,
+                  rate: point.rate,
+                  change: point.change,
+                })),
+                borderColor: color,
+                backgroundColor: color,
+                borderWidth: 2,
+                tension: 0,
+                // A single rate has no line to show it.
+                pointRadius: line.points.length > 1 ? 0 : 4,
+                pointHoverRadius: 4,
+              };
+            }),
+          },
+          options: {
+            animation: false,
+            maintainAspectRatio: false,
+            // Every line with a rate on the closest day.
+            interaction: {mode: 'nearest', axis: 'x', intersect: false},
+            scales: {
+              x: {
+                type: 'linear',
+                min: first,
+                max: last,
+                grid: {display: false},
+                // Whole days, or a short period would repeat its labels.
+                afterBuildTicks: (axis) => {
+                  const step = Math.max(1, Math.ceil((last - first) / DAY / 6)) * DAY;
+                  axis.ticks = [];
+                  for (let time = first; time <= last; time += step) {
+                    axis.ticks.push({value: time});
+                  }
+                },
+                ticks: {maxRotation: 0, autoSkip: true, callback: (time) => formatDate(time, tickDate)},
+              },
+              y: {
+                ticks: {
+                  maxTicksLimit: 7,
+                  callback: (value) => showsRate ? formatRate(value) : formatChange(value, 0),
+                },
+              },
+            },
+            plugins: {
+              legend: {display: !showsRate, position: 'bottom'},
+              tooltip: {
+                callbacks: {
+                  title: (items) => items.length ? formatDate(items[0].parsed.x, {dateStyle: 'medium'}) : '',
+                  label: ({dataset, raw}) => `1 ${dataset.label} = ${formatRate(raw.rate)} ${base} (${formatChange(raw.change, 2)})`,
+                },
+              },
+            },
+          },
+        });
+      })();
+    </script>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+"""Names of the currencies BNB publishes rates for. Its files have them only in
+Bulgarian."""
+
+from django.utils.translation import gettext_lazy as _
+
+CURRENCY_NAMES = {
+    "AUD": _("Australian dollar"),
+    "BGN": _("Bulgarian lev"),
+    "BRL": _("Brazilian real"),
+    "CAD": _("Canadian dollar"),
+    "CHF": _("Swiss franc"),
+    "CNY": _("Chinese yuan"),
+    "CZK": _("Czech koruna"),
+    "DKK": _("Danish krone"),
+    "EUR": _("Euro"),
+    "GBP": _("British pound"),
+    "HKD": _("Hong Kong dollar"),
+    "HRK": _("Croatian kuna"),
+    "HUF": _("Hungarian forint"),
+    "IDR": _("Indonesian rupiah"),
+    "ILS": _("Israeli shekel"),
+    "INR": _("Indian rupee"),
+    "ISK": _("Icelandic krona"),
+    "JPY": _("Japanese yen"),
+    "KRW": _("South Korean won"),
+    "MXN": _("Mexican peso"),
+    "MYR": _("Malaysian ringgit"),
+    "NOK": _("Norwegian krone"),
+    "NZD": _("New Zealand dollar"),
+    "PHP": _("Philippine peso"),
+    "PLN": _("Polish zloty"),
+    "RON": _("Romanian leu"),
+    "RUB": _("Russian rouble"),
+    "SEK": _("Swedish krona"),
+    "SGD": _("Singapore dollar"),
+    "THB": _("Thai baht"),
+    "TRY": _("Turkish lira"),
+    "USD": _("US dollar"),
+    "XAU": _("Gold (troy ounce)"),
+    "ZAR": _("South African rand"),
+}

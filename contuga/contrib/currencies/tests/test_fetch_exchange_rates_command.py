@@ -5,22 +5,13 @@ from unittest import mock
 from django.core.management import CommandError, call_command
 from django.test import TestCase
 
-from contuga.mixins import TestMixin
-
 from .. import bnb
 from ..models import ExchangeRate
 from .test_bnb import EURO_CSV
 
 
 @mock.patch("contuga.contrib.currencies.bnb.download")
-class FetchExchangeRatesCommandTestCase(TestCase, TestMixin):
-    def setUp(self):
-        self.user = self.create_user()
-        self.euro = self.create_currency(name="Euro", code="EUR")
-        self.dollar = self.create_currency(name="US Dollar", code="USD")
-        self.user.settings.base_currency = self.euro
-        self.user.settings.save()
-
+class FetchExchangeRatesCommandTestCase(TestCase):
     def call(self, *args):
         stdout = StringIO()
         call_command("fetch_exchange_rates", *args, stdout=stdout)
@@ -32,24 +23,11 @@ class FetchExchangeRatesCommandTestCase(TestCase, TestMixin):
         output = self.call("--date", "2026-12-08")
 
         download.assert_called_once_with(date(2026, 12, 8))
-        self.assertIn("Saved 1 exchange rates for 2026-12-08.", output)
-        rate = ExchangeRate.objects.get()
+        self.assertIn("Saved 5 exchange rates for 2026-12-08.", output)
         self.assertEqual(
-            (rate.from_currency, rate.to_currency, rate.date),
-            (self.dollar, self.euro, date(2026, 12, 8)),
+            set(ExchangeRate.objects.values_list("code", "date")),
+            {(code, date(2026, 12, 8)) for code in ("USD", "JPY", "GBP", "IDR", "BGN")},
         )
-
-    def test_warns_about_rates_too_small_to_store(self, download):
-        tiny = self.create_currency(name="Tiny", code="TNY")
-        download.return_value = (
-            EURO_CSV + "08.12.2026,Tiny,TNY,100000000000,0.00000000001\n"
-        )
-
-        output = self.call("--date", "2026-12-08")
-
-        self.assertIn(f"Skipped TNY for {self.user}: the rate", output)
-        self.assertIn("rounds to zero.", output)
-        self.assertFalse(ExchangeRate.objects.filter(from_currency=tiny).exists())
 
     def test_defaults_to_today(self, download):
         download.return_value = EURO_CSV
@@ -92,10 +70,10 @@ class FetchExchangeRatesCommandTestCase(TestCase, TestMixin):
         )
         self.assertEqual(sleep.call_count, 2)
         self.assertEqual(
-            sorted(ExchangeRate.objects.values_list("date", flat=True)),
+            sorted(set(ExchangeRate.objects.values_list("date", flat=True))),
             [date(2026, 12, 4), date(2026, 12, 7), date(2026, 12, 8)],
         )
-        self.assertIn("Saved 1 exchange rates for 2026-12-08.", output)
+        self.assertIn("Saved 5 exchange rates for 2026-12-08.", output)
 
     @mock.patch(
         "contuga.contrib.currencies.management.commands.fetch_exchange_rates.time.sleep"
@@ -113,7 +91,7 @@ class FetchExchangeRatesCommandTestCase(TestCase, TestMixin):
         ):
             self.call("--from", "2026-12-04", "--to", "2026-12-08")
 
-        self.assertEqual(ExchangeRate.objects.count(), 2)
+        self.assertEqual(ExchangeRate.objects.count(), 10)
 
     def test_invalid_options(self, download):
         cases = {

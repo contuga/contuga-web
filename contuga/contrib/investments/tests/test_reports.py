@@ -3,7 +3,6 @@ from decimal import Decimal
 
 from django.test import SimpleTestCase, TestCase
 
-from contuga.contrib.currencies.models import ExchangeRate
 from contuga.mixins import TestMixin
 
 from .. import constants, reports
@@ -57,8 +56,7 @@ class ReportTestCase(TestCase, TestMixin, InvestmentsMixin):
         self.fund = self.create_instrument("FUND", "Fund", "USD")
 
     def rate(self, value, day=date(2025, 1, 1)):
-        ExchangeRate.objects.create(
-            author=self.user,
+        self.create_exchange_rate(
             from_currency=self.dollar,
             to_currency=self.euro,
             rate=Decimal(value),

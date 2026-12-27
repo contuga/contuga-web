@@ -12,7 +12,6 @@ from django.utils.html import json_script
 from django.utils.translation import gettext_lazy as _
 
 from contuga.contrib.budgets.models import Budget
-from contuga.contrib.currencies.models import ExchangeRate
 from contuga.mixins import TestMixin
 
 from .. import constants, utils, views
@@ -808,8 +807,7 @@ class ConvertedOverviewViewTestCase(TestCase, TestMixin):
         self.dollar_account = self.create_account(name="Dollar", currency=self.dollar)
         self.user.settings.base_currency = self.euro
         self.user.settings.save()
-        ExchangeRate.objects.create(
-            author=self.user,
+        self.create_exchange_rate(
             from_currency=self.dollar,
             to_currency=self.euro,
             rate=Decimal("0.5"),
@@ -846,7 +844,7 @@ class ConvertedOverviewViewTestCase(TestCase, TestMixin):
 
         self.assertContains(response, "missing-rates")
         self.assertContains(response, "JPY.")
-        self.assertContains(response, reverse("currencies:rate-create"))
+        self.assertContains(response, reverse("currencies:rates"))
 
     def test_hidden_without_a_base_currency(self):
         self.user.settings.base_currency = None
