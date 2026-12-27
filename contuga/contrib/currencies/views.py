@@ -1,21 +1,16 @@
 from datetime import timedelta
-from urllib.parse import urlencode
 
-from django.contrib import messages
 from django.contrib.auth import mixins
 from django.http import HttpResponseRedirect
-from django.shortcuts import redirect
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse_lazy
 from django.utils import formats, timezone
-from django.utils.translation import gettext as _
-from django.utils.translation import ngettext
 from django.views import generic
 from rest_framework import permissions, viewsets
 
 from contuga import views
 from contuga.mixins import OnlyAuthoredByCurrentUserMixin
 
-from . import bnb, filters, forms, models, rates, serializers
+from . import filters, forms, models, rates, serializers
 
 
 def format_rate(rate):
@@ -240,87 +235,6 @@ class RateChartView(mixins.LoginRequiredMixin, generic.TemplateView):
         context["chart"] = chart
         # A line needs two points.
         context["has_chart"] = any(len(line["points"]) > 1 for line in chart)
-
-
-class ExchangeRateFetchView(mixins.LoginRequiredMixin, generic.View):
-    http_method_names = ("post",)
-
-    def post(self, request):
-        """Fetch today's rates or, from the page with the rates on a date, that
-        day's, and go back to the page."""
-        if "date" not in request.POST:
-            self.fetch(request)
-            return redirect("currencies:rates")
-
-        url = reverse("currencies:rates-on-date")
-        form = forms.RatesOnDateForm(
-            *rates.get_currency_choices(request.user), request.POST
-        )
-        if not form.is_valid():
-            messages.error(request, _("Choose a valid date and base currency."))
-            return redirect(url)
-
-        day = form.cleaned_data["date"]
-        self.fetch(request, day)
-        query = urlencode(
-            {
-                "base_currency": form.cleaned_data["base_currency"].key,
-                "date": day.isoformat(),
-            }
-        )
-        return redirect(f"{url}?{query}")
-
-    def fetch(self, request, day=None):
-        try:
-            published = bnb.fetch(day)
-        except bnb.BNBError:
-            messages.error(
-                request,
-                _(
-                    "Couldn't get the rates from the Bulgarian National Bank. Try again later."
-                ),
-            )
-            return
-
-        if published is None and day not in (None, timezone.localdate()):
-            messages.warning(
-                request,
-                _(
-                    "The Bulgarian National Bank has no rates for %(date)s. "
-                    "It doesn't publish on weekends and holidays."
-                )
-                % {"date": formats.date_format(day, "SHORT_DATE_FORMAT")},
-            )
-            return
-
-        if published is None:
-            messages.warning(
-                request,
-                _(
-                    "The Bulgarian National Bank hasn't published rates for today. "
-                    "It doesn't on weekends and holidays, and publishes around 15:00 "
-                    "Sofia time."
-                ),
-            )
-            return
-
-        count = bnb.store(published)
-        date = formats.date_format(published.date, "SHORT_DATE_FORMAT")
-        if count:
-            messages.success(
-                request,
-                ngettext(
-                    "Saved %(count)d exchange rate for %(date)s.",
-                    "Saved %(count)d exchange rates for %(date)s.",
-                    count,
-                )
-                % {"count": count, "date": date},
-            )
-        else:
-            messages.info(
-                request,
-                _("You already have all the rates for %(date)s.") % {"date": date},
-            )
 
 
 class ExchangeRateViewSet(viewsets.ReadOnlyModelViewSet):

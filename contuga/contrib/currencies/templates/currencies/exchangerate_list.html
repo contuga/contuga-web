@@ -15,12 +15,6 @@
         <a class="btn btn-quiet" href="{% url 'currencies:rate-chart' %}">
           <i class="fa fa-line-chart"></i> {% trans "Rate changes" %}
         </a>
-        <form method="POST" action="{% url 'currencies:rate-fetch' %}" id="fetchRatesForm">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-quiet">
-            <i class="fa fa-refresh"></i> {% trans "Update from BNB" %}
-          </button>
-        </form>
       </div>
     </div>
     <div class="col-12">

@@ -37,20 +37,9 @@
     </div>
 
     {% if base_currency %}
-      <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-3">
-        <p class="text-muted mb-0">
-          {% trans "The latest rate on or before the date. Rates between two other currencies are calculated through the euro." %}
-        </p>
-          <form method="POST" action="{% url 'currencies:rate-fetch' %}" id="fetchDateForm">
-            {% csrf_token %}
-            <input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">
-            <input type="hidden" name="base_currency" value="{{ base_currency.pk }}">
-            <button type="submit" class="btn btn-quiet">
-              <i class="fa fa-refresh"></i>
-              {% blocktrans with date=date|date:"SHORT_DATE_FORMAT" %}Get the rates for {{ date }} from BNB{% endblocktrans %}
-            </button>
-          </form>
-      </div>
+      <p class="text-muted">
+        {% trans "The latest rate on or before the date. Rates between two other currencies are calculated through the euro." %}
+      </p>
 
       {% if rows %}
         <div class="table-responsive">

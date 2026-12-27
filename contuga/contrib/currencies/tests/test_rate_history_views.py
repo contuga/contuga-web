@@ -1,6 +1,5 @@
 from datetime import date, timedelta
 from decimal import Decimal
-from unittest import mock
 
 from django.test import TestCase
 from django.urls import reverse
@@ -10,7 +9,6 @@ from contuga.mixins import TestMixin
 
 from ..models import ExchangeRate
 from ..views import format_rate
-from .test_bnb import EURO_CSV
 
 
 class RateHistoryTestCase(TestCase, TestMixin):
@@ -115,38 +113,6 @@ class RatesOnDateViewTestCase(RateHistoryTestCase):
             with self.subTest(name):
                 response = self.client.get(reverse(f"currencies:{name}"))
                 self.assertEqual(response.status_code, 302)
-
-    @mock.patch("contuga.contrib.currencies.bnb.download", return_value=EURO_CSV)
-    def test_fetches_the_rates_of_the_date(self, download):
-        data = {"base_currency": self.dollar.pk, "date": "2026-12-08"}
-
-        response = self.client.post(reverse("currencies:rate-fetch"), data)
-
-        download.assert_called_once_with(date(2026, 12, 8))
-        self.assertRedirects(
-            response, f"{self.url}?base_currency={self.dollar.pk}&date=2026-12-08"
-        )
-        self.assertEqual(ExchangeRate.objects.count(), 5)
-
-    @mock.patch("contuga.contrib.currencies.bnb.download", return_value="")
-    def test_fetching_a_weekend_names_the_date(self, download):
-        response = self.client.post(
-            reverse("currencies:rate-fetch"),
-            {"base_currency": self.euro.pk, "date": "2026-12-06"},
-            follow=True,
-        )
-
-        self.assertContains(response, "has no rates for 12/06/2026.")
-
-    @mock.patch("contuga.contrib.currencies.bnb.download")
-    def test_does_not_fetch_an_invalid_date(self, download):
-        response = self.client.post(
-            reverse("currencies:rate-fetch"),
-            {"base_currency": self.euro.pk, "date": "yesterday"},
-        )
-
-        self.assertRedirects(response, self.url)
-        download.assert_not_called()
 
 
 class RateChartViewTestCase(RateHistoryTestCase):

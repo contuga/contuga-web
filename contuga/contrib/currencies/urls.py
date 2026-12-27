@@ -11,5 +11,4 @@ urlpatterns = [
     path("rates/", views.ExchangeRateListView.as_view(), name="rates"),
     path("rates/on-date/", views.RatesOnDateView.as_view(), name="rates-on-date"),
     path("rates/chart/", views.RateChartView.as_view(), name="rate-chart"),
-    path("rates/fetch/", views.ExchangeRateFetchView.as_view(), name="rate-fetch"),
 ]

@@ -100,7 +100,7 @@ Single transactions and their descriptions are never sent for either.
 
 - Each user has their own currencies, and can choose a base currency that totals and net worth are converted into.
 - Exchange rates come only from the Bulgarian National Bank, also for past dates. All users share one copy, which they can see but not add to, edit or delete.
-- Fetching saves every currency BNB lists. The rates on any date can be seen against any of them, and a chart compares how up to eight currencies changed against another one over a period. Rates between two currencies other than the euro are calculated through it.
+- The `fetch_exchange_rates` [job](#scheduled-jobs) saves every currency BNB lists. The rates on any date can be seen against any of them, and a chart compares how up to eight currencies changed against another one over a period. Rates between two currencies other than the euro are calculated through it.
 
 ### Investments
 

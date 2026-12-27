@@ -59,8 +59,9 @@ class ExchangeRateViewsTestCase(TestCase, TestMixin):
         self.assertNotContains(response, "fa-pencil")
         self.assertNotContains(response, "fa-trash")
         self.assertNotContains(response, "Add exchange rate")
+        self.assertNotContains(response, "Update from BNB")
 
-        for path in ("new/", f"{rate.pk}/update/", f"{rate.pk}/delete/"):
+        for path in ("new/", "fetch/", f"{rate.pk}/update/", f"{rate.pk}/delete/"):
             with self.subTest(path):
                 self.assertEqual(self.client.post(url + path).status_code, 404)
         self.assertEqual(ExchangeRate.objects.get(), rate)

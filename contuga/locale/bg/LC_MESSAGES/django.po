@@ -1327,13 +1327,6 @@ msgstr ""
 msgid "Left out, because they have no exchange rate:"
 msgstr "Не са включени, защото нямат обменен курс:"
 
-#: contuga/contrib/analytics/templates/analytics/tabs/overview.html:28
-#: contuga/contrib/currencies/templates/currencies/exchangerate_form.html:4
-#: contuga/contrib/currencies/templates/currencies/exchangerate_form.html:10
-#: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:21
-msgid "Add exchange rate"
-msgstr "Добавяне на обменен курс"
-
 #: contuga/contrib/analytics/templates/analytics/tabs/overview.html:38
 #: contuga/contrib/analytics/views.py:204
 msgid "Overview"
@@ -1810,11 +1803,6 @@ msgid_plural "%(count)d transactions were categorised."
 msgstr[0] "%(count)d трансакция беше категоризирана."
 msgstr[1] "%(count)d трансакции бяха категоризирани."
 
-#: contuga/contrib/currencies/forms.py:28
-#: contuga/contrib/currencies/serializers.py:37
-msgid "Choose a different currency."
-msgstr "Изберете друга валута."
-
 #: contuga/contrib/currencies/models.py:19
 #: contuga/contrib/currencies/templates/currencies/currency_list.html:56
 #: contuga/contrib/currencies/templates/currencies/includes/currency_detail_table.html:10
@@ -1842,10 +1830,6 @@ msgstr "Валути"
 #: contuga/contrib/investments/views.py:453
 msgid "Rate"
 msgstr "Курс"
-
-#: contuga/contrib/currencies/models.py:67
-msgid "How much one unit of the first currency is worth in the second."
-msgstr "Колко струва една единица от първата валута във втората."
 
 #: contuga/contrib/currencies/models.py:73
 #: contuga/contrib/transactions/forms.py:190
@@ -1877,19 +1861,6 @@ msgstr "Създай валута"
 msgid "No currencies"
 msgstr "Няма открити валути"
 
-#: contuga/contrib/currencies/templates/currencies/exchangerate_confirm_delete.html:13
-msgid "Are you sure you want to delete this exchange rate?"
-msgstr "Потвърдете, че желаете да изтриете този обменен курс."
-
-#: contuga/contrib/currencies/templates/currencies/exchangerate_form.html:4
-#: contuga/contrib/currencies/templates/currencies/exchangerate_form.html:10
-msgid "Edit exchange rate"
-msgstr "Редактиране на обменен курс"
-
-#: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:16
-msgid "Update from BNB"
-msgstr "Обновяване от БНБ"
-
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:27
 msgid ""
 "Statistics use the latest rate on or before the end of each period to "
@@ -1912,33 +1883,6 @@ msgstr "Изберете основна валута в настройките �
 #: contuga/contrib/currencies/templates/currencies/exchangerate_list.html:37
 msgid "No exchange rates yet."
 msgstr "Все още няма обменни курсове."
-
-#: contuga/contrib/currencies/views.py:139
-msgid ""
-"Couldn't get the rates from the Bulgarian National Bank. Try again later."
-msgstr ""
-"Курсовете от Българската народна банка не можаха да бъдат изтеглени. "
-"Опитайте отново по-късно."
-
-#: contuga/contrib/currencies/views.py:148
-msgid ""
-"The Bulgarian National Bank hasn't published rates for today. It doesn't on "
-"weekends and holidays, and publishes around 15:00 Sofia time."
-msgstr ""
-"Българската народна банка не е публикувала курсове за днес. Тя не публикува "
-"в почивни и празнични дни, а в работни дни — около 15:00 ч. българско време."
-
-#: contuga/contrib/currencies/views.py:161
-#, python-format
-msgid "Saved %(count)d exchange rate for %(date)s."
-msgid_plural "Saved %(count)d exchange rates for %(date)s."
-msgstr[0] "Записан е %(count)d обменен курс за %(date)s."
-msgstr[1] "Записани са %(count)d обменни курса за %(date)s."
-
-#: contuga/contrib/currencies/views.py:170
-#, python-format
-msgid "You already have all the rates for %(date)s."
-msgstr "Вече имате всички курсове за %(date)s."
 
 #: contuga/contrib/dashboard/templates/dashboard/dashboard.html:4
 #: contuga/contrib/dashboard/templates/dashboard/dashboard.html:11
@@ -5418,13 +5362,6 @@ msgstr "Изберете валута, различна от основната.
 msgid "Choose up to %(count)d currencies."
 msgstr "Изберете до %(count)d валути."
 
-msgid "Choose a valid date and base currency."
-msgstr "Изберете валидна дата и основна валута."
-
-#, python-format
-msgid "The Bulgarian National Bank has no rates for %(date)s. It doesn't publish on weekends and holidays."
-msgstr "Българската народна банка няма курсове за %(date)s. Тя не публикува през почивните и празничните дни."
-
 msgid "Rates on a date"
 msgstr "Курсове към дата"
 
@@ -5436,10 +5373,6 @@ msgstr "Всички курсове"
 
 msgid "The latest rate on or before the date. Rates between two other currencies are calculated through the euro."
 msgstr "Последният курс към датата или преди нея. Курсовете между две други валути се изчисляват чрез еврото."
-
-#, python-format
-msgid "Get the rates for %(date)s from BNB"
-msgstr "Вземане на курсовете за %(date)s от БНБ"
 
 msgid "The other way round"
 msgstr "В обратната посока"
