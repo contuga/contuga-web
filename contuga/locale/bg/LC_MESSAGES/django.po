@@ -497,6 +497,14 @@ msgstr "Създаден на"
 msgid "The model's answer could not be read."
 msgstr "Отговорът на модела не може да бъде прочетен."
 
+#: contuga/contrib/ai/answers.py:18
+msgid ""
+"The model answered, but not in the expected format. Try again, or choose "
+"another model in your settings."
+msgstr ""
+"Моделът отговори, но не в очаквания формат. Опитайте отново или изберете "
+"друг модел в настройките си."
+
 #: contuga/contrib/ai/constants.py:10
 msgid "Claude"
 msgstr "Claude"
@@ -518,9 +526,17 @@ msgid "The stored API key can't be read. Please enter it again."
 msgstr ""
 "Записаният API ключ не може да бъде прочетен. Моля, въведете го отново."
 
+#: contuga/contrib/ai/providers/__init__.py:40
+msgid "The server's encryption key has probably changed."
+msgstr "Вероятно ключът за криптиране на сървъра е променен."
+
 #: contuga/contrib/ai/providers/__init__.py:42
 msgid "AI features aren't set up on this server."
 msgstr "AI функциите не са настроени на този сървър."
+
+#: contuga/contrib/ai/providers/__init__.py:45
+msgid "The administrator has to set FIELD_ENCRYPTION_KEYS correctly."
+msgstr "Администраторът трябва да зададе правилно FIELD_ENCRYPTION_KEYS."
 
 #: contuga/contrib/ai/providers/__init__.py:60
 msgid "No AI provider is chosen in your settings."
@@ -535,13 +551,33 @@ msgstr "Добавете API ключ за този доставчик в нас
 msgid "The API key was rejected by the provider."
 msgstr "Доставчикът отхвърли API ключа."
 
+#: contuga/contrib/ai/providers/base.py:110
+msgid ""
+"The key may be wrong, expired or without access to this model. Enter it "
+"again in your settings."
+msgstr ""
+"Ключът може да е грешен, изтекъл или без достъп до този модел. Въведете го "
+"отново в настройките си."
+
 #: contuga/contrib/ai/providers/base.py:112
 msgid "The model was not found. Check the model name in your settings."
 msgstr "Моделът не е намерен. Проверете името на модела в настройките си."
 
+#: contuga/contrib/ai/providers/base.py:120
+msgid ""
+"The provider may have retired the model, or your key may have no access to "
+"it. If you entered a base URL, check it too."
+msgstr ""
+"Доставчикът може да е спрял модела или ключът ви да няма достъп до него. Ако "
+"сте въвели базов URL адрес, проверете и него."
+
 #: contuga/contrib/ai/providers/base.py:117
 msgid "This model doesn't accept images."
 msgstr "Този модел не приема изображения."
+
+#: contuga/contrib/ai/providers/base.py:129
+msgid "Choose a model that can read images in your settings."
+msgstr "Изберете в настройките си модел, който може да чете изображения."
 
 #: contuga/contrib/ai/providers/base.py:122
 msgid "The provider's rate limit or quota was reached. Try again later."
@@ -549,17 +585,46 @@ msgstr ""
 "Достигнат е лимитът на заявките или квотата при доставчика. Опитайте отново "
 "по-късно."
 
+#: contuga/contrib/ai/providers/base.py:137
+msgid ""
+"Free plans allow only a few requests per minute or day. Check your usage and "
+"billing in your account with the provider."
+msgstr ""
+"Безплатните планове позволяват малко заявки на минута или на ден. Проверете "
+"използването и плащанията в профила си при доставчика."
+
 #: contuga/contrib/ai/providers/base.py:127
 msgid "The provider took too long to respond."
 msgstr "Доставчикът не отговори навреме."
+
+#: contuga/contrib/ai/providers/base.py:147
+#, python-format
+msgid ""
+"There was no answer within %(seconds)s seconds. The provider may be busy, or "
+"the model slow. Try again, or choose a faster model."
+msgstr ""
+"Нямаше отговор до %(seconds)s секунди. Доставчикът може да е натоварен или "
+"моделът да е бавен. Опитайте отново или изберете по-бърз модел."
 
 #: contuga/contrib/ai/providers/base.py:131
 msgid "The provider could not be reached."
 msgstr "Няма връзка с доставчика."
 
+#: contuga/contrib/ai/providers/base.py:158
+msgid ""
+"The provider may be down, or this server may have no connection to it. If "
+"you entered a base URL, check it too."
+msgstr ""
+"Доставчикът може да не работи или този сървър да няма връзка с него. Ако сте "
+"въвели базов URL адрес, проверете и него."
+
 #: contuga/contrib/ai/providers/base.py:135
 msgid "The provider returned an error. Try again later."
 msgstr "Доставчикът върна грешка. Опитайте отново по-късно."
+
+#: contuga/contrib/ai/providers/base.py:167
+msgid "The problem is on the provider's side and usually passes by itself."
+msgstr "Проблемът е при доставчика и обикновено отминава сам."
 
 #: contuga/contrib/ai/providers/base.py:139
 msgid "This provider can't read this kind of file."
@@ -569,23 +634,60 @@ msgstr "Този доставчик не може да чете такъв ви�
 msgid "The provider rejected the request."
 msgstr "Доставчикът отхвърли заявката."
 
+#: contuga/contrib/ai/providers/base.py:179
+msgid ""
+"The model may not support this kind of file or request. Choose another model "
+"in your settings."
+msgstr ""
+"Моделът може да не поддържа такъв вид файлове или заявки. Изберете друг "
+"модел в настройките си."
+
 #: contuga/contrib/ai/providers/base.py:147
 msgid "The model declined to answer."
 msgstr "Моделът отказа да отговори."
+
+#: contuga/contrib/ai/providers/base.py:189
+msgid ""
+"The provider's safety filters may have blocked the content. Try another "
+"file, such as a photo that shows only the receipt, or another model."
+msgstr ""
+"Филтрите за безопасност на доставчика може да са блокирали съдържанието. "
+"Опитайте с друг файл, например снимка само на касовата бележка, или с друг "
+"модел."
 
 #: contuga/contrib/ai/providers/base.py:151
 msgid "The model's answer was cut off."
 msgstr "Отговорът на модела е прекъснат."
 
+#: contuga/contrib/ai/providers/base.py:199
+msgid ""
+"The answer was longer than allowed. Try again, or choose another model in "
+"your settings."
+msgstr ""
+"Отговорът е по-дълъг от позволеното. Опитайте отново или изберете друг модел "
+"в настройките си."
+
 #: contuga/contrib/ai/providers/base.py:155
 msgid "This is too long for the model to read."
 msgstr "Текстът е твърде дълъг за модела."
+
+#: contuga/contrib/ai/providers/base.py:209
+msgid ""
+"Try a shorter file, or choose a model that can read longer ones in your "
+"settings."
+msgstr ""
+"Опитайте с по-кратък файл или изберете в настройките си модел, който чете "
+"по-дълги."
 
 #: contuga/contrib/ai/providers/base.py:159
 #: contuga/contrib/analytics/ask/text.py:140
 #: contuga/contrib/analytics/summary.py:134
 msgid "The model returned no answer."
 msgstr "Моделът не върна отговор."
+
+#: contuga/contrib/ai/providers/base.py:218
+msgid "Try again, or choose another model in your settings."
+msgstr "Опитайте отново или изберете друг модел в настройките си."
 
 #: contuga/contrib/ai/providers/openai_compatible.py:48
 msgid "The base URL is not allowed."
@@ -3907,10 +4009,52 @@ msgstr "Категории за търговци"
 msgid "No receipt file was uploaded."
 msgstr "Не е качен файл с касова бележка."
 
+#: contuga/contrib/receipts/parsing.py:41
+#, python-format
+msgid ""
+"Contuga allows %(limit)s scans in %(minutes)s minutes, including failed ones."
+msgstr ""
+"Contuga позволява %(limit)s сканирания за %(minutes)s минути, включително "
+"неуспешните."
+
+#: contuga/contrib/receipts/parsing.py:69
+#: contuga/contrib/transactions/templates/transactions/includes/receipt_scan.html:14
+msgid "HTTP status"
+msgstr "HTTP статус"
+
 #: contuga/contrib/receipts/parsing.py:65
 #: contuga/contrib/transactions/templates/transactions/includes/receipt_scan.html:5
 msgid "The receipt could not be read. Please try again."
 msgstr "Касовата бележка не може да бъде прочетена. Моля, опитайте отново."
+
+#: contuga/contrib/receipts/parsing.py:103
+msgid "Something unexpected went wrong in Contuga, not at the AI provider."
+msgstr "Възникна неочаквана грешка в Contuga, а не при AI доставчика."
+
+#: contuga/contrib/receipts/parsing.py:104
+#, python-format
+msgid "Error: %(name)s"
+msgstr "Грешка: %(name)s"
+
+#: contuga/contrib/transactions/templates/transactions/includes/receipt_scan.html:9
+msgid "Details"
+msgstr "Подробности"
+
+#: contuga/contrib/transactions/templates/transactions/includes/receipt_scan.html:10
+msgid "Contuga could not be reached. Check your internet connection."
+msgstr "Няма връзка с Contuga. Проверете интернет връзката си."
+
+#: contuga/contrib/transactions/templates/transactions/includes/receipt_scan.html:11
+msgid "Your session may have expired. Reload the page and log in again."
+msgstr "Сесията ви може да е изтекла. Презаредете страницата и влезте отново."
+
+#: contuga/contrib/transactions/templates/transactions/includes/receipt_scan.html:12
+msgid "The file is larger than the server accepts."
+msgstr "Файлът е по-голям, отколкото сървърът приема."
+
+#: contuga/contrib/transactions/templates/transactions/includes/receipt_scan.html:13
+msgid "The server took too long to respond, or is being restarted."
+msgstr "Сървърът не отговори навреме или се рестартира."
 
 #: contuga/contrib/receipts/services.py:24
 msgid "The credential could not be verified."

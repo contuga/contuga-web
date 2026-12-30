@@ -61,8 +61,9 @@ class GeminiProvider(base.Provider):
             finally:
                 client.close()
         except genai_errors.APIError as e:
-            base.log_provider_error(self.provider, e, getattr(e, "code", None))
-            raise self._map_api_error(e) from None
+            status = getattr(e, "code", None)
+            base.log_provider_error(self.provider, e, status)
+            raise self._map_api_error(e).with_status(status) from None
         except Exception as e:  # Transport errors aren't wrapped by the SDK.
             base.log_provider_error(self.provider, e)
             if "timeout" in type(e).__name__.lower():

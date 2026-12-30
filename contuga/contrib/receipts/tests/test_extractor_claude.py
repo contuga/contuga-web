@@ -220,6 +220,8 @@ class ClaudeExtractorTests(SimpleTestCase):
         with self.assertRaises(ExtractionFailed) as cm:
             extractor.extract(JPEG_INPUT, CONTEXT)
         self.assertEqual(str(cm.exception), "The provider rejected the request.")
+        self.assertEqual(cm.exception.status, 400)
+        self.assertNotIn("Bad field", cm.exception.hint)
 
     def test_too_long(self):
         extractor = self.extractor(

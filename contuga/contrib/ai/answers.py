@@ -12,7 +12,13 @@ _FENCE_RE = re.compile(r"```[a-zA-Z0-9_-]*\s*\n?(.*?)```", re.DOTALL)
 
 
 def invalid_answer():
-    return ExtractionFailed(_("The model's answer could not be read."))
+    return ExtractionFailed(
+        _("The model's answer could not be read."),
+        hint=_(
+            "The model answered, but not in the expected format. Try again, or "
+            "choose another model in your settings."
+        ),
+    )
 
 
 def _find_json_object(text):

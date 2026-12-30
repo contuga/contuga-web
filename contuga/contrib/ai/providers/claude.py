@@ -91,7 +91,7 @@ class ClaudeProvider(base.Provider):
             raise base.connection_error() from None
         except anthropic.APIStatusError as e:
             base.log_provider_error(self.provider, e, e.status_code)
-            raise self._map_status_error(e) from None
+            raise self._map_status_error(e).with_status(e.status_code) from None
         except anthropic.AnthropicError as e:
             base.log_provider_error(self.provider, e)
             raise base.provider_error() from None

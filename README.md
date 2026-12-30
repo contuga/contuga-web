@@ -59,7 +59,7 @@ Rules choose a category, and optionally tags, from a transaction's description.
 
 ### Receipt scanning
 
-A photo, PDF or text file of a receipt fills in the transaction form: amount, date, account, category, description and tags. The user checks the values before saving, and warnings point out what couldn't be read.
+A photo, PDF or text file of a receipt fills in the transaction form: amount, date, account, category, description and tags. The user checks the values before saving, and warnings point out what couldn't be read. If the scan fails, the error's details explain why and what to do.
 
 - Works with the user's own API key for Claude, Gemini or any OpenAI-compatible service, such as OpenAI, OpenRouter, Mistral, Groq or a local Ollama.
 - The provider gets the receipt, the user's usual currency and own instructions, and, unless switched off in Settings, the names and descriptions of expenditure categories and the names of the most-used tags.

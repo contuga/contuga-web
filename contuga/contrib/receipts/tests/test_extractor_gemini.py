@@ -204,6 +204,7 @@ class GeminiExtractorTests(SimpleTestCase):
         with self.assertRaises(RateLimited) as cm:
             self.extract()
         self.assert_safe(cm.exception)
+        self.assertEqual(cm.exception.status, 429)
 
     def test_server_error_timeout_and_connection_errors(self):
         for error in (

@@ -9,7 +9,8 @@ from django.utils import timezone, translation
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
-from contuga.contrib.ai import exceptions
+from contuga.contrib.ai import constants, exceptions
+from contuga.contrib.ai.providers import base as provider_base
 from contuga.contrib.settings.models import Settings
 from contuga.contrib.transactions.models import Transaction
 from contuga.mixins import TestMixin
@@ -130,6 +131,32 @@ class ReceiptParseViewTests(ParseTestBase):
         self.assertEqual(response.status_code, 429)
         self.assertEqual(response.json()["message"], "provider limit")
 
+    def test_error_details(self):
+        extractor = mock.Mock(provider=constants.CLAUDE, model="claude-haiku-5-5")
+        error = provider_base.rate_limited_error().with_status(429)
+        extractor.extract.side_effect = error
+        with mock.patch(
+            "contuga.contrib.receipts.parsing.get_extractor", return_value=extractor
+        ):
+            response = self.post()
+        self.assertEqual(
+            response.json()["details"],
+            [
+                error.hint,
+                "Provider: Claude",
+                "Model: claude-haiku-5-5",
+                "HTTP status: 429",
+            ],
+        )
+
+    def test_unexpected_error_details_only_name_the_error(self):
+        with mock.patch(
+            "contuga.contrib.receipts.parsing.get_extractor",
+            side_effect=RuntimeError(SECRET_KEY_TEXT),
+        ):
+            response = self.post()
+        self.assertEqual(response.json()["details"][-1], "Error: RuntimeError")
+
     def test_unexpected_error_logged_without_details(self):
         with mock.patch(
             "contuga.contrib.receipts.parsing.get_extractor",
@@ -146,6 +173,10 @@ class ReceiptParseViewTests(ParseTestBase):
         response = self.post()
         self.assertEqual(response.status_code, 429)
         self.assertEqual(response.json()["error"], "rate_limited")
+        self.assertEqual(
+            response.json()["details"],
+            ["Contuga allows 2 scans in 60 minutes, including failed ones."],
+        )
 
     @override_settings(RECEIPT_RATE_LIMIT=(1, 3600))
     def test_rate_limit_counts_failed_requests(self):

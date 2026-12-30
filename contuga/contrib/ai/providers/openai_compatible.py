@@ -100,7 +100,7 @@ class OpenAICompatibleProvider(base.Provider):
             ):
                 # Most likely the server doesn't support this response_format.
                 raise _UnsupportedMode() from None
-            raise self._map_status_error(e) from None
+            raise self._map_status_error(e).with_status(e.status_code) from None
         except openai.OpenAIError as e:
             base.log_provider_error(self.provider, e)
             raise base.provider_error() from None

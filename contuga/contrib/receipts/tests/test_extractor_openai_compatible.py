@@ -388,6 +388,7 @@ class OpenAICompatibleExtractorTests(SimpleTestCase):
         with self.assertRaises(RateLimited) as cm:
             self.extractor(error(429)).extract(JPEG_INPUT, CONTEXT)
         self.assert_safe(cm.exception)
+        self.assertEqual(cm.exception.status, 429)
 
     def test_server_error_timeout_and_connection_errors(self, getaddrinfo):
         for reply in (

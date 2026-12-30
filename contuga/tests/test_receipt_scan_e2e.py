@@ -2,6 +2,7 @@ import os
 import shutil
 import tempfile
 from decimal import Decimal
+from unittest import mock
 
 from django.contrib.staticfiles.testing import LiveServerTestCase
 from selenium.webdriver.common.by import By
@@ -10,6 +11,7 @@ from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
 from contuga.contrib.ai import constants as ai_constants
+from contuga.contrib.ai.providers import base as provider_base
 from contuga.contrib.categories import constants as category_constants
 from contuga.contrib.receipts.extractors import fake
 from contuga.contrib.receipts.models import AIProviderCredential
@@ -185,6 +187,38 @@ class SeleniumTestCase(
                 (By.CSS_SELECTOR, "img.img-thumbnail")
             )
         )
+
+    def scan_and_open_details(self):
+        form = self.selenium.find_element(By.XPATH, "//main/div/div/form")
+        form.find_element(By.NAME, "receipt").send_keys(self.image_path)
+        alert = form.find_element(By.CSS_SELECTOR, ".alert-danger")
+        closed_text = alert.text
+        alert.find_element(By.TAG_NAME, "summary").click()
+        return closed_text, alert.text
+
+    def test_failed_scan_explains_why_in_the_details(self):
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.navigate_to_transaction_create_page()
+
+        error = provider_base.rate_limited_error().with_status(429)
+        with mock.patch.object(fake.FakeExtractor, "extract", side_effect=error):
+            closed_text, open_text = self.scan_and_open_details()
+
+        self.assertIn(str(error), closed_text)
+        self.assertNotIn(error.hint, closed_text)
+        self.assertIn(error.hint, open_text)
+        self.assertIn("HTTP status: 429", open_text)
+
+    def test_scan_after_the_session_expired_says_so(self):
+        self.selenium.get(self.live_server_url)
+        self.login()
+        self.navigate_to_transaction_create_page()
+        self.selenium.delete_cookie("sessionid")
+
+        _closed_text, open_text = self.scan_and_open_details()
+
+        self.assertIn("Your session may have expired.", open_text)
 
     def test_scan_text_receipt_fills_form_and_saves(self):
         self.selenium.get(self.live_server_url)

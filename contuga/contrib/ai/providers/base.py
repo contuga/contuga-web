@@ -104,35 +104,68 @@ def missing_key_error():
 
 
 def invalid_key_error():
-    return InvalidCredentials(_("The API key was rejected by the provider."))
+    return InvalidCredentials(
+        _("The API key was rejected by the provider."),
+        hint=_(
+            "The key may be wrong, expired or without access to this model. Enter it "
+            "again in your settings."
+        ),
+    )
 
 
 def model_not_found_error():
     return InvalidCredentials(
-        _("The model was not found. Check the model name in your settings.")
+        _("The model was not found. Check the model name in your settings."),
+        hint=_(
+            "The provider may have retired the model, or your key may have no access "
+            "to it. If you entered a base URL, check it too."
+        ),
     )
 
 
 def no_images_error():
-    return InvalidCredentials(_("This model doesn't accept images."))
+    return InvalidCredentials(
+        _("This model doesn't accept images."),
+        hint=_("Choose a model that can read images in your settings."),
+    )
 
 
 def rate_limited_error():
     return RateLimited(
-        _("The provider's rate limit or quota was reached. Try again later.")
+        _("The provider's rate limit or quota was reached. Try again later."),
+        hint=_(
+            "Free plans allow only a few requests per minute or day. Check your usage "
+            "and billing in your account with the provider."
+        ),
     )
 
 
 def timeout_error():
-    return ExtractionFailed(_("The provider took too long to respond."))
+    return ExtractionFailed(
+        _("The provider took too long to respond."),
+        hint=_(
+            "There was no answer within %(seconds)s seconds. The provider may be "
+            "busy, or the model slow. Try again, or choose a faster model."
+        )
+        % {"seconds": REQUEST_TIMEOUT},
+    )
 
 
 def connection_error():
-    return ExtractionFailed(_("The provider could not be reached."))
+    return ExtractionFailed(
+        _("The provider could not be reached."),
+        hint=_(
+            "The provider may be down, or this server may have no connection to it. "
+            "If you entered a base URL, check it too."
+        ),
+    )
 
 
 def provider_error():
-    return ExtractionFailed(_("The provider returned an error. Try again later."))
+    return ExtractionFailed(
+        _("The provider returned an error. Try again later."),
+        hint=_("The problem is on the provider's side and usually passes by itself."),
+    )
 
 
 def unsupported_document_error():
@@ -140,23 +173,50 @@ def unsupported_document_error():
 
 
 def rejected_request_error():
-    return ExtractionFailed(_("The provider rejected the request."))
+    return ExtractionFailed(
+        _("The provider rejected the request."),
+        hint=_(
+            "The model may not support this kind of file or request. Choose another "
+            "model in your settings."
+        ),
+    )
 
 
 def refused_error():
-    return ExtractionFailed(_("The model declined to answer."))
+    return ExtractionFailed(
+        _("The model declined to answer."),
+        hint=_(
+            "The provider's safety filters may have blocked the content. Try another "
+            "file, such as a photo that shows only the receipt, or another model."
+        ),
+    )
 
 
 def truncated_error():
-    return ExtractionFailed(_("The model's answer was cut off."))
+    return ExtractionFailed(
+        _("The model's answer was cut off."),
+        hint=_(
+            "The answer was longer than allowed. Try again, or choose another model in "
+            "your settings."
+        ),
+    )
 
 
 def too_long_error():
-    return ExtractionFailed(_("This is too long for the model to read."))
+    return ExtractionFailed(
+        _("This is too long for the model to read."),
+        hint=_(
+            "Try a shorter file, or choose a model that can read longer ones in your "
+            "settings."
+        ),
+    )
 
 
 def empty_output_error():
-    return ExtractionFailed(_("The model returned no answer."))
+    return ExtractionFailed(
+        _("The model returned no answer."),
+        hint=_("Try again, or choose another model in your settings."),
+    )
 
 
 IMAGE_ERROR_HINTS = ("image", "vision", "multimodal", "modality", "modalities")

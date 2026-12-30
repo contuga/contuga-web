@@ -36,10 +36,14 @@ def get_provider_for_credential(credential, classes=PROVIDER_CLASSES):
         return provider_class.from_credential(credential)
     except InvalidToken:
         raise InvalidCredentials(
-            _("The stored API key can't be read. Please enter it again.")
+            _("The stored API key can't be read. Please enter it again."),
+            hint=_("The server's encryption key has probably changed."),
         ) from None
     except ImproperlyConfigured:
-        raise NotConfigured(_("AI features aren't set up on this server.")) from None
+        raise NotConfigured(
+            _("AI features aren't set up on this server."),
+            hint=_("The administrator has to set FIELD_ENCRYPTION_KEYS correctly."),
+        ) from None
 
 
 def get_provider(user, classes=PROVIDER_CLASSES):

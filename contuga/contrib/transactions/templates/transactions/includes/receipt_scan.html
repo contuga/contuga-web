@@ -5,7 +5,13 @@
        data-msg-error="{% trans 'The receipt could not be read. Please try again.' %}"
        data-msg-filled="{% trans 'Filled from the receipt. Please check the highlighted fields.' %}"
        data-msg-tags="{% trans 'Tags were added from the receipt.' %}"
-       data-msg-setup="{% trans 'Set up receipt scanning' %}">
+       data-msg-setup="{% trans 'Set up receipt scanning' %}"
+       data-msg-details="{% trans 'Details' %}"
+       data-msg-offline="{% trans 'Contuga could not be reached. Check your internet connection.' %}"
+       data-msg-session="{% trans 'Your session may have expired. Reload the page and log in again.' %}"
+       data-msg-too-large="{% trans 'The file is larger than the server accepts.' %}"
+       data-msg-timeout="{% trans 'The server took too long to respond, or is being restarted.' %}"
+       data-msg-status="{% trans 'HTTP status' %}">
     <button type="button" class="btn btn-quiet btn-sm" data-receipt-scan-button>
       <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true" data-receipt-scan-spinner></span>
       {% trans "Scan receipt" %}
@@ -41,13 +47,35 @@
 
           function field(name) { return $form.find("[name=" + name + "]").first(); }
 
-          function showAlert(kind, text, linkUrl) {
+          function showAlert(kind, text, linkUrl, details) {
             const $alert = $('<div class="alert py-2 mb-2" role="alert"></div>').addClass("alert-" + kind);
             $alert.append($("<span></span>").text(text));
             if (linkUrl) {
               $alert.append(" ").append($("<a></a>").attr("href", linkUrl).text($box.data("msg-setup")));
             }
+            if (details && details.length) {
+              const $details = $('<details class="mt-1"></details>').appendTo($alert);
+              $details.append($("<summary></summary>").text($box.data("msg-details")));
+              details.forEach(function(detail) { $details.append($("<div></div>").text(detail)); });
+            }
             $messages.append($alert);
+          }
+
+          // For failures that never reached the scan, so the response has no details.
+          function requestDetails(xhr) {
+            if (!xhr.status) return [$box.data("msg-offline")];
+            const reasons = {
+              // The login page, after a redirect.
+              200: "msg-session",
+              403: "msg-session",
+              413: "msg-too-large",
+              502: "msg-timeout",
+              503: "msg-timeout",
+              504: "msg-timeout",
+            };
+            const details = [$box.data("msg-status") + ": " + xhr.status];
+            if (reasons[xhr.status]) details.unshift($box.data(reasons[xhr.status]));
+            return details;
           }
 
           function setBusy(busy) {
@@ -109,11 +137,12 @@
               dataType: "json",
               headers: { "X-CSRFToken": $form.find("[name=csrfmiddlewaretoken]").val() },
             }).done(applyResult).fail(function(xhr) {
-              const body = xhr.responseJSON || {};
+              const body = xhr.responseJSON || { details: requestDetails(xhr) };
               showAlert(
                 "danger",
                 body.message || $box.data("msg-error"),
-                body.error === "not_configured" ? body.settings_url : null
+                body.error === "not_configured" ? body.settings_url : null,
+                body.details
               );
             }).always(function() { setBusy(false); });
           }
