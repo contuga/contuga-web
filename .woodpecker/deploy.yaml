@@ -1,0 +1,25 @@
+# Runs only from the Deploy button of a pipeline in Woodpecker. The server builds and
+# deploys that pipeline's commit, if it is on master and not older than the live one.
+when:
+  - event: deployment
+    branch: master
+
+# The server fetches the commit itself.
+skip_clone: true
+
+steps:
+  - name: deploy
+    image: alpine:3
+    environment:
+      SSH_KEY:
+        from_secret: deploy_ssh_key
+      KNOWN_HOSTS:
+        from_secret: deploy_known_hosts
+      TARGET:
+        from_secret: deploy_target
+    commands:
+      - apk add --no-cache openssh-client
+      - umask 077
+      - printf '%s\n' "$SSH_KEY" > /tmp/key
+      - printf '%s\n' "$KNOWN_HOSTS" > /tmp/known_hosts
+      - ssh -i /tmp/key -o BatchMode=yes -o UserKnownHostsFile=/tmp/known_hosts -o ServerAliveInterval=30 "$TARGET" "contuga $CI_COMMIT_SHA"
